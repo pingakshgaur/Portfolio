@@ -415,11 +415,13 @@ html.light-theme .btn-3d-raised:active {
 
 /* Tactile Sculpted Project Switcher (Pure CSS 0.3s ease-in-out glide) */
 .project-switch-track {
-  background: #0d0e12;
-  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(13, 14, 18, 0.52);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  backdrop-filter: blur(16px) saturate(130%);
+  -webkit-backdrop-filter: blur(16px) saturate(130%);
   box-shadow:
-    inset -4px -4px 10px rgba(255, 255, 255, 0.05),
-    inset 4px 4px 12px rgba(0, 0, 0, 0.85);
+    inset -4px -4px 10px rgba(255, 255, 255, 0.06),
+    inset 4px 4px 12px rgba(0, 0, 0, 0.72);
 }
 
 .project-switch-thumb {
@@ -439,11 +441,13 @@ html.light-theme .btn-3d-raised:active {
 }
 
 html.light-theme .project-switch-track {
-  background: #dce0e7;
-  border: 1px solid rgba(15, 23, 42, 0.12);
+  background: rgba(220, 224, 231, 0.48);
+  border: 1px solid rgba(15, 23, 42, 0.14);
+  backdrop-filter: blur(16px) saturate(130%);
+  -webkit-backdrop-filter: blur(16px) saturate(130%);
   box-shadow:
-    inset -6px -6px 12px rgba(255, 255, 255, 0.9),
-    inset 6px 6px 12px rgba(15, 23, 42, 0.16);
+    inset -5px -5px 10px rgba(255, 255, 255, 0.72),
+    inset 5px 5px 10px rgba(15, 23, 42, 0.14);
 }
 
 html.light-theme .project-switch-thumb {
