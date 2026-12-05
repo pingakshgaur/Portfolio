@@ -11,7 +11,7 @@ export function SubpageControls() {
   return (
     <div
       style={{ boxShadow: "var(--shadow-elevated)" }}
-      className="inline-flex items-center overflow-hidden rounded-xl border border-[var(--border-glass-strong)] bg-[var(--surface-elevated)] backdrop-blur-md"
+      className="hidden items-center overflow-hidden rounded-xl border border-[var(--border-glass-strong)] bg-[var(--surface-elevated)] backdrop-blur-md lg:inline-flex"
     >
       <button
         type="button"

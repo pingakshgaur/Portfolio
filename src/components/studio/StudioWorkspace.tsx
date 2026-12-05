@@ -193,7 +193,7 @@ export function StudioWorkspace() {
   return (
     <main className="flex flex-col gap-6">
       {/* 00 // MONOCHROME FROSTED GLASS MANIFESTO */}
-      <LiquidGlassCard id="manifesto" variant="bright" className="p-7 sm:p-9">
+      <LiquidGlassCard id="manifesto" variant="bright" className="scroll-mt-20 p-6 sm:p-9">
         <div className="flex flex-wrap items-center justify-between gap-3 font-mono text-[11px] uppercase tracking-widest text-[var(--fg-muted)]">
           <span>PORTFOLIO // EDITION 2026</span>
           <span>PRESIDENCY UNIVERSITY · BCA DATA SCIENCE · 2028</span>
@@ -242,7 +242,7 @@ export function StudioWorkspace() {
       </LiquidGlassCard>
 
       {/* 01 // INTERACTIVE PROJECT SWITCHER DECK */}
-      <LiquidGlassCard id="projects" className="p-5 sm:p-6">
+      <LiquidGlassCard id="projects" className="scroll-mt-20 p-5 sm:p-6">
         <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[var(--border-glass)] pb-4">
           <div>
             <p className="font-mono text-[11px] uppercase tracking-widest text-[var(--fg-muted)]">
@@ -257,7 +257,7 @@ export function StudioWorkspace() {
           <div
             role="tablist"
             aria-label="Switch project"
-            className="project-switch-track relative inline-grid grid-cols-2 items-center rounded-full p-1"
+            className="project-switch-track relative grid w-full grid-cols-2 items-center rounded-full p-1 sm:inline-grid sm:w-auto"
           >
             {/* Pure CSS GPU-accelerated sliding thumb with liquid overshoot + sheen */}
             <span
@@ -286,7 +286,7 @@ export function StudioWorkspace() {
                   aria-selected={active}
                   onClick={() => setActiveSlug(proj.slug)}
                   className={cn(
-                    "relative z-10 inline-flex cursor-pointer items-center justify-center gap-2 rounded-full px-4 py-2 font-mono text-xs transition-colors duration-300 ease-in-out",
+                    "relative z-10 inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-full px-2.5 py-2 font-mono text-[11px] transition-colors duration-300 ease-in-out sm:gap-2 sm:px-4 sm:text-xs",
                     active
                       ? "font-semibold text-[var(--accent-solid-fg)]"
                       : "text-[var(--fg-muted)] hover:text-[var(--fg-primary)]"
@@ -439,7 +439,7 @@ export function StudioWorkspace() {
       </LiquidGlassCard>
 
       {/* 02 // AI & AUTOMATION LAB */}
-      <LiquidGlassCard id="lab" className="p-6 sm:p-8">
+      <LiquidGlassCard id="lab" className="scroll-mt-20 p-5 sm:p-8">
         <div className="border-b border-[var(--border-glass)] pb-5">
           <p className="font-mono text-[11px] uppercase tracking-widest text-[var(--fg-muted)]">
             02 // AI &amp; Automation Lab
@@ -462,7 +462,7 @@ export function StudioWorkspace() {
       </LiquidGlassCard>
 
       {/* 03 // FILTERABLE STACK CONSOLE */}
-      <LiquidGlassCard id="stack" className="p-6 sm:p-8">
+      <LiquidGlassCard id="stack" className="scroll-mt-20 p-5 sm:p-8">
         <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[var(--border-glass)] pb-5">
           <div>
             <p className="font-mono text-[11px] uppercase tracking-widest text-[var(--fg-muted)]">
@@ -530,7 +530,7 @@ export function StudioWorkspace() {
       </LiquidGlassCard>
 
       {/* 04 // EXPERIENCE & EDUCATION */}
-      <LiquidGlassCard id="journey" className="p-6 sm:p-8">
+      <LiquidGlassCard id="journey" className="scroll-mt-20 p-5 sm:p-8">
         <div className="border-b border-[var(--border-glass)] pb-5">
           <p className="font-mono text-[11px] uppercase tracking-widest text-[var(--fg-muted)]">
             04 // Experience &amp; Education
@@ -591,7 +591,7 @@ export function StudioWorkspace() {
       </LiquidGlassCard>
 
       {/* 05 // DIRECT LINE FOOTER */}
-      <LiquidGlassCard id="contact" className="p-6 sm:p-8">
+      <LiquidGlassCard id="contact" className="scroll-mt-20 p-5 sm:p-8">
         <div className="flex flex-wrap items-center justify-between gap-6">
           <div>
             <p className="font-mono text-[11px] uppercase tracking-widest text-[var(--fg-muted)]">
