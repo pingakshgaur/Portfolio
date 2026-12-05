@@ -1,0 +1,618 @@
+"use client";
+
+import React, { useEffect, useRef, useState } from "react";
+import Link from "next/link";
+import { AnimatePresence, motion } from "framer-motion";
+import {
+  Check,
+  Copy,
+  ExternalLink,
+  Layers,
+  MousePointerClick,
+  RotateCcw,
+} from "lucide-react";
+import { LAB_ITEMS, PROFILE, PROJECTS, type LabItem } from "@/data/profile";
+import { LiquidGlassCard } from "@/components/ui/LiquidGlassCard";
+import { GitHubMark } from "@/components/ui/BrandIcons";
+import { cn } from "@/lib/utils";
+
+type SkillCategory = "all" | "ai" | "web" | "data";
+
+const ALL_SKILLS: { name: string; group: Exclude<SkillCategory, "all"> }[] = [
+  { name: "Agentic AI", group: "ai" },
+  { name: "Vibe Coding", group: "ai" },
+  { name: "Antigravity", group: "ai" },
+  { name: "Claude", group: "ai" },
+  { name: "Codex", group: "ai" },
+  { name: "Perplexity", group: "ai" },
+  { name: "Emergent", group: "ai" },
+  { name: "ReactJS", group: "web" },
+  { name: "Next.js", group: "web" },
+  { name: "TypeScript", group: "web" },
+  { name: "FastAPI", group: "web" },
+  { name: "Django", group: "web" },
+  { name: "Flask", group: "web" },
+  { name: "Tailwind CSS", group: "web" },
+  { name: "Python", group: "data" },
+  { name: "Java", group: "data" },
+  { name: "C", group: "data" },
+  { name: "PostgreSQL", group: "data" },
+  { name: "MySQL", group: "data" },
+  { name: "Docker", group: "data" },
+  { name: "Pandas & NumPy", group: "data" },
+  { name: "Anaconda", group: "data" },
+  { name: "Git & GitHub", group: "data" },
+];
+
+const LIQUID_SPRING = { type: "spring" as const, stiffness: 210, damping: 20, mass: 0.85 };
+
+function LabLiquidTile({ item }: { item: LabItem }) {
+  const [open, setOpen] = useState(false);
+
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
+    if (e.key === "Enter" || e.key === " ") {
+      e.preventDefault();
+      setOpen((prev) => !prev);
+    }
+  };
+
+  return (
+    <motion.div
+      role="button"
+      tabIndex={0}
+      aria-pressed={open}
+      aria-label={`${item.title} — click to inspect`}
+      onClick={() => setOpen((prev) => !prev)}
+      onKeyDown={handleKeyDown}
+      whileHover={{ y: -2 }}
+      whileTap={{ scale: 0.99 }}
+      transition={{ duration: 0.2, ease: "easeOut" }}
+      style={{
+        backgroundColor: "var(--lab-tile-bg)",
+        boxShadow: open ? "var(--lab-tile-open-shadow)" : "var(--lab-tile-shadow)",
+      }}
+      className={cn(
+        "group relative flex h-[285px] w-full cursor-pointer select-none flex-col justify-between overflow-hidden rounded-2xl border p-5 transition-colors duration-200 focus:outline-none sm:h-[268px]",
+        open
+          ? "border-[var(--border-glass-strong)]"
+          : "border-[var(--border-glass)] hover:border-[var(--fg-primary)]"
+      )}
+    >
+      <AnimatePresence mode="wait" initial={false}>
+        {!open ? (
+          <motion.div
+            key="front"
+            initial={{ opacity: 0, y: 6 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -6 }}
+            transition={{ duration: 0.18 }}
+            className="flex h-full flex-col justify-between"
+          >
+            <div>
+              <div className="flex items-center justify-between gap-2 font-mono text-[10.5px]">
+                <span
+                  style={{ backgroundColor: "var(--lab-tile-open-bg)" }}
+                  className="rounded-full border border-[var(--border-glass)] px-2.5 py-0.5 text-[var(--fg-primary)]"
+                >
+                  {item.tag}
+                </span>
+                <span className="text-[var(--fg-subtle)]">{item.status}</span>
+              </div>
+              <h3 className="mt-3.5 font-display text-lg font-bold text-[var(--fg-primary)]">
+                {item.title}
+              </h3>
+              <p className="mt-1.5 text-sm leading-relaxed text-[var(--fg-muted)]">
+                {item.summary}
+              </p>
+            </div>
+
+            <div className="flex items-center justify-between gap-3 border-t border-[var(--border-glass)] pt-3 font-mono text-[11px]">
+              <span className="truncate text-[var(--fg-subtle)]">
+                {item.tools.slice(0, 3).join(" · ")}
+              </span>
+              <span className="inline-flex shrink-0 items-center gap-1.5 rounded-md border border-[var(--border-glass)] bg-[var(--surface-inset)] px-2 py-0.5 text-[10.5px] font-medium text-[var(--fg-primary)] transition duration-200 group-hover:border-[var(--fg-primary)] hover:bg-[var(--accent-solid-bg)] hover:text-[var(--accent-solid-fg)]">
+                <MousePointerClick className="h-3.5 w-3.5 transition-transform duration-200 group-hover:scale-110" />
+                Click
+              </span>
+            </div>
+          </motion.div>
+        ) : (
+          <motion.div
+            key="back"
+            initial={{ opacity: 0, y: 6 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -6 }}
+            transition={{ duration: 0.18 }}
+            className="flex h-full flex-col justify-between"
+          >
+            <div>
+              <p className="font-mono text-[10.5px] uppercase tracking-widest text-[var(--fg-primary)]">
+                {item.backTitle}
+              </p>
+              <ul className="mt-3 space-y-2 text-[13px] text-[var(--fg-secondary)]">
+                {item.backDetails.map((detail) => (
+                  <li key={detail} className="flex items-start gap-2">
+                    <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--fg-primary)]" />
+                    <span className="leading-relaxed">{detail}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            <div className="flex items-center justify-between gap-3 border-t border-[var(--border-glass)] pt-3 font-mono text-[11px]">
+              <span className="truncate text-[var(--fg-subtle)]">{item.tools.join(" · ")}</span>
+              <span className="inline-flex shrink-0 items-center gap-1 rounded-md border border-[var(--border-glass)] bg-[var(--surface-inset)] px-2 py-0.5 text-[10.5px] font-medium text-[var(--fg-primary)] transition duration-200 group-hover:border-[var(--fg-primary)] hover:bg-[var(--accent-solid-bg)] hover:text-[var(--accent-solid-fg)]">
+                <RotateCcw className="h-3 w-3 transition-transform duration-300 group-hover:-rotate-180" />
+                Back
+              </span>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </motion.div>
+  );
+}
+
+export function StudioWorkspace() {
+  const [activeSlug, setActiveSlug] = useState(PROJECTS[0].slug);
+  const [skillFilter, setSkillFilter] = useState<SkillCategory>("all");
+  const [copied, setCopied] = useState(false);
+  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const activeProject = PROJECTS.find((p) => p.slug === activeSlug) ?? PROJECTS[0];
+
+  useEffect(() => {
+    return () => {
+      if (timerRef.current) clearTimeout(timerRef.current);
+    };
+  }, []);
+
+  async function copyEmail() {
+    try {
+      await navigator.clipboard.writeText(PROFILE.links.email);
+    } catch {
+      const ta = document.createElement("textarea");
+      ta.value = PROFILE.links.email;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      document.body.removeChild(ta);
+    }
+    setCopied(true);
+    if (timerRef.current) clearTimeout(timerRef.current);
+    timerRef.current = setTimeout(() => setCopied(false), 2200);
+  }
+
+  return (
+    <main className="flex flex-col gap-6">
+      {/* 00 // MONOCHROME FROSTED GLASS MANIFESTO */}
+      <LiquidGlassCard id="manifesto" variant="bright" className="p-7 sm:p-9">
+        <div className="flex flex-wrap items-center justify-between gap-3 font-mono text-[11px] uppercase tracking-widest text-[var(--fg-muted)]">
+          <span>PORTFOLIO // EDITION 2026</span>
+          <span>PRESIDENCY UNIVERSITY · DATA SCIENCE</span>
+        </div>
+
+        <h2 className="mt-5 font-display text-3xl leading-[1.02] font-extrabold tracking-tight text-[var(--fg-primary)] sm:text-5xl">
+          AI-NATIVE SYSTEMS,{" "}
+          <span className="underline decoration-[var(--border-glass-strong)] decoration-2 underline-offset-8">
+            AGENTIC
+          </span>{" "}
+          AUTOMATION &amp; SHARP SOFTWARE.
+        </h2>
+
+        <div className="mt-7 grid gap-5 border-t border-[var(--border-glass)] pt-6 md:grid-cols-3">
+          <div>
+            <p className="font-mono text-[10.5px] uppercase tracking-widest text-[var(--fg-primary)]">
+              01 · Who I Am
+            </p>
+            <p className="mt-1.5 text-sm leading-relaxed text-[var(--fg-secondary)]">
+              {PROFILE.intro.who}
+            </p>
+          </div>
+          <div>
+            <p className="font-mono text-[10.5px] uppercase tracking-widest text-[var(--fg-primary)]">
+              02 · What I Build
+            </p>
+            <p className="mt-1.5 text-sm leading-relaxed text-[var(--fg-secondary)]">
+              {PROFILE.intro.what}
+            </p>
+          </div>
+          <div>
+            <p className="font-mono text-[10.5px] uppercase tracking-widest text-[var(--fg-primary)]">
+              03 · What I Aim
+            </p>
+            <p className="mt-1.5 text-sm leading-relaxed text-[var(--fg-secondary)]">
+              {PROFILE.intro.aim}
+            </p>
+          </div>
+        </div>
+      </LiquidGlassCard>
+
+      {/* 01 // INTERACTIVE PROJECT SWITCHER DECK */}
+      <LiquidGlassCard id="projects" className="p-6 sm:p-8">
+        <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[var(--border-glass)] pb-5">
+          <div>
+            <p className="font-mono text-[11px] uppercase tracking-widest text-[var(--fg-muted)]">
+              01 // Interactive Project Deck
+            </p>
+            <h2 className="mt-1 font-display text-2xl font-bold text-[var(--fg-primary)] sm:text-3xl">
+              Projects Built End-to-End
+            </h2>
+          </div>
+
+          {/* Tactile Sculpted Switcher (Pure CSS 0.32s ease-in-out glide) */}
+          <div
+            role="tablist"
+            aria-label="Switch project"
+            className="project-switch-track relative inline-grid grid-cols-2 items-center rounded-full p-1"
+          >
+            {/* Pure CSS GPU-accelerated sliding thumb with liquid overshoot + sheen */}
+            <span
+              aria-hidden="true"
+              style={{
+                transform: activeSlug === PROJECTS[1].slug ? "translateX(100%)" : "translateX(0%)",
+              }}
+              className="project-switch-thumb pointer-events-none absolute top-1 bottom-1 left-1 w-[calc(50%-4px)] overflow-hidden rounded-full"
+            >
+              <motion.span
+                key={activeSlug}
+                initial={{ x: "-120%", opacity: 0.45 }}
+                animate={{ x: "140%", opacity: 0 }}
+                transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+                className="pointer-events-none absolute inset-y-0 w-1/2 skew-x-[-18deg] bg-gradient-to-r from-transparent via-sky-300/45 to-transparent"
+              />
+            </span>
+
+            {PROJECTS.map((proj, idx) => {
+              const active = proj.slug === activeProject.slug;
+              return (
+                <button
+                  key={proj.slug}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  onClick={() => setActiveSlug(proj.slug)}
+                  className={cn(
+                    "relative z-10 inline-flex cursor-pointer items-center justify-center gap-2 rounded-full px-4 py-2 font-mono text-xs transition-colors duration-300 ease-in-out",
+                    active
+                      ? "font-semibold text-[var(--accent-solid-fg)]"
+                      : "text-[var(--fg-muted)] hover:text-[var(--fg-primary)]"
+                  )}
+                >
+                  <span
+                    style={
+                      active
+                        ? {
+                            backgroundColor: "var(--torch-blue)",
+                            boxShadow: "var(--torch-glow)",
+                          }
+                        : undefined
+                    }
+                    className={cn(
+                      "h-2 w-2 rounded-full transition-all duration-300 ease-in-out",
+                      !active && "bg-[var(--fg-subtle)] opacity-45"
+                    )}
+                  />
+                  <span className="whitespace-nowrap">
+                    0{idx + 1} · {proj.slug === "scai-assistant" ? "SCAI Assistant" : proj.title}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        <AnimatePresence mode="wait">
+          <motion.div
+            key={activeProject.slug}
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -10 }}
+            transition={{ duration: 0.24, ease: "easeOut" }}
+            className="mt-6 grid gap-6 lg:grid-cols-12"
+          >
+            <div className="lg:col-span-8">
+              <h3 className="font-display text-2xl font-extrabold text-[var(--fg-primary)] sm:text-3xl">
+                {activeProject.title}
+              </h3>
+              <p className="mt-1 font-mono text-xs text-[var(--fg-muted)]">
+                {activeProject.subtitle}
+              </p>
+              <p className="mt-3.5 text-sm leading-relaxed text-[var(--fg-secondary)]">
+                {activeProject.summary}
+              </p>
+
+              <ul className="mt-4 space-y-2 text-sm text-[var(--fg-muted)]">
+                {activeProject.highlights.map((bullet) => (
+                  <li key={bullet} className="flex items-start gap-2.5">
+                    <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--fg-primary)]" />
+                    <span className="leading-relaxed">{bullet}</span>
+                  </li>
+                ))}
+              </ul>
+
+              <div className="mt-5 flex flex-wrap gap-1.5">
+                {activeProject.stack.map((tech) => (
+                  <span
+                    key={tech}
+                    style={{ backgroundColor: "var(--lab-tile-bg)" }}
+                    className="rounded-lg border border-[var(--border-glass)] px-2.5 py-1 font-mono text-[11px] text-[var(--fg-secondary)]"
+                  >
+                    {tech}
+                  </span>
+                ))}
+              </div>
+            </div>
+
+            <div className="flex flex-col justify-between gap-5 rounded-2xl border border-[var(--border-glass)] bg-[var(--surface-inset)] p-5 backdrop-blur-md lg:col-span-4">
+              <div className="space-y-3">
+                {activeProject.metrics.map((m) => (
+                  <div
+                    key={m.label}
+                    className="flex items-baseline justify-between border-b border-[var(--border-glass)] pb-2.5 font-mono text-xs"
+                  >
+                    <span className="text-[var(--fg-subtle)]">{m.label}</span>
+                    <strong className="text-[var(--fg-primary)]">{m.value}</strong>
+                  </div>
+                ))}
+              </div>
+
+              <div className="flex flex-col gap-3.5">
+                {activeProject.liveUrl ? (
+                  <a
+                    href={activeProject.liveUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    style={{
+                      backgroundColor: "var(--preview-btn-bg)",
+                      color: "var(--preview-btn-fg)",
+                    }}
+                    className="btn-3d-raised flex items-center justify-start gap-2.5 rounded-xl border border-black/15 px-4 py-2.5 text-left font-mono text-xs font-semibold hover:brightness-105"
+                  >
+                    <ExternalLink className="h-3.5 w-3.5 shrink-0" />
+                    <span>Live Preview</span>
+                  </a>
+                ) : (
+                  <a
+                    href={activeProject.githubUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="btn-3d-raised flex items-center justify-start gap-2.5 rounded-xl border border-white/25 bg-[#0d1117] px-4 py-2.5 text-left font-mono text-xs font-semibold text-white hover:border-white/50 hover:bg-[#161b22]"
+                  >
+                    <GitHubMark className="h-3.5 w-3.5 shrink-0" />
+                    <span>GitHub Repository</span>
+                  </a>
+                )}
+
+                <Link
+                  href={`/work/${activeProject.slug}`}
+                  className="btn-3d-raised relative z-20 flex items-center justify-start gap-2.5 rounded-xl border border-[var(--border-glass-strong)] bg-[var(--accent-solid-bg)] px-4 py-2.5 text-left font-mono text-xs font-semibold text-[var(--accent-solid-fg)]"
+                >
+                  <Layers className="h-3.5 w-3.5 shrink-0" />
+                  <span>Architecture &amp; Details</span>
+                </Link>
+              </div>
+            </div>
+          </motion.div>
+        </AnimatePresence>
+      </LiquidGlassCard>
+
+      {/* 02 // AI & AUTOMATION LAB */}
+      <LiquidGlassCard id="lab" className="p-6 sm:p-8">
+        <div className="border-b border-[var(--border-glass)] pb-5">
+          <p className="font-mono text-[11px] uppercase tracking-widest text-[var(--fg-muted)]">
+            02 // AI &amp; Automation Lab
+          </p>
+          <h2 className="mt-1 font-display text-2xl font-bold text-[var(--fg-primary)] sm:text-3xl">
+            Experiments, Hackathons &amp; Personal Agents
+          </h2>
+          <p className="mt-1.5 text-sm text-[var(--fg-muted)]">
+            A hands-on sandbox of personal AI workflows, hackathon sprints, vibe-coded tools, and
+            university tech leadership. Press any glass tile to push it inward and inspect the
+            details.
+          </p>
+        </div>
+
+        <div className="mt-6 grid gap-4 md:grid-cols-2">
+          {LAB_ITEMS.map((item) => (
+            <LabLiquidTile key={item.id} item={item} />
+          ))}
+        </div>
+      </LiquidGlassCard>
+
+      {/* 03 // FILTERABLE STACK CONSOLE */}
+      <LiquidGlassCard id="stack" className="p-6 sm:p-8">
+        <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[var(--border-glass)] pb-5">
+          <div>
+            <p className="font-mono text-[11px] uppercase tracking-widest text-[var(--fg-muted)]">
+              03 // Capabilities &amp; Stack
+            </p>
+            <h2 className="mt-1 font-display text-2xl font-bold text-[var(--fg-primary)] sm:text-3xl">
+              Filter by Domain
+            </h2>
+          </div>
+
+          <div className="flex flex-wrap gap-2">
+            {(
+              [
+                ["all", "All"],
+                ["ai", "AI & Agents"],
+                ["web", "Full-Stack"],
+                ["data", "Data & DevOps"],
+              ] as const
+            ).map(([id, label]) => (
+              <button
+                key={id}
+                type="button"
+                onClick={() => setSkillFilter(id)}
+                style={{
+                  backgroundColor:
+                    skillFilter === id ? "var(--lab-tile-bg)" : "var(--lab-tile-open-bg)",
+                }}
+                className={cn(
+                  "rounded-full border px-3 py-1 font-mono text-[11px] transition",
+                  skillFilter === id
+                    ? "border-[var(--fg-primary)] font-semibold text-[var(--fg-primary)] shadow-sm"
+                    : "border-[var(--border-glass)] text-[var(--fg-muted)] hover:border-[var(--border-glass-strong)] hover:text-[var(--fg-primary)]"
+                )}
+              >
+                {label}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className="mt-5 flex flex-wrap gap-2">
+          {ALL_SKILLS.map((skill) => {
+            const highlighted = skillFilter !== "all" && skill.group === skillFilter;
+            const dimmed = skillFilter !== "all" && skill.group !== skillFilter;
+            return (
+              <motion.span
+                key={skill.name}
+                layout
+                transition={LIQUID_SPRING}
+                style={{
+                  backgroundColor: dimmed ? "var(--lab-tile-open-bg)" : "var(--lab-tile-bg)",
+                }}
+                className={cn(
+                  "rounded-xl border px-3 py-1.5 font-mono text-xs transition-all duration-300",
+                  highlighted
+                    ? "border-[var(--fg-primary)] font-semibold text-[var(--fg-primary)] shadow-sm"
+                    : dimmed
+                      ? "scale-95 border-[var(--border-glass)] text-[var(--fg-subtle)]"
+                      : "border-[var(--border-glass)] text-[var(--fg-secondary)]"
+                )}
+              >
+                {skill.name}
+              </motion.span>
+            );
+          })}
+        </div>
+      </LiquidGlassCard>
+
+      {/* 04 // EXPERIENCE & EDUCATION */}
+      <LiquidGlassCard id="journey" className="p-6 sm:p-8">
+        <div className="border-b border-[var(--border-glass)] pb-5">
+          <p className="font-mono text-[11px] uppercase tracking-widest text-[var(--fg-muted)]">
+            04 // Experience &amp; Education
+          </p>
+          <h2 className="mt-1 font-display text-2xl font-bold text-[var(--fg-primary)] sm:text-3xl">
+            Where I&apos;ve Contributed &amp; Trained
+          </h2>
+        </div>
+
+        <div className="mt-6 space-y-4">
+          {PROFILE.experience.map((exp) => (
+            <div
+              key={exp.company}
+              style={{ backgroundColor: "var(--lab-tile-bg)" }}
+              className="rounded-2xl border border-[var(--border-glass)] p-5 sm:p-6"
+            >
+              <div className="flex flex-wrap items-baseline justify-between gap-2">
+                <div>
+                  <h3 className="font-display text-lg font-bold text-[var(--fg-primary)]">
+                    {exp.role} — {exp.company}
+                  </h3>
+                  <p className="font-mono text-xs text-[var(--fg-muted)]">{exp.location}</p>
+                </div>
+                <span
+                  style={{ backgroundColor: "var(--lab-tile-bg)" }}
+                  className="rounded-lg border border-[var(--border-glass)] px-2.5 py-1 font-mono text-xs text-[var(--fg-secondary)]"
+                >
+                  {exp.period}
+                </span>
+              </div>
+              <ul className="mt-4 space-y-2 text-sm text-[var(--fg-secondary)]">
+                {exp.highlights.map((h) => (
+                  <li key={h} className="flex items-start gap-2.5">
+                    <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--fg-primary)]" />
+                    <span>{h}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+
+          <div className="grid gap-3 sm:grid-cols-3">
+            {PROFILE.education.map((edu) => (
+              <div
+                key={edu.degree}
+                style={{ backgroundColor: "var(--lab-tile-bg)" }}
+                className="rounded-2xl border border-[var(--border-glass)] p-4 transition hover:border-[var(--border-glass-strong)]"
+              >
+                <span className="font-mono text-[11px] text-[var(--fg-muted)]">{edu.period}</span>
+                <p className="mt-1.5 text-sm font-semibold text-[var(--fg-primary)]">
+                  {edu.degree}
+                </p>
+                <p className="mt-0.5 text-xs text-[var(--fg-muted)]">{edu.institution}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </LiquidGlassCard>
+
+      {/* 05 // DIRECT LINE FOOTER */}
+      <LiquidGlassCard id="contact" className="p-6 sm:p-8">
+        <div className="flex flex-wrap items-center justify-between gap-6">
+          <div>
+            <p className="font-mono text-[11px] uppercase tracking-widest text-[var(--fg-muted)]">
+              05 // Let&apos;s Build
+            </p>
+            <h2 className="mt-1 font-display text-2xl font-bold text-[var(--fg-primary)]">
+              Hiring for AI, Product, or Software roles?
+            </h2>
+          </div>
+
+          {/* Code-editor style email copy button */}
+          <button
+            type="button"
+            onClick={copyEmail}
+            aria-label="Copy email address pingakshgaur@gmail.com"
+            style={{ boxShadow: "var(--shadow-elevated)" }}
+            className="group inline-flex w-full max-w-sm items-stretch overflow-hidden rounded-xl border border-[var(--border-glass-strong)] bg-[var(--surface-elevated)] text-left transition hover:border-[var(--fg-primary)] focus:outline-none sm:w-auto"
+          >
+            <div className="relative flex min-w-[240px] flex-1 items-center overflow-hidden px-4 py-3">
+              <AnimatePresence mode="wait" initial={false}>
+                {!copied ? (
+                  <motion.span
+                    key="email"
+                    initial={{ opacity: 0, y: -12 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: -12 }}
+                    transition={{ duration: 0.22, ease: "easeOut" }}
+                    style={{ fontFamily: 'Consolas, var(--font-ibm-plex-mono), monospace' }}
+                    className="block truncate text-sm tracking-tight text-[var(--fg-primary)]"
+                  >
+                    {PROFILE.links.email}
+                  </motion.span>
+                ) : (
+                  <motion.span
+                    key="copied"
+                    initial={{ opacity: 0, y: 12 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    exit={{ opacity: 0, y: 12 }}
+                    transition={{ duration: 0.22, ease: "easeOut" }}
+                    style={{ fontFamily: 'Consolas, var(--font-ibm-plex-mono), monospace' }}
+                    className="block text-sm font-semibold tracking-tight text-[var(--fg-primary)]"
+                  >
+                    Copied!
+                  </motion.span>
+                )}
+              </AnimatePresence>
+            </div>
+
+            <div className="flex items-center justify-center border-l border-[var(--border-glass-strong)] bg-[var(--surface-inset)] px-3.5 text-[var(--fg-muted)] transition group-hover:bg-[var(--accent-solid-bg)] group-hover:text-[var(--accent-solid-fg)]">
+              {!copied ? <Copy className="h-4 w-4" /> : <Check className="h-4 w-4" />}
+            </div>
+          </button>
+        </div>
+
+        <p className="mt-7 border-t border-[var(--border-glass)] pt-5 font-mono text-xs text-[var(--fg-subtle)]">
+          © 2026 Pingaksh Gaur · Built with Chai, ParleG, and Vibecoding 🍵&lt;3
+        </p>
+      </LiquidGlassCard>
+    </main>
+  );
+}

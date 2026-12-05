@@ -1,0 +1,304 @@
+"use client";
+
+import React, { createContext, useContext, useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
+import { Command } from "cmdk";
+import {
+  Briefcase,
+  Check,
+  Copy,
+  Download,
+  FileText,
+  FlaskConical,
+  Home,
+  Layers,
+  Moon,
+  Search,
+  Sparkles,
+  Sun,
+} from "lucide-react";
+import { PROFILE, PROJECTS } from "@/data/profile";
+import { GitHubMark, LinkedInMark } from "@/components/ui/BrandIcons";
+
+export type MonoTheme = "dark" | "light";
+
+interface StudioUIContextValue {
+  commandOpen: boolean;
+  setCommandOpen: (open: boolean) => void;
+  particlesEnabled: boolean;
+  toggleParticles: () => void;
+  theme: MonoTheme;
+  toggleTheme: () => void;
+}
+
+const StudioUIContext = createContext<StudioUIContextValue>({
+  commandOpen: false,
+  setCommandOpen: () => {},
+  particlesEnabled: true,
+  toggleParticles: () => {},
+  theme: "dark",
+  toggleTheme: () => {},
+});
+
+export function useStudioUI() {
+  return useContext(StudioUIContext);
+}
+
+export function StudioProvider({ children }: { children: React.ReactNode }) {
+  const router = useRouter();
+  const [commandOpen, setCommandOpen] = useState(false);
+  const [particlesEnabled, setParticlesEnabled] = useState(true);
+  const [theme, setTheme] = useState<MonoTheme>("dark");
+  const [copied, setCopied] = useState(false);
+
+  const toggleTheme = () => {
+    setTheme((prev) => {
+      const next = prev === "dark" ? "light" : "dark";
+      try {
+        localStorage.setItem("pg-portfolio-theme", next);
+      } catch {}
+      return next;
+    });
+  };
+
+  useEffect(() => {
+    try {
+      const saved = localStorage.getItem("pg-portfolio-theme");
+      if (saved === "light" || saved === "dark") {
+        setTheme(saved);
+      }
+    } catch {}
+  }, []);
+
+  const toggleParticles = () => {
+    setParticlesEnabled((prev) => !prev);
+  };
+
+  useEffect(() => {
+    document.documentElement.classList.toggle("light-theme", theme === "light");
+  }, [theme]);
+
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
+        e.preventDefault();
+        setCommandOpen((open) => !open);
+      }
+      if (e.key === "Escape") {
+        setCommandOpen(false);
+      }
+    };
+    const onContextMenu = (e: MouseEvent) => {
+      e.preventDefault();
+    };
+    window.addEventListener("keydown", onKeyDown);
+    window.addEventListener("contextmenu", onContextMenu);
+    return () => {
+      window.removeEventListener("keydown", onKeyDown);
+      window.removeEventListener("contextmenu", onContextMenu);
+    };
+  }, []);
+
+  function navigate(path: string) {
+    setCommandOpen(false);
+    router.push(path);
+  }
+
+  async function copyEmail() {
+    try {
+      await navigator.clipboard.writeText(PROFILE.links.email);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1800);
+    } catch {
+      window.location.href = `mailto:${PROFILE.links.email}`;
+    }
+  }
+
+  return (
+    <StudioUIContext.Provider
+      value={{
+        commandOpen,
+        setCommandOpen,
+        particlesEnabled,
+        toggleParticles,
+        theme,
+        toggleTheme,
+      }}
+    >
+      {children}
+
+      {commandOpen && (
+        <div
+          className={
+            theme === "light"
+              ? "fixed inset-0 z-50 flex items-start justify-center bg-zinc-900/25 px-4 pt-[14vh] backdrop-blur-md"
+              : "fixed inset-0 z-50 flex items-start justify-center bg-black/65 px-4 pt-[14vh] backdrop-blur-md"
+          }
+          onClick={() => setCommandOpen(false)}
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="liquid-glass-bright w-full max-w-lg overflow-hidden rounded-2xl"
+          >
+            <Command label="Portfolio Command Palette">
+              <div className="flex items-center gap-2.5 border-b border-[var(--border-glass)] px-4 py-3">
+                <Search className="h-4 w-4 text-[var(--fg-muted)]" />
+                <Command.Input
+                  autoFocus
+                  placeholder="Jump to project, switch theme, or toggle particles..."
+                  className="w-full bg-transparent text-sm text-[var(--fg-primary)] placeholder:text-[var(--fg-subtle)] focus:outline-none"
+                />
+                <kbd className="rounded border border-[var(--border-glass)] bg-[var(--surface-inset)] px-1.5 py-0.5 font-mono text-[10px] text-[var(--fg-muted)]">
+                  ESC
+                </kbd>
+              </div>
+
+              <Command.List className="max-h-80 overflow-y-auto p-2">
+                <Command.Empty className="py-8 text-center font-mono text-xs text-[var(--fg-subtle)]">
+                  No matching commands.
+                </Command.Empty>
+
+                <Command.Group
+                  heading="Navigation"
+                  className="px-2 py-1.5 font-mono text-[10px] uppercase tracking-wider text-[var(--fg-subtle)]"
+                >
+                  <CommandItem onSelect={() => navigate("/")}>
+                    <Home className="h-4 w-4 text-[var(--fg-muted)]" />
+                    Overview &amp; Manifesto
+                  </CommandItem>
+                  <CommandItem onSelect={() => navigate("/#projects")}>
+                    <Layers className="h-4 w-4 text-[var(--fg-muted)]" />
+                    Projects Deck
+                  </CommandItem>
+                  <CommandItem onSelect={() => navigate("/#lab")}>
+                    <FlaskConical className="h-4 w-4 text-[var(--fg-muted)]" />
+                    AI &amp; Automation Lab
+                  </CommandItem>
+                  <CommandItem onSelect={() => navigate("/#journey")}>
+                    <Briefcase className="h-4 w-4 text-[var(--fg-muted)]" />
+                    Experience &amp; Education
+                  </CommandItem>
+                  <CommandItem onSelect={() => navigate("/resume")}>
+                    <FileText className="h-4 w-4 text-[var(--fg-muted)]" />
+                    View Resume
+                  </CommandItem>
+                </Command.Group>
+
+                <Command.Group
+                  heading="Projects"
+                  className="mt-2 px-2 py-1.5 font-mono text-[10px] uppercase tracking-wider text-[var(--fg-subtle)]"
+                >
+                  {PROJECTS.map((project) => (
+                    <CommandItem
+                      key={project.slug}
+                      onSelect={() => navigate(`/work/${project.slug}`)}
+                    >
+                      <Layers className="h-4 w-4 text-[var(--fg-muted)]" />
+                      <span>{project.title}</span>
+                      <span className="ml-auto font-mono text-[11px] text-[var(--fg-subtle)]">
+                        {project.category}
+                      </span>
+                    </CommandItem>
+                  ))}
+                </Command.Group>
+
+                <Command.Group
+                  heading="Appearance"
+                  className="mt-2 px-2 py-1.5 font-mono text-[10px] uppercase tracking-wider text-[var(--fg-subtle)]"
+                >
+                  <CommandItem
+                    onSelect={() => {
+                      toggleTheme();
+                      setCommandOpen(false);
+                    }}
+                  >
+                    {theme === "dark" ? (
+                      <Sun className="h-4 w-4 text-[var(--fg-primary)]" />
+                    ) : (
+                      <Moon className="h-4 w-4 text-[var(--fg-primary)]" />
+                    )}
+                    Switch to {theme === "dark" ? "White / Light" : "Black / Dark"} Mode
+                  </CommandItem>
+                  <CommandItem
+                    onSelect={() => {
+                      toggleParticles();
+                      setCommandOpen(false);
+                    }}
+                  >
+                    <Sparkles className="h-4 w-4 text-[var(--fg-primary)]" />
+                    {particlesEnabled ? "Turn Particles OFF" : "Turn Particles ON"}
+                  </CommandItem>
+                </Command.Group>
+
+                <Command.Group
+                  heading="Quick Actions"
+                  className="mt-2 px-2 py-1.5 font-mono text-[10px] uppercase tracking-wider text-[var(--fg-subtle)]"
+                >
+                  <CommandItem onSelect={copyEmail}>
+                    {copied ? (
+                      <Check className="h-4 w-4 text-[var(--fg-primary)]" />
+                    ) : (
+                      <Copy className="h-4 w-4 text-[var(--fg-muted)]" />
+                    )}
+                    {copied ? "Email Copied!" : `Copy Email (${PROFILE.links.email})`}
+                  </CommandItem>
+                  <CommandItem
+                    onSelect={() => {
+                      const a = document.createElement("a");
+                      a.href = PROFILE.links.cvPath;
+                      a.download = "Pingaksh_Gaur_CV.pdf";
+                      a.click();
+                      setCommandOpen(false);
+                    }}
+                  >
+                    <Download className="h-4 w-4 text-[var(--fg-muted)]" />
+                    Download CV (PDF)
+                  </CommandItem>
+                  <CommandItem
+                    onSelect={() => {
+                      window.open(PROFILE.links.github, "_blank", "noopener,noreferrer");
+                      setCommandOpen(false);
+                    }}
+                  >
+                    <span className="inline-flex h-5 w-5 items-center justify-center rounded border border-white/25 bg-[#0d1117]">
+                      <GitHubMark className="h-3 w-3" />
+                    </span>
+                    Open GitHub Profile
+                  </CommandItem>
+                  <CommandItem
+                    onSelect={() => {
+                      window.open(PROFILE.links.linkedin, "_blank", "noopener,noreferrer");
+                      setCommandOpen(false);
+                    }}
+                  >
+                    <span className="inline-flex h-5 w-5 items-center justify-center rounded bg-[#0A66C2]">
+                      <LinkedInMark className="h-3 w-3" />
+                    </span>
+                    Open LinkedIn Profile
+                  </CommandItem>
+                </Command.Group>
+              </Command.List>
+            </Command>
+          </div>
+        </div>
+      )}
+    </StudioUIContext.Provider>
+  );
+}
+
+function CommandItem({
+  children,
+  onSelect,
+}: {
+  children: React.ReactNode;
+  onSelect: () => void;
+}) {
+  return (
+    <Command.Item
+      onSelect={onSelect}
+      className="flex cursor-pointer items-center gap-2.5 rounded-lg px-3 py-2 text-sm text-[var(--fg-secondary)] transition aria-selected:bg-[var(--surface-inset-strong)] aria-selected:text-[var(--fg-primary)]"
+    >
+      {children}
+    </Command.Item>
+  );
+}

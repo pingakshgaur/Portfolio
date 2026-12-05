@@ -1,0 +1,232 @@
+import React from "react";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import {
+  ArrowLeft,
+  CheckCircle2,
+  Compass,
+  Scale,
+  Sparkles,
+  Wrench,
+  Zap,
+} from "lucide-react";
+import { PROJECTS } from "@/data/profile";
+import { InteractiveArchitecture } from "@/components/case-study/InteractiveArchitecture";
+import { GitHubMark } from "@/components/ui/BrandIcons";
+import { LiquidGlassCard } from "@/components/ui/LiquidGlassCard";
+
+export function generateStaticParams() {
+  return PROJECTS.map((project) => ({ slug: project.slug }));
+}
+
+export default async function ProjectDetailPage({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}) {
+  const { slug } = await params;
+  const project = PROJECTS.find((p) => p.slug === slug);
+
+  if (!project) {
+    notFound();
+  }
+
+  const otherProject = PROJECTS.find((p) => p.slug !== project.slug);
+
+  return (
+    <article className="mx-auto max-w-[1340px] px-4 py-6 sm:px-6 lg:py-8">
+      {/* Top Action Bar */}
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+        <Link
+          href="/#projects"
+          style={{ boxShadow: "var(--shadow-elevated)" }}
+          className="inline-flex items-center gap-2 rounded-xl border border-[var(--border-glass-strong)] bg-[var(--surface-elevated)] px-3.5 py-2 font-mono text-xs text-[var(--fg-primary)] backdrop-blur-md transition hover:-translate-y-0.5"
+        >
+          <ArrowLeft className="h-3.5 w-3.5" />
+          Back to Portfolio
+        </Link>
+
+        {otherProject && (
+          <Link
+            href={`/work/${otherProject.slug}`}
+            style={{ boxShadow: "var(--shadow-elevated)" }}
+            className="inline-flex items-center gap-2 rounded-xl border border-[var(--border-glass-strong)] bg-[var(--surface-elevated)] px-3.5 py-2 font-mono text-xs text-[var(--fg-secondary)] backdrop-blur-md transition hover:-translate-y-0.5 hover:text-[var(--fg-primary)]"
+          >
+            <span>Next: {otherProject.title}</span>
+            <span>→</span>
+          </Link>
+        )}
+      </div>
+
+      {/* Wide Landscape Visual Architecture Sheet */}
+      <LiquidGlassCard variant="bright" className="p-5 sm:p-7">
+        {/* Landscape Header: Title & Stack Left | Visual Metrics + Icon-Only GitHub Right */}
+        <header className="flex flex-col justify-between gap-5 border-b border-[var(--border-glass)] pb-5 lg:flex-row lg:items-center">
+          <div className="min-w-0 flex-1">
+            <div className="flex flex-wrap items-center gap-2.5 font-mono text-[11px]">
+              <span
+                style={{ backgroundColor: "var(--lab-tile-bg)" }}
+                className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-glass)] px-2.5 py-0.5 text-[var(--fg-primary)]"
+              >
+                <Sparkles className="h-3 w-3" />
+                {project.category}
+              </span>
+              <span className="text-[var(--fg-muted)]">{project.timeframe}</span>
+              <span className="text-[var(--fg-subtle)]">·</span>
+              <span className="text-[var(--fg-secondary)]">{project.role}</span>
+            </div>
+
+            <h1 className="mt-2.5 font-display text-3xl font-extrabold tracking-tight text-[var(--fg-primary)] sm:text-4xl">
+              {project.title}
+            </h1>
+            <p className="mt-1 text-sm text-[var(--fg-muted)]">{project.subtitle}</p>
+
+            <div className="mt-3.5 flex flex-wrap gap-1.5">
+              {project.stack.map((tech) => (
+                <span
+                  key={tech}
+                  style={{ backgroundColor: "var(--lab-tile-bg)" }}
+                  className="rounded-lg border border-[var(--border-glass)] px-2.5 py-0.5 font-mono text-[11px] text-[var(--fg-secondary)]"
+                >
+                  {tech}
+                </span>
+              ))}
+            </div>
+          </div>
+
+          {/* Right: Visual Metric Tiles + Icon-Only GitHub */}
+          <div className="flex flex-wrap items-center gap-2.5 lg:shrink-0">
+            {project.metrics.map((m) => (
+              <div
+                key={m.label}
+                style={{ backgroundColor: "var(--lab-tile-bg)" }}
+                className="rounded-xl border border-[var(--border-glass)] px-3.5 py-2.5 text-left"
+              >
+                <p className="font-mono text-[10px] uppercase tracking-wider text-[var(--fg-subtle)]">
+                  {m.label}
+                </p>
+                <p className="mt-0.5 font-display text-base font-bold text-[var(--fg-primary)]">
+                  {m.value}
+                </p>
+              </div>
+            ))}
+
+            {project.githubUrl && (
+              <a
+                href={project.githubUrl}
+                target="_blank"
+                rel="noreferrer"
+                title="Open GitHub Repository"
+                aria-label="Open GitHub Repository"
+                style={{ boxShadow: "var(--shadow-elevated)" }}
+                className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-white/25 bg-[#0d1117] text-white transition hover:-translate-y-0.5 hover:border-white/50 hover:bg-[#161b22]"
+              >
+                <GitHubMark className="h-5 w-5" />
+              </a>
+            )}
+          </div>
+        </header>
+
+        {/* Visual 3-Step Story Strip (Problem → Build → Impact) */}
+        <section className="mt-5 grid gap-3.5 md:grid-cols-3">
+          <div
+            style={{ backgroundColor: "var(--lab-tile-bg)" }}
+            className="rounded-xl border border-[var(--border-glass)] p-4"
+          >
+            <div className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-wider text-[var(--fg-primary)]">
+              <Compass className="h-3.5 w-3.5 text-[var(--torch-blue)]" />
+              01 · The Challenge
+            </div>
+            <p className="mt-2 text-xs leading-relaxed text-[var(--fg-secondary)]">
+              {project.tldr.problem}
+            </p>
+          </div>
+
+          <div
+            style={{ backgroundColor: "var(--lab-tile-bg)" }}
+            className="rounded-xl border border-[var(--border-glass)] p-4"
+          >
+            <div className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-wider text-[var(--fg-primary)]">
+              <Wrench className="h-3.5 w-3.5 text-[var(--torch-blue)]" />
+              02 · What I Built
+            </div>
+            <p className="mt-2 text-xs leading-relaxed text-[var(--fg-secondary)]">
+              {project.tldr.solution}
+            </p>
+          </div>
+
+          <div
+            style={{ backgroundColor: "var(--lab-tile-bg)" }}
+            className="rounded-xl border border-[var(--border-glass)] p-4"
+          >
+            <div className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-wider text-[var(--fg-primary)]">
+              <Zap className="h-3.5 w-3.5 text-[var(--torch-blue)]" />
+              03 · Real Impact
+            </div>
+            <p className="mt-2 text-xs leading-relaxed text-[var(--fg-secondary)]">
+              {project.tldr.impact}
+            </p>
+          </div>
+        </section>
+
+        {/* Landscape 2-Column Main Body: Interactive Visual Architecture Left | Trade-offs & Outcomes Right */}
+        <div className="mt-5 grid gap-5 lg:grid-cols-12">
+          {/* Left (7 cols): Interactive Visual System Pipeline */}
+          <div className="lg:col-span-7">
+            <InteractiveArchitecture
+              nodes={project.architecture}
+              title="Interactive System Pipeline"
+              embedded
+            />
+          </div>
+
+          {/* Right (5 cols): Key Engineering Trade-offs + Verified Outcomes */}
+          <div className="flex flex-col gap-4 lg:col-span-5">
+            <section
+              style={{ backgroundColor: "var(--lab-tile-bg)" }}
+              className="flex-1 rounded-xl border border-[var(--border-glass)] p-4 sm:p-5"
+            >
+              <div className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-widest text-[var(--fg-muted)]">
+                <Scale className="h-3.5 w-3.5 text-[var(--torch-blue)]" />
+                Key Design Decisions
+              </div>
+              <div className="mt-3 space-y-3">
+                {project.tradeoffs.map((t) => (
+                  <div
+                    key={t.title}
+                    className="border-b border-[var(--border-glass)] pb-3 last:border-b-0 last:pb-0"
+                  >
+                    <h3 className="text-xs font-semibold text-[var(--fg-primary)]">{t.title}</h3>
+                    <p className="mt-1 text-xs leading-relaxed text-[var(--fg-secondary)]">
+                      {t.detail}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            </section>
+
+            <section
+              style={{ backgroundColor: "var(--lab-tile-bg)" }}
+              className="rounded-xl border border-[var(--border-glass)] p-4 sm:p-5"
+            >
+              <p className="font-mono text-[11px] uppercase tracking-widest text-[var(--fg-muted)]">
+                Key Outcomes
+              </p>
+              <ul className="mt-2.5 space-y-2">
+                {project.outcomes.map((item) => (
+                  <li
+                    key={item}
+                    className="flex items-start gap-2.5 text-xs leading-relaxed text-[var(--fg-secondary)]"
+                  >
+                    <CheckCircle2 className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--torch-blue)]" />
+                    <span>{item}</span>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          </div>
+        </div>
+      </LiquidGlassCard>
+    </article>
+  );
+}
