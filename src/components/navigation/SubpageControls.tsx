@@ -15,12 +15,13 @@ export function SubpageControls() {
     >
       <button
         type="button"
-        onClick={toggleTheme}
-        title={`Switch to ${theme === "dark" ? "Light" : "Dark"} Mode`}
-        aria-label="Toggle Dark and Light theme"
-        className="flex h-9 w-9 cursor-pointer items-center justify-center text-[var(--fg-primary)] transition hover:bg-[var(--surface-inset-strong)]"
+        onClick={() => setCommandOpen(true)}
+        title="Open Command Palette (Ctrl/⌘ + K)"
+        aria-label="Open Command Palette"
+        className="inline-flex h-9 cursor-pointer items-center gap-1 px-2.5 font-mono text-[11px] text-[var(--fg-muted)] transition hover:bg-[var(--surface-inset-strong)] hover:text-[var(--fg-primary)]"
       >
-        {theme === "dark" ? <Sun className="h-3.5 w-3.5" /> : <Moon className="h-3.5 w-3.5" />}
+        <Command className="h-3 w-3" />
+        <span>K</span>
       </button>
 
       <div className="h-5 w-px bg-[var(--border-glass)]" />
@@ -46,13 +47,12 @@ export function SubpageControls() {
 
       <button
         type="button"
-        onClick={() => setCommandOpen(true)}
-        title="Open Command Palette (Ctrl/⌘ + K)"
-        aria-label="Open Command Palette"
-        className="inline-flex h-9 cursor-pointer items-center gap-1 px-2.5 font-mono text-[11px] text-[var(--fg-muted)] transition hover:bg-[var(--surface-inset-strong)] hover:text-[var(--fg-primary)]"
+        onClick={toggleTheme}
+        title={`Switch to ${theme === "dark" ? "Light" : "Dark"} Mode`}
+        aria-label="Toggle Dark and Light theme"
+        className="flex h-9 w-9 cursor-pointer items-center justify-center text-[var(--fg-primary)] transition hover:bg-[var(--surface-inset-strong)]"
       >
-        <Command className="h-3 w-3" />
-        <span>K</span>
+        {theme === "dark" ? <Sun className="h-3.5 w-3.5" /> : <Moon className="h-3.5 w-3.5" />}
       </button>
     </div>
   );

@@ -2,15 +2,15 @@
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
-import { AnimatePresence, motion } from "framer-motion";
-import { FileText, Moon, Sparkles, Sun } from "lucide-react";
+import { motion } from "framer-motion";
+import { FileText } from "lucide-react";
 import { PROFILE } from "@/data/profile";
 import { GitHubMark, LinkedInMark } from "@/components/ui/BrandIcons";
 import { useStudioUI } from "@/components/navigation/StudioProvider";
 import { cn } from "@/lib/utils";
 
 export function IdentityRail() {
-  const { particlesEnabled, toggleParticles, theme, toggleTheme } = useStudioUI();
+  const { theme } = useStudioUI();
   const [istTime, setIstTime] = useState("--:--:-- IST");
   const [imgError, setImgError] = useState(false);
 
@@ -43,7 +43,7 @@ export function IdentityRail() {
         backdropFilter: "blur(38px) saturate(145%)",
         WebkitBackdropFilter: "blur(38px) saturate(145%)",
       }}
-      className="liquid-glass relative flex flex-col gap-3.5 overflow-hidden rounded-[22px] p-4 sm:p-5 lg:sticky lg:top-8 lg:h-[calc(100vh-4rem)] lg:justify-between lg:gap-4"
+      className="liquid-glass relative hidden flex-col gap-3.5 overflow-hidden rounded-[22px] p-4 sm:p-5 lg:sticky lg:top-8 lg:flex lg:h-[calc(100vh-4rem)] lg:justify-between lg:gap-4"
     >
       {/* Dotted-grid surface overlay (10% opacity, softly blurred etched glass, equal 16px x 16px dot spacing) */}
       <div
@@ -109,90 +109,13 @@ export function IdentityRail() {
         />
       </div>
 
-      {/* Identity + Stacked Theme & Particle Controls (aligned beside name) */}
+      {/* Identity (Theme & Particles live exclusively on the top panel right edge) */}
       <div className="relative z-10">
-        <div className="flex items-start justify-between gap-3">
-          <h1 className="font-display text-2xl leading-[1.08] font-extrabold tracking-tight text-[var(--fg-primary)]">
-            PINGAKSH
-            <br />
-            GAUR
-          </h1>
-
-          {/* Stacked 2-button capsule: Theme Switch + Particles ON/OFF with Animated Slash */}
-          <div className="flex shrink-0 flex-col overflow-hidden rounded-xl border border-[var(--border-glass-strong)] bg-[var(--surface-inset)]">
-            <button
-              type="button"
-              onClick={toggleTheme}
-              title={`Switch to ${theme === "dark" ? "Light" : "Dark"} Mode`}
-              aria-label="Toggle Dark and Light theme"
-              className="flex h-8 w-9 items-center justify-center text-[var(--fg-primary)] transition hover:bg-[var(--surface-inset-strong)]"
-            >
-              <AnimatePresence mode="wait" initial={false}>
-                <motion.span
-                  key={theme}
-                  initial={{ opacity: 0, rotate: -45, scale: 0.7 }}
-                  animate={{ opacity: 1, rotate: 0, scale: 1 }}
-                  exit={{ opacity: 0, rotate: 45, scale: 0.7 }}
-                  transition={{ duration: 0.2, ease: "easeOut" }}
-                  className="flex items-center justify-center"
-                >
-                  {theme === "dark" ? (
-                    <Sun className="h-3.5 w-3.5" />
-                  ) : (
-                    <Moon className="h-3.5 w-3.5" />
-                  )}
-                </motion.span>
-              </AnimatePresence>
-            </button>
-            <div className="h-px w-full bg-[var(--border-glass-strong)]" />
-            <button
-              type="button"
-              onClick={toggleParticles}
-              title={
-                particlesEnabled
-                  ? "Particles ON — Click to turn OFF"
-                  : "Particles OFF — Click to turn ON"
-              }
-              aria-label={particlesEnabled ? "Turn particles off" : "Turn particles on"}
-              aria-pressed={particlesEnabled}
-              className="relative flex h-8 w-9 items-center justify-center text-[var(--fg-primary)] transition hover:bg-[var(--surface-inset-strong)]"
-            >
-              <motion.span
-                animate={{
-                  opacity: particlesEnabled ? 1 : 0.45,
-                  scale: particlesEnabled ? 1 : 0.9,
-                }}
-                transition={{ duration: 0.22 }}
-                className="flex items-center justify-center"
-              >
-                <Sparkles className="h-3.5 w-3.5" />
-              </motion.span>
-
-              {/* Animated diagonal slash line when Particles are OFF */}
-              <svg
-                viewBox="0 0 24 24"
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-0 m-auto h-5 w-5"
-              >
-                <motion.line
-                  x1="19"
-                  y1="5"
-                  x2="5"
-                  y2="19"
-                  stroke="currentColor"
-                  strokeWidth="2.1"
-                  strokeLinecap="round"
-                  initial={false}
-                  animate={{
-                    pathLength: particlesEnabled ? 0 : 1,
-                    opacity: particlesEnabled ? 0 : 1,
-                  }}
-                  transition={{ duration: 0.26, ease: [0.22, 1, 0.36, 1] }}
-                />
-              </svg>
-            </button>
-          </div>
-        </div>
+        <h1 className="font-display text-2xl leading-[1.08] font-extrabold tracking-tight text-[var(--fg-primary)]">
+          PINGAKSH
+          <br />
+          GAUR
+        </h1>
 
         <p className="mt-1.5 font-mono text-[11.5px] text-[var(--fg-muted)]">
           AI Systems · Software Dev · Product

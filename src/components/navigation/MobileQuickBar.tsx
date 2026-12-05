@@ -15,7 +15,6 @@ import {
   Layers,
   Menu,
   Moon,
-  Search,
   Sparkles,
   Sun,
   X,
@@ -26,7 +25,7 @@ import { GitHubMark, LinkedInMark } from "@/components/ui/BrandIcons";
 import { cn } from "@/lib/utils";
 
 const HOME_SECTIONS = [
-  { id: "manifesto", code: "00", label: "Overview" },
+  { id: "manifesto", code: "00", label: "Home" },
   { id: "projects", code: "01", label: "Projects" },
   { id: "lab", code: "02", label: "AI Lab" },
   { id: "stack", code: "03", label: "Stack" },
@@ -39,20 +38,45 @@ type SectionId = (typeof HOME_SECTIONS)[number]["id"];
 export function MobileQuickBar() {
   const pathname = usePathname();
   const router = useRouter();
-  const { theme, toggleTheme, particlesEnabled, toggleParticles, setCommandOpen } = useStudioUI();
+  const {
+    theme,
+    toggleTheme,
+    particlesEnabled,
+    toggleParticles,
+    mobileDrawerOpen,
+    setMobileDrawerOpen,
+  } = useStudioUI();
 
-  const [menuOpen, setMenuOpen] = useState(false);
   const [activeSection, setActiveSection] = useState<SectionId>("manifesto");
   const [scrollProgress, setScrollProgress] = useState(0);
+  const [istTime, setIstTime] = useState("--:-- IST");
   const [emailCopied, setEmailCopied] = useState(false);
+  const [statusFlipped, setStatusFlipped] = useState(false);
+  const [imgError, setImgError] = useState(false);
   const copyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   // Close drawer on route change
   useEffect(() => {
-    setMenuOpen(false);
-  }, [pathname]);
+    setMobileDrawerOpen(false);
+  }, [pathname, setMobileDrawerOpen]);
 
-  // Live scroll progress bar (lightweight passive listener)
+  // Live Bengaluru IST clock for side panel
+  useEffect(() => {
+    const updateClock = () => {
+      const formatted = new Intl.DateTimeFormat("en-IN", {
+        timeZone: "Asia/Kolkata",
+        hour: "2-digit",
+        minute: "2-digit",
+        hour12: false,
+      }).format(new Date());
+      setIstTime(`${formatted} IST`);
+    };
+    updateClock();
+    const timer = setInterval(updateClock, 15000);
+    return () => clearInterval(timer);
+  }, []);
+
+  // Live scroll progress bar
   useEffect(() => {
     const updateProgress = () => {
       const scrollTop = window.scrollY;
@@ -91,7 +115,7 @@ export function MobileQuickBar() {
         }
       },
       {
-        rootMargin: "-22% 0px -52% 0px",
+        rootMargin: "-20% 0px -55% 0px",
         threshold: [0.1, 0.35, 0.65],
       }
     );
@@ -100,20 +124,20 @@ export function MobileQuickBar() {
     return () => observer.disconnect();
   }, [pathname]);
 
-  // Lock body scroll & handle Escape while navigation sheet is open
+  // Lock body scroll & Escape-to-close while side panel is open
   useEffect(() => {
-    if (!menuOpen) return;
+    if (!mobileDrawerOpen) return;
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setMenuOpen(false);
+      if (e.key === "Escape") setMobileDrawerOpen(false);
     };
     window.addEventListener("keydown", onKeyDown);
     return () => {
       document.body.style.overflow = prevOverflow;
       window.removeEventListener("keydown", onKeyDown);
     };
-  }, [menuOpen]);
+  }, [mobileDrawerOpen, setMobileDrawerOpen]);
 
   useEffect(() => {
     return () => {
@@ -122,7 +146,7 @@ export function MobileQuickBar() {
   }, []);
 
   function jumpToSection(sectionId: SectionId) {
-    setMenuOpen(false);
+    setMobileDrawerOpen(false);
     if (pathname === "/") {
       const target = document.getElementById(sectionId);
       if (target) {
@@ -152,7 +176,6 @@ export function MobileQuickBar() {
     copyTimerRef.current = setTimeout(() => setEmailCopied(false), 2000);
   }
 
-  // Determine active dock tab
   const activeTab: "home" | "projects" | "stack" | "resume" =
     pathname === "/resume"
       ? "resume"
@@ -164,82 +187,136 @@ export function MobileQuickBar() {
             ? "stack"
             : "home";
 
-  const currentContextLabel =
-    pathname === "/resume"
-      ? "RESUME"
-      : pathname.startsWith("/work/tatvax")
-        ? "TATVAX"
-        : pathname.startsWith("/work/scai")
-          ? "SCAI"
-          : HOME_SECTIONS.find((s) => s.id === activeSection)?.label.toUpperCase() ?? "PORTFOLIO";
-
   return (
     <>
-      {/* 1. FIXED FROSTED-GLASS MOBILE TOP HEADER (with live scroll-progress torch line) */}
+      {/* 1. FIXED FROSTED-GLASS MOBILE TOP PANEL
+          Left: [Menu Button] -> [Pg Logo + Name]
+          Right Edge: [Particles Toggle] beside [Theme Toggle] */}
       <header
         aria-label="Mobile top bar"
         style={{
           background:
             theme === "light"
-              ? "linear-gradient(180deg, rgba(255,255,255,0.82) 0%, rgba(242,244,248,0.74) 100%)"
-              : "linear-gradient(180deg, rgba(16,17,22,0.84) 0%, rgba(10,11,15,0.74) 100%)",
-          backdropFilter: "blur(24px) saturate(140%)",
-          WebkitBackdropFilter: "blur(24px) saturate(140%)",
+              ? "linear-gradient(180deg, rgba(255,255,255,0.84) 0%, rgba(240,243,248,0.76) 100%)"
+              : "linear-gradient(180deg, rgba(16,17,22,0.86) 0%, rgba(10,11,15,0.78) 100%)",
+          backdropFilter: "blur(26px) saturate(145%)",
+          WebkitBackdropFilter: "blur(26px) saturate(145%)",
         }}
         className="fixed inset-x-0 top-0 z-40 border-b border-[var(--border-glass-strong)] lg:hidden"
       >
-        <div className="mx-auto flex h-14 max-w-[680px] items-center justify-between gap-2 px-4">
-          {/* Left: Monogram + Identity + Live Context */}
-          <Link
-            href="/"
-            onClick={() => setMenuOpen(false)}
-            className="flex min-w-0 items-center gap-2.5"
-          >
-            <span
-              style={{ backgroundColor: "var(--accent-solid-bg)", color: "var(--accent-solid-fg)" }}
-              className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl font-display text-xs font-extrabold tracking-tight shadow-sm"
+        <div className="mx-auto flex h-14 max-w-[720px] items-center justify-between gap-2 px-3.5">
+          {/* Left: Menu Button (to the left of the logo) + Pg Logo */}
+          <div className="flex min-w-0 items-center gap-2.5">
+            <button
+              type="button"
+              onClick={() => setMobileDrawerOpen(!mobileDrawerOpen)}
+              aria-expanded={mobileDrawerOpen}
+              aria-label={mobileDrawerOpen ? "Close profile side panel" : "Open profile side panel"}
+              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[var(--border-glass-strong)] bg-[var(--surface-inset)] text-[var(--fg-primary)] transition active:scale-95"
             >
-              Pg
-            </span>
-            <div className="min-w-0 leading-tight">
-              <div className="flex items-center gap-1.5">
-                <span className="truncate font-display text-xs font-extrabold tracking-tight text-[var(--fg-primary)]">
+              {mobileDrawerOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
+            </button>
+
+            <Link
+              href="/"
+              onClick={() => {
+                setMobileDrawerOpen(false);
+                if (pathname === "/") {
+                  window.scrollTo({ top: 0, behavior: "smooth" });
+                  setActiveSection("manifesto");
+                }
+              }}
+              className="flex min-w-0 items-center gap-2"
+            >
+              <span
+                style={{
+                  backgroundColor: "var(--accent-solid-bg)",
+                  color: "var(--accent-solid-fg)",
+                }}
+                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl font-display text-xs font-extrabold tracking-tight shadow-sm"
+              >
+                Pg
+              </span>
+              <div className="min-w-0 leading-tight">
+                <span className="block truncate font-display text-xs font-extrabold tracking-tight text-[var(--fg-primary)]">
                   PINGAKSH GAUR
                 </span>
-                <span className="relative flex h-1.5 w-1.5 shrink-0" title="Open to Work">
-                  <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
-                  <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-emerald-500" />
+                <span className="flex items-center gap-1.5 font-mono text-[9.5px] tracking-wider text-[var(--fg-muted)]">
+                  <span className="inline-flex h-1.5 w-1.5 rounded-full bg-emerald-500" />
+                  BENGALURU · IN
                 </span>
               </div>
-              <span className="block font-mono text-[10px] tracking-widest text-[var(--fg-muted)]">
-                {currentContextLabel}
-              </span>
-            </div>
-          </Link>
+            </Link>
+          </div>
 
-          {/* Right: 1-Tap Recruiter CV Download + Theme Toggle */}
-          <div className="flex shrink-0 items-center gap-1.5">
-            <a
-              href={PROFILE.links.cvPath}
-              download="Pingaksh_Gaur_CV.pdf"
-              aria-label="Download CV PDF"
-              style={{
-                backgroundColor: "var(--preview-btn-bg)",
-                color: "var(--preview-btn-fg)",
-              }}
-              className="inline-flex h-8 items-center gap-1.5 rounded-xl px-2.5 font-mono text-[11px] font-semibold shadow-sm transition active:scale-95"
+          {/* Right Edge: Background Particles Button beside Theme Switch */}
+          <div className="flex shrink-0 items-center overflow-hidden rounded-xl border border-[var(--border-glass-strong)] bg-[var(--surface-inset)]">
+            <button
+              type="button"
+              onClick={toggleParticles}
+              title={
+                particlesEnabled
+                  ? "Particles ON — Tap to turn OFF"
+                  : "Particles OFF — Tap to turn ON"
+              }
+              aria-label={particlesEnabled ? "Turn particles off" : "Turn particles on"}
+              aria-pressed={particlesEnabled}
+              className="relative flex h-9 w-9 items-center justify-center text-[var(--fg-primary)] transition active:scale-95"
             >
-              <Download className="h-3.5 w-3.5" />
-              <span>CV</span>
-            </a>
+              <Sparkles
+                className={cn(
+                  "h-3.5 w-3.5 transition-opacity duration-200",
+                  !particlesEnabled && "opacity-40"
+                )}
+              />
+              <svg
+                viewBox="0 0 24 24"
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 m-auto h-5 w-5"
+              >
+                <motion.line
+                  x1="19"
+                  y1="5"
+                  x2="5"
+                  y2="19"
+                  stroke="currentColor"
+                  strokeWidth="2.1"
+                  strokeLinecap="round"
+                  initial={false}
+                  animate={{
+                    pathLength: particlesEnabled ? 0 : 1,
+                    opacity: particlesEnabled ? 0 : 1,
+                  }}
+                  transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+                />
+              </svg>
+            </button>
+
+            <div className="h-5 w-px bg-[var(--border-glass-strong)]" />
 
             <button
               type="button"
               onClick={toggleTheme}
+              title={`Switch to ${theme === "dark" ? "Light" : "Dark"} Mode`}
               aria-label="Toggle Dark and Light theme"
-              className="flex h-8 w-8 items-center justify-center rounded-xl border border-[var(--border-glass-strong)] bg-[var(--surface-inset)] text-[var(--fg-primary)] transition active:scale-95"
+              className="flex h-9 w-9 items-center justify-center text-[var(--fg-primary)] transition active:scale-95"
             >
-              {theme === "dark" ? <Sun className="h-3.5 w-3.5" /> : <Moon className="h-3.5 w-3.5" />}
+              <AnimatePresence mode="wait" initial={false}>
+                <motion.span
+                  key={theme}
+                  initial={{ opacity: 0, rotate: -45, scale: 0.7 }}
+                  animate={{ opacity: 1, rotate: 0, scale: 1 }}
+                  exit={{ opacity: 0, rotate: 45, scale: 0.7 }}
+                  transition={{ duration: 0.18, ease: "easeOut" }}
+                  className="flex items-center justify-center"
+                >
+                  {theme === "dark" ? (
+                    <Sun className="h-3.5 w-3.5" />
+                  ) : (
+                    <Moon className="h-3.5 w-3.5" />
+                  )}
+                </motion.span>
+              </AnimatePresence>
             </button>
           </div>
         </div>
@@ -257,133 +334,195 @@ export function MobileQuickBar() {
         </div>
       </header>
 
-      {/* 2. EXPANDABLE FROSTED-GLASS NAVIGATION & RECRUITER ACTION SHEET */}
+      {/* 2. LEFT SLIDE-OUT FROSTED-GLASS PROFILE SIDE PANEL
+          Shows Portrait, STATUS, LANGUAGE, GitHub, LinkedIn, View Resume + Quick Navigation */}
       <AnimatePresence>
-        {menuOpen && (
-          <div className="fixed inset-0 z-40 lg:hidden" role="dialog" aria-modal="true" aria-label="Mobile navigation menu">
-            {/* Backdrop Dim */}
+        {mobileDrawerOpen && (
+          <div
+            className="fixed inset-0 z-50 lg:hidden"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Profile and navigation side panel"
+          >
+            {/* Dimmed Glass Backdrop */}
             <motion.button
               type="button"
-              aria-label="Close navigation menu"
+              aria-label="Close side panel"
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              transition={{ duration: 0.2 }}
-              onClick={() => setMenuOpen(false)}
-              className="fixed inset-0 bg-black/50 backdrop-blur-sm"
+              transition={{ duration: 0.22 }}
+              onClick={() => setMobileDrawerOpen(false)}
+              className="fixed inset-0 bg-black/55 backdrop-blur-sm"
             />
 
-            {/* Frosted Glass Drawer Sheet */}
-            <motion.div
-              initial={{ opacity: 0, y: 28, scale: 0.97 }}
-              animate={{ opacity: 1, y: 0, scale: 1 }}
-              exit={{ opacity: 0, y: 24, scale: 0.97 }}
-              transition={{ type: "spring", stiffness: 320, damping: 28 }}
+            {/* Left Slide-Out Thick Frosted Glass Drawer */}
+            <motion.aside
+              initial={{ x: "-100%" }}
+              animate={{ x: 0 }}
+              exit={{ x: "-100%" }}
+              transition={{ type: "spring", stiffness: 320, damping: 32 }}
               style={{
-                bottom: "calc(max(0.75rem, env(safe-area-inset-bottom)) + 4.5rem)",
                 background:
                   theme === "light"
-                    ? "linear-gradient(155deg, rgba(255,255,255,0.92) 0%, rgba(238,241,246,0.88) 100%)"
-                    : "linear-gradient(155deg, rgba(22,23,29,0.92) 0%, rgba(11,12,16,0.94) 100%)",
-                backdropFilter: "blur(32px) saturate(145%)",
-                WebkitBackdropFilter: "blur(32px) saturate(145%)",
+                    ? "linear-gradient(150deg, rgba(255,255,255,0.92) 0%, rgba(238,242,248,0.88) 100%)"
+                    : "linear-gradient(150deg, rgba(20,22,28,0.94) 0%, rgba(10,11,15,0.96) 100%)",
+                backdropFilter: "blur(36px) saturate(145%)",
+                WebkitBackdropFilter: "blur(36px) saturate(145%)",
               }}
-              className="liquid-glass fixed inset-x-3.5 mx-auto max-h-[72vh] max-w-[420px] overflow-y-auto rounded-[24px] p-4 shadow-2xl"
+              className="liquid-glass fixed inset-y-0 left-0 flex w-[86vw] max-w-[330px] flex-col justify-between overflow-y-auto border-r border-[var(--border-glass-strong)] p-4 shadow-2xl"
             >
-              {/* Sheet Header */}
-              <div className="flex items-center justify-between border-b border-[var(--border-glass)] pb-3">
-                <div>
-                  <p className="font-mono text-[10px] uppercase tracking-widest text-[var(--fg-muted)]">
-                    Navigation // Quick Jump
-                  </p>
-                  <p className="mt-0.5 font-display text-sm font-bold text-[var(--fg-primary)]">
-                    Explore Portfolio
-                  </p>
+              {/* Subtle 10% Dotted-Grid Overlay matching desktop IdentityRail */}
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 z-0 opacity-10 blur-[0.4px]"
+                style={{
+                  backgroundImage:
+                    theme === "light"
+                      ? "radial-gradient(circle, #0f172a 1.15px, transparent 1.15px)"
+                      : "radial-gradient(circle, #ffffff 1.15px, transparent 1.15px)",
+                  backgroundSize: "16px 16px",
+                  backgroundPosition: "8px 8px",
+                }}
+              />
+
+              <div className="relative z-10 space-y-4">
+                {/* Drawer Telemetry Top Row */}
+                <div className="flex items-center justify-between border-b border-[var(--border-glass)] pb-3 font-mono text-[10.5px] text-[var(--fg-muted)]">
+                  <span className="inline-flex items-center gap-2 text-[var(--fg-primary)]">
+                    <span className="relative flex h-2 w-2">
+                      <span
+                        style={{ backgroundColor: "var(--torch-blue)" }}
+                        className="absolute inline-flex h-full w-full animate-ping rounded-full opacity-75"
+                      />
+                      <span
+                        style={{
+                          backgroundColor: "var(--torch-blue)",
+                          boxShadow: "var(--torch-glow)",
+                        }}
+                        className="relative inline-flex h-2 w-2 rounded-full"
+                      />
+                    </span>
+                    BENGALURU · {istTime}
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => setMobileDrawerOpen(false)}
+                    aria-label="Close side panel"
+                    className="flex h-7 w-7 items-center justify-center rounded-lg border border-[var(--border-glass)] bg-[var(--surface-inset)] text-[var(--fg-primary)]"
+                  >
+                    <X className="h-3.5 w-3.5" />
+                  </button>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => setMenuOpen(false)}
-                  aria-label="Close menu"
-                  className="flex h-8 w-8 items-center justify-center rounded-xl border border-[var(--border-glass)] bg-[var(--surface-inset)] text-[var(--fg-primary)]"
-                >
-                  <X className="h-4 w-4" />
-                </button>
-              </div>
 
-              {/* Section Jump Grid (2x3 solid opaque tiles) */}
-              <div className="mt-3.5 grid grid-cols-2 gap-2">
-                {HOME_SECTIONS.map((sec) => {
-                  const isCurrent = pathname === "/" && activeSection === sec.id;
-                  return (
-                    <button
-                      key={sec.id}
-                      type="button"
-                      onClick={() => jumpToSection(sec.id)}
-                      style={{ backgroundColor: "var(--lab-tile-bg)" }}
-                      className={cn(
-                        "flex items-center justify-between rounded-xl border px-3 py-2.5 text-left transition active:scale-[0.98]",
-                        isCurrent
-                          ? "border-[var(--border-glass-strong)] text-[var(--fg-primary)]"
-                          : "border-[var(--border-glass)] text-[var(--fg-secondary)]"
-                      )}
-                    >
-                      <span className="flex items-center gap-2 font-mono text-xs">
-                        <span className="text-[10px] text-[var(--fg-subtle)]">{sec.code}</span>
-                        <span className={cn(isCurrent && "font-semibold")}>{sec.label}</span>
-                      </span>
-                      {isCurrent && (
-                        <span
-                          style={{
-                            backgroundColor: "var(--torch-blue)",
-                            boxShadow: "var(--torch-glow)",
-                          }}
-                          className="h-1.5 w-1.5 rounded-full"
-                        />
-                      )}
-                    </button>
-                  );
-                })}
-              </div>
+                {/* Compact Profile Portrait + Name */}
+                <div className="flex items-center gap-3">
+                  <div
+                    onContextMenu={(e) => e.preventDefault()}
+                    className="relative h-16 w-16 shrink-0 select-none overflow-hidden rounded-2xl border border-[var(--border-glass-strong)] bg-[var(--surface-inset)]"
+                  >
+                    {!imgError ? (
+                      <img
+                        src={PROFILE.photo.src}
+                        alt={PROFILE.photo.alt}
+                        draggable={false}
+                        onError={() => setImgError(true)}
+                        className="pointer-events-none h-full w-full object-cover object-top"
+                      />
+                    ) : (
+                      <div className="flex h-full w-full items-center justify-center font-display text-lg font-bold text-[var(--fg-primary)]">
+                        {PROFILE.initials}
+                      </div>
+                    )}
+                  </div>
+                  <div className="min-w-0">
+                    <h2 className="font-display text-lg leading-tight font-extrabold tracking-tight text-[var(--fg-primary)]">
+                      PINGAKSH GAUR
+                    </h2>
+                    <p className="mt-0.5 font-mono text-[10.5px] text-[var(--fg-muted)]">
+                      AI Systems · Software Dev · Product
+                    </p>
+                  </div>
+                </div>
 
-              {/* Direct Case Studies */}
-              <div className="mt-3.5 border-t border-[var(--border-glass)] pt-3">
-                <p className="mb-2 font-mono text-[10px] uppercase tracking-widest text-[var(--fg-muted)]">
-                  Case Studies
-                </p>
+                {/* STATUS (Tap-to-reveal After Dec 2026) + LANGUAGE Solid Tiles */}
                 <div className="grid grid-cols-2 gap-2">
-                  {PROJECTS.map((proj) => (
-                    <Link
-                      key={proj.slug}
-                      href={`/work/${proj.slug}`}
-                      onClick={() => setMenuOpen(false)}
-                      style={{ backgroundColor: "var(--lab-tile-bg)" }}
+                  <button
+                    type="button"
+                    onClick={() => setStatusFlipped((s) => !s)}
+                    style={{ backgroundColor: "var(--lab-tile-bg)" }}
+                    className="rounded-xl border border-emerald-500/35 px-3 py-2 text-left transition active:scale-[0.98]"
+                  >
+                    <span className="flex items-center gap-1.5 font-mono text-[9.5px] uppercase tracking-wider text-emerald-500">
+                      <span className="relative flex h-1.5 w-1.5">
+                        <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
+                        <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-emerald-500" />
+                      </span>
+                      Status
+                    </span>
+                    <strong
                       className={cn(
-                        "flex items-center justify-between gap-1.5 rounded-xl border px-3 py-2 font-mono text-[11px] transition active:scale-[0.98]",
-                        pathname === `/work/${proj.slug}`
-                          ? "border-[var(--border-glass-strong)] font-semibold text-[var(--fg-primary)]"
-                          : "border-[var(--border-glass)] text-[var(--fg-secondary)]"
+                        "mt-0.5 block text-xs font-semibold",
+                        theme === "light" ? "text-emerald-700" : "text-emerald-400"
                       )}
                     >
-                      <span className="truncate">
-                        {proj.slug === "scai-assistant" ? "SCAI" : "TatvaX"}
-                      </span>
-                      <ArrowUpRight className="h-3.5 w-3.5 shrink-0 opacity-70" />
-                    </Link>
-                  ))}
-                </div>
-              </div>
+                      {statusFlipped ? "After Dec 2026" : "Open to Work"}
+                    </strong>
+                  </button>
 
-              {/* 1-Tap Recruiter Actions */}
-              <div className="mt-3.5 border-t border-[var(--border-glass)] pt-3">
-                <p className="mb-2 font-mono text-[10px] uppercase tracking-widest text-[var(--fg-muted)]">
-                  Recruiter Quick Actions
-                </p>
+                  <div
+                    style={{ backgroundColor: "var(--lab-tile-bg)" }}
+                    className="rounded-xl border border-[var(--border-glass)] px-3 py-2"
+                  >
+                    <span className="block font-mono text-[9.5px] uppercase tracking-wider text-[var(--fg-subtle)]">
+                      Language
+                    </span>
+                    <strong className="mt-0.5 block text-xs font-semibold text-[var(--fg-primary)]">
+                      English &amp; Hindi
+                    </strong>
+                  </div>
+                </div>
+
+                {/* Official Brand GitHub (Black-White) & LinkedIn (Blue-White) 3D Buttons */}
+                <div className="grid grid-cols-2 gap-2">
+                  <a
+                    href={PROFILE.links.github}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="btn-3d-raised inline-flex items-center justify-start gap-2 rounded-xl border border-white/25 bg-[#0d1117] px-3 py-2.5 text-left font-mono text-xs font-medium text-white"
+                  >
+                    <GitHubMark className="h-3.5 w-3.5 shrink-0" />
+                    <span>GitHub</span>
+                  </a>
+
+                  <a
+                    href={PROFILE.links.linkedin}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="btn-3d-raised inline-flex items-center justify-start gap-2 rounded-xl border border-[#0A66C2] bg-[#0A66C2] px-3 py-2.5 text-left font-mono text-xs font-medium text-white"
+                  >
+                    <LinkedInMark className="h-3.5 w-3.5 shrink-0" />
+                    <span>LinkedIn</span>
+                  </a>
+                </div>
+
+                {/* Full-Width View Resume 3D Button */}
+                <Link
+                  href="/resume"
+                  onClick={() => setMobileDrawerOpen(false)}
+                  className="btn-3d-raised flex w-full items-center justify-start gap-2.5 rounded-xl border border-[var(--border-glass-strong)] bg-[var(--accent-solid-bg)] px-3.5 py-2.5 text-left font-mono text-xs font-semibold text-[var(--accent-solid-fg)]"
+                >
+                  <FileText className="h-3.5 w-3.5 shrink-0" />
+                  <span>View Resume</span>
+                </Link>
+
+                {/* Quick Recruiter Actions: Copy Email + Download CV */}
                 <div className="grid grid-cols-2 gap-2">
                   <button
                     type="button"
                     onClick={copyEmail}
                     style={{ backgroundColor: "var(--lab-tile-bg)" }}
-                    className="flex items-center justify-center gap-1.5 rounded-xl border border-[var(--border-glass)] px-3 py-2 font-mono text-[11px] text-[var(--fg-primary)] transition active:scale-[0.98]"
+                    className="flex items-center justify-center gap-1.5 rounded-xl border border-[var(--border-glass)] px-2.5 py-2 font-mono text-[11px] text-[var(--fg-primary)] transition active:scale-[0.98]"
                   >
                     {emailCopied ? (
                       <>
@@ -402,84 +541,97 @@ export function MobileQuickBar() {
                     href={PROFILE.links.cvPath}
                     download="Pingaksh_Gaur_CV.pdf"
                     style={{
-                      backgroundColor: "var(--accent-solid-bg)",
-                      color: "var(--accent-solid-fg)",
+                      backgroundColor: "var(--preview-btn-bg)",
+                      color: "var(--preview-btn-fg)",
                     }}
-                    className="flex items-center justify-center gap-1.5 rounded-xl px-3 py-2 font-mono text-[11px] font-semibold transition active:scale-[0.98]"
+                    className="flex items-center justify-center gap-1.5 rounded-xl px-2.5 py-2 font-mono text-[11px] font-semibold transition active:scale-[0.98]"
                   >
                     <Download className="h-3.5 w-3.5" />
-                    <span>Download CV</span>
+                    <span>CV PDF</span>
                   </a>
+                </div>
 
-                  <a
-                    href={PROFILE.links.github}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="flex items-center justify-center gap-1.5 rounded-xl border border-white/20 bg-[#0d1117] px-3 py-2 font-mono text-[11px] font-medium text-white transition active:scale-[0.98]"
-                  >
-                    <GitHubMark className="h-3.5 w-3.5" />
-                    <span>GitHub</span>
-                  </a>
+                {/* Section Navigation Grid */}
+                <div className="border-t border-[var(--border-glass)] pt-3">
+                  <p className="mb-2 font-mono text-[10px] uppercase tracking-widest text-[var(--fg-muted)]">
+                    Jump To Section
+                  </p>
+                  <div className="grid grid-cols-2 gap-1.5">
+                    {HOME_SECTIONS.map((sec) => {
+                      const isCurrent = pathname === "/" && activeSection === sec.id;
+                      return (
+                        <button
+                          key={sec.id}
+                          type="button"
+                          onClick={() => jumpToSection(sec.id)}
+                          style={{ backgroundColor: "var(--lab-tile-bg)" }}
+                          className={cn(
+                            "flex items-center justify-between rounded-xl border px-2.5 py-2 text-left font-mono text-[11px] transition active:scale-[0.98]",
+                            isCurrent
+                              ? "border-[var(--border-glass-strong)] font-semibold text-[var(--fg-primary)]"
+                              : "border-[var(--border-glass)] text-[var(--fg-secondary)]"
+                          )}
+                        >
+                          <span>
+                            <span className="mr-1.5 text-[9.5px] text-[var(--fg-subtle)]">
+                              {sec.code}
+                            </span>
+                            {sec.label}
+                          </span>
+                          {isCurrent && (
+                            <span
+                              style={{
+                                backgroundColor: "var(--torch-blue)",
+                                boxShadow: "var(--torch-glow)",
+                              }}
+                              className="h-1.5 w-1.5 rounded-full"
+                            />
+                          )}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
 
-                  <a
-                    href={PROFILE.links.linkedin}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="flex items-center justify-center gap-1.5 rounded-xl border border-[#0A66C2] bg-[#0A66C2] px-3 py-2 font-mono text-[11px] font-medium text-white transition active:scale-[0.98]"
-                  >
-                    <LinkedInMark className="h-3.5 w-3.5" />
-                    <span>LinkedIn</span>
-                  </a>
+                {/* Direct Case Studies */}
+                <div className="border-t border-[var(--border-glass)] pt-3">
+                  <p className="mb-2 font-mono text-[10px] uppercase tracking-widest text-[var(--fg-muted)]">
+                    Case Studies
+                  </p>
+                  <div className="grid grid-cols-2 gap-1.5">
+                    {PROJECTS.map((proj) => (
+                      <Link
+                        key={proj.slug}
+                        href={`/work/${proj.slug}`}
+                        onClick={() => setMobileDrawerOpen(false)}
+                        style={{ backgroundColor: "var(--lab-tile-bg)" }}
+                        className="flex items-center justify-between gap-1 rounded-xl border border-[var(--border-glass)] px-2.5 py-2 font-mono text-[11px] text-[var(--fg-secondary)] transition hover:text-[var(--fg-primary)]"
+                      >
+                        <span className="truncate">
+                          {proj.slug === "scai-assistant" ? "SCAI" : "TatvaX"}
+                        </span>
+                        <ArrowUpRight className="h-3.5 w-3.5 shrink-0 opacity-70" />
+                      </Link>
+                    ))}
+                  </div>
                 </div>
               </div>
 
-              {/* Display Controls Footer */}
-              <div className="mt-3.5 flex items-center justify-between gap-2 border-t border-[var(--border-glass)] pt-3">
-                <button
-                  type="button"
-                  onClick={toggleTheme}
-                  style={{ backgroundColor: "var(--lab-tile-bg)" }}
-                  className="flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-[var(--border-glass)] py-2 font-mono text-[11px] text-[var(--fg-primary)]"
-                >
-                  {theme === "dark" ? <Sun className="h-3.5 w-3.5" /> : <Moon className="h-3.5 w-3.5" />}
-                  <span>{theme === "dark" ? "Light" : "Dark"}</span>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={toggleParticles}
-                  style={{ backgroundColor: "var(--lab-tile-bg)" }}
-                  className="flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-[var(--border-glass)] py-2 font-mono text-[11px] text-[var(--fg-primary)]"
-                >
-                  <Sparkles className={cn("h-3.5 w-3.5", !particlesEnabled && "opacity-40")} />
-                  <span>{particlesEnabled ? "FX On" : "FX Off"}</span>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => {
-                    setMenuOpen(false);
-                    setCommandOpen(true);
-                  }}
-                  style={{ backgroundColor: "var(--lab-tile-bg)" }}
-                  className="flex flex-1 items-center justify-center gap-1.5 rounded-xl border border-[var(--border-glass)] py-2 font-mono text-[11px] text-[var(--fg-primary)]"
-                >
-                  <Search className="h-3.5 w-3.5" />
-                  <span>Search</span>
-                </button>
-              </div>
-            </motion.div>
+              <p className="relative z-10 mt-4 border-t border-[var(--border-glass)] pt-3 font-mono text-[10px] text-[var(--fg-subtle)]">
+                Presidency University · BCA DS &apos;28
+              </p>
+            </motion.aside>
           </div>
         )}
       </AnimatePresence>
 
-      {/* 3. THUMB-ZONE FLOATING FROSTED-GLASS BOTTOM DOCK */}
+      {/* 3. CLEAN 4-TAB THUMB-ZONE FLOATING FROSTED-GLASS BOTTOM DOCK */}
       <nav
         aria-label="Mobile quick navigation"
         style={{
           bottom: "max(0.75rem, env(safe-area-inset-bottom))",
         }}
-        className="pointer-events-none fixed inset-x-0 z-50 flex justify-center px-3 lg:hidden"
+        className="pointer-events-none fixed inset-x-0 z-40 flex justify-center px-4 lg:hidden"
       >
         <div
           style={{
@@ -494,13 +646,13 @@ export function MobileQuickBar() {
                 ? "inset 0 1px 0 rgba(255,255,255,0.95), 0 14px 36px -10px rgba(15,23,42,0.28)"
                 : "inset 0 1px 0 rgba(255,255,255,0.28), 0 16px 40px -10px rgba(0,0,0,0.85)",
           }}
-          className="pointer-events-auto grid w-full max-w-[420px] grid-cols-5 items-center gap-1 rounded-[20px] border border-[var(--border-glass-strong)] p-1.5"
+          className="pointer-events-auto grid w-full max-w-[360px] grid-cols-4 items-center gap-1 rounded-[20px] border border-[var(--border-glass-strong)] p-1.5"
         >
-          {/* Tab 1: Home */}
+          {/* Tab 1: Home (PORTFOLIO // EDITION 2026) */}
           <Link
             href="/"
             onClick={() => {
-              setMenuOpen(false);
+              setMobileDrawerOpen(false);
               if (pathname === "/") {
                 window.scrollTo({ top: 0, behavior: "smooth" });
                 setActiveSection("manifesto");
@@ -508,12 +660,12 @@ export function MobileQuickBar() {
             }}
             className={cn(
               "relative flex flex-col items-center justify-center gap-0.5 rounded-2xl py-2 font-mono text-[10px] transition-colors",
-              activeTab === "home" && !menuOpen
+              activeTab === "home"
                 ? "font-semibold text-[var(--accent-solid-fg)]"
                 : "text-[var(--fg-muted)] hover:text-[var(--fg-primary)]"
             )}
           >
-            {activeTab === "home" && !menuOpen && (
+            {activeTab === "home" && (
               <motion.span
                 layoutId="mobile-dock-pill"
                 transition={{ type: "spring", stiffness: 380, damping: 30 }}
@@ -524,18 +676,18 @@ export function MobileQuickBar() {
             <span className="relative z-10">Home</span>
           </Link>
 
-          {/* Tab 2: Projects */}
+          {/* Tab 2: Work / Projects */}
           <button
             type="button"
             onClick={() => jumpToSection("projects")}
             className={cn(
               "relative flex flex-col items-center justify-center gap-0.5 rounded-2xl py-2 font-mono text-[10px] transition-colors",
-              activeTab === "projects" && !menuOpen
+              activeTab === "projects"
                 ? "font-semibold text-[var(--accent-solid-fg)]"
                 : "text-[var(--fg-muted)] hover:text-[var(--fg-primary)]"
             )}
           >
-            {activeTab === "projects" && !menuOpen && (
+            {activeTab === "projects" && (
               <motion.span
                 layoutId="mobile-dock-pill"
                 transition={{ type: "spring", stiffness: 380, damping: 30 }}
@@ -543,7 +695,7 @@ export function MobileQuickBar() {
               />
             )}
             <Layers className="relative z-10 h-4 w-4" />
-            <span className="relative z-10">Work</span>
+            <span className="relative z-10">Projects</span>
           </button>
 
           {/* Tab 3: Stack */}
@@ -552,12 +704,12 @@ export function MobileQuickBar() {
             onClick={() => jumpToSection("stack")}
             className={cn(
               "relative flex flex-col items-center justify-center gap-0.5 rounded-2xl py-2 font-mono text-[10px] transition-colors",
-              activeTab === "stack" && !menuOpen
+              activeTab === "stack"
                 ? "font-semibold text-[var(--accent-solid-fg)]"
                 : "text-[var(--fg-muted)] hover:text-[var(--fg-primary)]"
             )}
           >
-            {activeTab === "stack" && !menuOpen && (
+            {activeTab === "stack" && (
               <motion.span
                 layoutId="mobile-dock-pill"
                 transition={{ type: "spring", stiffness: 380, damping: 30 }}
@@ -571,15 +723,15 @@ export function MobileQuickBar() {
           {/* Tab 4: Resume */}
           <Link
             href="/resume"
-            onClick={() => setMenuOpen(false)}
+            onClick={() => setMobileDrawerOpen(false)}
             className={cn(
               "relative flex flex-col items-center justify-center gap-0.5 rounded-2xl py-2 font-mono text-[10px] transition-colors",
-              activeTab === "resume" && !menuOpen
+              activeTab === "resume"
                 ? "font-semibold text-[var(--accent-solid-fg)]"
                 : "text-[var(--fg-muted)] hover:text-[var(--fg-primary)]"
             )}
           >
-            {activeTab === "resume" && !menuOpen && (
+            {activeTab === "resume" && (
               <motion.span
                 layoutId="mobile-dock-pill"
                 transition={{ type: "spring", stiffness: 380, damping: 30 }}
@@ -589,34 +741,6 @@ export function MobileQuickBar() {
             <FileText className="relative z-10 h-4 w-4" />
             <span className="relative z-10">Resume</span>
           </Link>
-
-          {/* Tab 5: Expandable Menu Sheet */}
-          <button
-            type="button"
-            onClick={() => setMenuOpen((prev) => !prev)}
-            aria-expanded={menuOpen}
-            aria-label={menuOpen ? "Close navigation menu" : "Open navigation menu"}
-            className={cn(
-              "relative flex flex-col items-center justify-center gap-0.5 rounded-2xl py-2 font-mono text-[10px] transition-colors",
-              menuOpen
-                ? "font-semibold text-[var(--accent-solid-fg)]"
-                : "text-[var(--fg-muted)] hover:text-[var(--fg-primary)]"
-            )}
-          >
-            {menuOpen && (
-              <motion.span
-                layoutId="mobile-dock-pill"
-                transition={{ type: "spring", stiffness: 380, damping: 30 }}
-                className="absolute inset-0 rounded-2xl bg-[var(--accent-solid-bg)] shadow-sm"
-              />
-            )}
-            {menuOpen ? (
-              <X className="relative z-10 h-4 w-4" />
-            ) : (
-              <Menu className="relative z-10 h-4 w-4" />
-            )}
-            <span className="relative z-10">{menuOpen ? "Close" : "Menu"}</span>
-          </button>
         </div>
       </nav>
     </>

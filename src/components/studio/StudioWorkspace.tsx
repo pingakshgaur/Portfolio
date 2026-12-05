@@ -4,6 +4,7 @@ import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
 import {
+  ArrowDown,
   Check,
   Command,
   Copy,
@@ -11,8 +12,12 @@ import {
   Globe,
   Layers,
   Mic,
+  Moon,
   MousePointerClick,
   RotateCcw,
+  Sparkles,
+  Sun,
+  User,
 } from "lucide-react";
 import { LAB_ITEMS, PROFILE, PROJECTS, type LabItem } from "@/data/profile";
 import { LiquidGlassCard } from "@/components/ui/LiquidGlassCard";
@@ -167,14 +172,57 @@ const DESKTOP_SECTIONS = [
 ] as const;
 
 export function StudioWorkspace() {
-  const { setCommandOpen } = useStudioUI();
+  const {
+    setCommandOpen,
+    setMobileDrawerOpen,
+    theme,
+    toggleTheme,
+    particlesEnabled,
+    toggleParticles,
+  } = useStudioUI();
   const [activeSlug, setActiveSlug] = useState(PROJECTS[0].slug);
+  const [mobilePillar, setMobilePillar] = useState<"who" | "what" | "aim">("who");
+  const [projectSelectUnlocked, setProjectSelectUnlocked] = useState(false);
   const [skillFilter, setSkillFilter] = useState<SkillCategory>("all");
   const [activeSection, setActiveSection] = useState<string>("manifesto");
   const [copied, setCopied] = useState(false);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const holdTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const holdOriginRef = useRef<{ x: number; y: number } | null>(null);
 
   const activeProject = PROJECTS.find((p) => p.slug === activeSlug) ?? PROJECTS[0];
+
+  const clearProjectHoldTimer = () => {
+    if (holdTimerRef.current) {
+      clearTimeout(holdTimerRef.current);
+      holdTimerRef.current = null;
+    }
+    holdOriginRef.current = null;
+  };
+
+  const handleProjectPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    const target = e.target as HTMLElement | null;
+    // Allow interactive controls (tabs, buttons, links) to work immediately
+    if (target?.closest("button, a, [role='tab']")) return;
+    if (projectSelectUnlocked) return;
+
+    clearProjectHoldTimer();
+    holdOriginRef.current = { x: e.clientX, y: e.clientY };
+    holdTimerRef.current = setTimeout(() => {
+      setProjectSelectUnlocked(true);
+      holdTimerRef.current = null;
+    }, 2000);
+  };
+
+  const handleProjectPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (!holdOriginRef.current) return;
+    const dx = Math.abs(e.clientX - holdOriginRef.current.x);
+    const dy = Math.abs(e.clientY - holdOriginRef.current.y);
+    // Cancel hold timer if user is scrolling/dragging
+    if (dx > 10 || dy > 10) {
+      clearProjectHoldTimer();
+    }
+  };
 
   useEffect(() => {
     const elements = DESKTOP_SECTIONS.map((s) => document.getElementById(s.id)).filter(
@@ -201,6 +249,7 @@ export function StudioWorkspace() {
   useEffect(() => {
     return () => {
       if (timerRef.current) clearTimeout(timerRef.current);
+      if (holdTimerRef.current) clearTimeout(holdTimerRef.current);
     };
   }, []);
 
@@ -269,73 +318,310 @@ export function StudioWorkspace() {
           })}
         </div>
 
-        <button
-          type="button"
-          onClick={() => setCommandOpen(true)}
-          title="Open Command Palette (Ctrl/⌘ + K)"
-          className="inline-flex cursor-pointer items-center gap-1.5 rounded-xl border border-[var(--border-glass-strong)] bg-[var(--surface-inset)] px-2.5 py-1 font-mono text-[11px] text-[var(--fg-muted)] transition hover:border-[var(--fg-primary)] hover:text-[var(--fg-primary)]"
-        >
-          <Command className="h-3 w-3" />
-          <span>K</span>
-        </button>
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => setCommandOpen(true)}
+            title="Open Command Palette (Ctrl/⌘ + K)"
+            className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-xl border border-[var(--border-glass-strong)] bg-[var(--surface-inset)] px-2.5 font-mono text-[11px] text-[var(--fg-muted)] transition hover:border-[var(--fg-primary)] hover:text-[var(--fg-primary)]"
+          >
+            <Command className="h-3 w-3" />
+            <span>K</span>
+          </button>
+
+          {/* Top Panel Right Edge: Background Particles beside Theme Switch */}
+          <div className="flex items-center overflow-hidden rounded-xl border border-[var(--border-glass-strong)] bg-[var(--surface-inset)]">
+            <button
+              type="button"
+              onClick={toggleParticles}
+              title={
+                particlesEnabled
+                  ? "Particles ON — Click to turn OFF"
+                  : "Particles OFF — Click to turn ON"
+              }
+              aria-label={particlesEnabled ? "Turn particles off" : "Turn particles on"}
+              aria-pressed={particlesEnabled}
+              className="relative flex h-8 w-8 cursor-pointer items-center justify-center text-[var(--fg-primary)] transition hover:bg-[var(--surface-inset-strong)]"
+            >
+              <Sparkles
+                className={cn(
+                  "h-3.5 w-3.5 transition-opacity duration-200",
+                  !particlesEnabled && "opacity-40"
+                )}
+              />
+              <svg
+                viewBox="0 0 24 24"
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 m-auto h-4.5 w-4.5"
+              >
+                <motion.line
+                  x1="19"
+                  y1="5"
+                  x2="5"
+                  y2="19"
+                  stroke="currentColor"
+                  strokeWidth="2.1"
+                  strokeLinecap="round"
+                  initial={false}
+                  animate={{
+                    pathLength: particlesEnabled ? 0 : 1,
+                    opacity: particlesEnabled ? 0 : 1,
+                  }}
+                  transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
+                />
+              </svg>
+            </button>
+
+            <div className="h-4 w-px bg-[var(--border-glass-strong)]" />
+
+            <button
+              type="button"
+              onClick={toggleTheme}
+              title={`Switch to ${theme === "dark" ? "Light" : "Dark"} Mode`}
+              aria-label="Toggle Dark and Light theme"
+              className="flex h-8 w-8 cursor-pointer items-center justify-center text-[var(--fg-primary)] transition hover:bg-[var(--surface-inset-strong)]"
+            >
+              <AnimatePresence mode="wait" initial={false}>
+                <motion.span
+                  key={theme}
+                  initial={{ opacity: 0, rotate: -45, scale: 0.7 }}
+                  animate={{ opacity: 1, rotate: 0, scale: 1 }}
+                  exit={{ opacity: 0, rotate: 45, scale: 0.7 }}
+                  transition={{ duration: 0.18, ease: "easeOut" }}
+                  className="flex items-center justify-center"
+                >
+                  {theme === "dark" ? (
+                    <Sun className="h-3.5 w-3.5" />
+                  ) : (
+                    <Moon className="h-3.5 w-3.5" />
+                  )}
+                </motion.span>
+              </AnimatePresence>
+            </button>
+          </div>
+        </div>
       </nav>
 
-      {/* 00 // MONOCHROME FROSTED GLASS MANIFESTO */}
-      <LiquidGlassCard id="manifesto" variant="bright" className="scroll-mt-24 p-6 sm:p-8">
-        <div className="flex flex-wrap items-center justify-between gap-3 font-mono text-[11px] uppercase tracking-widest text-[var(--fg-muted)]">
-          <span>PORTFOLIO // EDITION 2026</span>
-          <span>PRESIDENCY UNIVERSITY · BCA DATA SCIENCE · 2028</span>
+      {/* 00 // MONOCHROME FROSTED GLASS MANIFESTO
+          Desktop: Wide 3-column editorial layout
+          Mobile: Reimagined compact phone-native Home hero with interactive pillar switcher */}
+      <LiquidGlassCard id="manifesto" variant="bright" className="scroll-mt-24 p-5 sm:p-8">
+        {/* MOBILE-NATIVE HOME HERO (< lg) */}
+        <div className="lg:hidden">
+          {/* Top micro-header: Edition pill + Profile Side-Panel trigger */}
+          <div className="flex items-center justify-between gap-2">
+            <span className="inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-widest text-[var(--fg-muted)]">
+              <span
+                style={{
+                  backgroundColor: "var(--torch-blue)",
+                  boxShadow: "var(--torch-glow)",
+                }}
+                className="h-1.5 w-1.5 rounded-full"
+              />
+              PORTFOLIO // EDITION 2026
+            </span>
+
+            <button
+              type="button"
+              onClick={() => setMobileDrawerOpen(true)}
+              style={{ backgroundColor: "var(--lab-tile-bg)" }}
+              className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-glass-strong)] px-2.5 py-1 font-mono text-[10px] font-medium text-[var(--fg-primary)] transition active:scale-95"
+            >
+              <User className="h-3 w-3" />
+              <span>Profile</span>
+            </button>
+          </div>
+
+          {/* Punchy Mobile Display Headline */}
+          <h2 className="mt-4 font-display text-[28px] leading-[1.05] font-extrabold tracking-tight text-[var(--fg-primary)] sm:text-4xl">
+            THINK SHARP.
+            <br />
+            BUILD{" "}
+            <span className="underline decoration-[var(--border-glass-strong)] decoration-2 underline-offset-4">
+              BOLD
+            </span>
+            .
+            <br />
+            LEAVE A MARK.
+          </h2>
+
+          <p className="mt-3 font-display text-sm font-bold uppercase tracking-tight text-[var(--fg-secondary)] sm:text-base">
+            I TURN WILD IDEAS INTO WORKING SOFTWARE.
+          </p>
+
+          <p className="mt-2 font-mono text-[10px] uppercase tracking-widest text-[var(--fg-subtle)]">
+            PRESIDENCY UNIVERSITY · BCA DATA SCIENCE · 2028
+          </p>
+
+          {/* Interactive Mobile Pillar Tabs (01 Who · 02 Build · 03 Aim) */}
+          <div className="mt-4 border-t border-[var(--border-glass)] pt-4">
+            <div
+              role="tablist"
+              aria-label="About Pingaksh"
+              style={{ backgroundColor: "var(--lab-tile-open-bg)" }}
+              className="grid grid-cols-3 gap-1 rounded-xl border border-[var(--border-glass)] p-1"
+            >
+              {(
+                [
+                  ["who", "01 · Who"],
+                  ["what", "02 · Build"],
+                  ["aim", "03 · Aim"],
+                ] as const
+              ).map(([key, label]) => {
+                const active = mobilePillar === key;
+                return (
+                  <button
+                    key={key}
+                    type="button"
+                    role="tab"
+                    aria-selected={active}
+                    onClick={() => setMobilePillar(key)}
+                    className={cn(
+                      "rounded-lg py-1.5 font-mono text-[10.5px] transition-all",
+                      active
+                        ? "bg-[var(--accent-solid-bg)] font-semibold text-[var(--accent-solid-fg)] shadow-sm"
+                        : "text-[var(--fg-muted)]"
+                    )}
+                  >
+                    {label}
+                  </button>
+                );
+              })}
+            </div>
+
+            <div
+              style={{ backgroundColor: "var(--lab-tile-bg)" }}
+              className="mt-2.5 min-h-[96px] rounded-xl border border-[var(--border-glass)] p-3.5"
+            >
+              <AnimatePresence mode="wait" initial={false}>
+                <motion.p
+                  key={mobilePillar}
+                  initial={{ opacity: 0, y: 4 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -4 }}
+                  transition={{ duration: 0.16 }}
+                  className="text-[13px] leading-relaxed text-[var(--fg-secondary)]"
+                >
+                  {PROFILE.intro[mobilePillar]}
+                </motion.p>
+              </AnimatePresence>
+            </div>
+          </div>
+
+          {/* Mobile Quick Action Row */}
+          <div className="mt-4 grid grid-cols-2 gap-2.5">
+            <button
+              type="button"
+              onClick={() => scrollToSection("projects")}
+              className="btn-3d-raised inline-flex items-center justify-center gap-1.5 rounded-xl border border-[var(--border-glass-strong)] bg-[var(--accent-solid-bg)] px-3.5 py-2.5 font-mono text-xs font-semibold text-[var(--accent-solid-fg)]"
+            >
+              <span>Explore Work</span>
+              <ArrowDown className="h-3.5 w-3.5" />
+            </button>
+
+            <button
+              type="button"
+              onClick={() => setMobileDrawerOpen(true)}
+              style={{
+                backgroundColor: "var(--preview-btn-bg)",
+                color: "var(--preview-btn-fg)",
+              }}
+              className="btn-3d-raised inline-flex items-center justify-center gap-1.5 rounded-xl border border-black/15 px-3.5 py-2.5 font-mono text-xs font-semibold"
+            >
+              <User className="h-3.5 w-3.5" />
+              <span>Profile &amp; CV</span>
+            </button>
+          </div>
         </div>
 
-        <h2 className="mt-5 font-display text-3xl leading-[1.04] font-extrabold tracking-tight text-[var(--fg-primary)] sm:text-5xl">
-          THINK SHARP. BUILD{" "}
-          <span className="underline decoration-[var(--border-glass-strong)] decoration-2 underline-offset-8">
-            BOLD
-          </span>
-          .
-          <br />
-          LEAVE A MARK.
-        </h2>
-
-        <p className="mt-4 font-display text-lg font-bold uppercase tracking-tight text-[var(--fg-secondary)] sm:text-2xl">
-          I TURN WILD IDEAS INTO WORKING SOFTWARE.
-        </p>
-
-        <div className="mt-6 grid gap-5 border-t border-[var(--border-glass)] pt-6 md:grid-cols-3">
-          <div>
-            <p className="font-mono text-[10.5px] uppercase tracking-widest text-[var(--fg-primary)]">
-              01 · Who I Am
-            </p>
-            <p className="mt-1.5 text-sm leading-relaxed text-[var(--fg-secondary)]">
-              {PROFILE.intro.who}
-            </p>
+        {/* DESKTOP EDITORIAL MANIFESTO (lg+) */}
+        <div className="hidden lg:block">
+          <div className="flex flex-wrap items-center justify-between gap-3 font-mono text-[11px] uppercase tracking-widest text-[var(--fg-muted)]">
+            <span>PORTFOLIO // EDITION 2026</span>
+            <span>PRESIDENCY UNIVERSITY · BCA DATA SCIENCE · 2028</span>
           </div>
-          <div>
-            <p className="font-mono text-[10.5px] uppercase tracking-widest text-[var(--fg-primary)]">
-              02 · What I Build
-            </p>
-            <p className="mt-1.5 text-sm leading-relaxed text-[var(--fg-secondary)]">
-              {PROFILE.intro.what}
-            </p>
-          </div>
-          <div>
-            <p className="font-mono text-[10.5px] uppercase tracking-widest text-[var(--fg-primary)]">
-              03 · What I Aim
-            </p>
-            <p className="mt-1.5 text-sm leading-relaxed text-[var(--fg-secondary)]">
-              {PROFILE.intro.aim}
-            </p>
+
+          <h2 className="mt-5 font-display text-3xl leading-[1.04] font-extrabold tracking-tight text-[var(--fg-primary)] sm:text-5xl">
+            THINK SHARP. BUILD{" "}
+            <span className="underline decoration-[var(--border-glass-strong)] decoration-2 underline-offset-8">
+              BOLD
+            </span>
+            .
+            <br />
+            LEAVE A MARK.
+          </h2>
+
+          <p className="mt-4 font-display text-lg font-bold uppercase tracking-tight text-[var(--fg-secondary)] sm:text-2xl">
+            I TURN WILD IDEAS INTO WORKING SOFTWARE.
+          </p>
+
+          <div className="mt-6 grid gap-5 border-t border-[var(--border-glass)] pt-6 md:grid-cols-3">
+            <div>
+              <p className="font-mono text-[10.5px] uppercase tracking-widest text-[var(--fg-primary)]">
+                01 · Who I Am
+              </p>
+              <p className="mt-1.5 text-sm leading-relaxed text-[var(--fg-secondary)]">
+                {PROFILE.intro.who}
+              </p>
+            </div>
+            <div>
+              <p className="font-mono text-[10.5px] uppercase tracking-widest text-[var(--fg-primary)]">
+                02 · What I Build
+              </p>
+              <p className="mt-1.5 text-sm leading-relaxed text-[var(--fg-secondary)]">
+                {PROFILE.intro.what}
+              </p>
+            </div>
+            <div>
+              <p className="font-mono text-[10.5px] uppercase tracking-widest text-[var(--fg-primary)]">
+                03 · What I Aim
+              </p>
+              <p className="mt-1.5 text-sm leading-relaxed text-[var(--fg-secondary)]">
+                {PROFILE.intro.aim}
+              </p>
+            </div>
           </div>
         </div>
       </LiquidGlassCard>
 
-      {/* 01 // INTERACTIVE PROJECT SWITCHER DECK */}
+      {/* 01 // INTERACTIVE PROJECT SWITCHER DECK
+          Immune to accidental taps/clicks; hold non-interactive text for 2+ seconds to unlock text selection */}
       <LiquidGlassCard id="projects" className="scroll-mt-24 p-5 sm:p-6">
+        <div
+          onPointerDown={handleProjectPointerDown}
+          onPointerMove={handleProjectPointerMove}
+          onPointerUp={clearProjectHoldTimer}
+          onPointerCancel={clearProjectHoldTimer}
+          onPointerLeave={clearProjectHoldTimer}
+          style={{
+            WebkitTouchCallout: projectSelectUnlocked ? "default" : "none",
+          }}
+          className={cn(projectSelectUnlocked ? "select-text" : "select-none")}
+        >
         <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[var(--border-glass)] pb-4">
           <div>
-            <p className="font-mono text-[11px] uppercase tracking-widest text-[var(--fg-muted)]">
-              01 // Interactive Project Deck
-            </p>
+            <div className="flex flex-wrap items-center gap-2">
+              <p className="font-mono text-[11px] uppercase tracking-widest text-[var(--fg-muted)]">
+                01 // Interactive Project Deck
+              </p>
+              {projectSelectUnlocked && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    window.getSelection()?.removeAllRanges();
+                    setProjectSelectUnlocked(false);
+                  }}
+                  style={{ backgroundColor: "var(--lab-tile-bg)" }}
+                  className="inline-flex cursor-pointer items-center gap-1 rounded-full border border-[var(--border-glass-strong)] px-2 py-0.5 font-mono text-[9.5px] text-[var(--fg-primary)]"
+                >
+                  <span
+                    style={{ backgroundColor: "var(--torch-blue)" }}
+                    className="h-1.5 w-1.5 rounded-full"
+                  />
+                  Selection Unlocked · Tap to lock
+                </button>
+              )}
+            </div>
             <h2 className="mt-1 font-display text-2xl font-bold text-[var(--fg-primary)] sm:text-3xl">
               Projects Built End-to-End
             </h2>
@@ -524,6 +810,7 @@ export function StudioWorkspace() {
             </div>
           </motion.div>
         </AnimatePresence>
+        </div>
       </LiquidGlassCard>
 
       {/* ROW 3 // ASYMMETRIC BENTO SPLIT: 02 AI LAB (7 cols) + 03 STACK CONSOLE (5 cols) */}

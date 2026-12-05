@@ -25,6 +25,8 @@ export type MonoTheme = "dark" | "light";
 interface StudioUIContextValue {
   commandOpen: boolean;
   setCommandOpen: (open: boolean) => void;
+  mobileDrawerOpen: boolean;
+  setMobileDrawerOpen: (open: boolean) => void;
   particlesEnabled: boolean;
   toggleParticles: () => void;
   theme: MonoTheme;
@@ -34,6 +36,8 @@ interface StudioUIContextValue {
 const StudioUIContext = createContext<StudioUIContextValue>({
   commandOpen: false,
   setCommandOpen: () => {},
+  mobileDrawerOpen: false,
+  setMobileDrawerOpen: () => {},
   particlesEnabled: true,
   toggleParticles: () => {},
   theme: "dark",
@@ -47,6 +51,7 @@ export function useStudioUI() {
 export function StudioProvider({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const [commandOpen, setCommandOpen] = useState(false);
+  const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
   const [particlesEnabled, setParticlesEnabled] = useState(true);
   const [theme, setTheme] = useState<MonoTheme>("dark");
   const [copied, setCopied] = useState(false);
@@ -114,6 +119,8 @@ export function StudioProvider({ children }: { children: React.ReactNode }) {
       value={{
         commandOpen,
         setCommandOpen,
+        mobileDrawerOpen,
+        setMobileDrawerOpen,
         particlesEnabled,
         toggleParticles,
         theme,
