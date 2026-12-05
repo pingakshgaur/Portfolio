@@ -4,7 +4,6 @@ import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
 import {
-  ArrowDown,
   Check,
   Command,
   Copy,
@@ -17,7 +16,6 @@ import {
   RotateCcw,
   Sparkles,
   Sun,
-  User,
 } from "lucide-react";
 import { LAB_ITEMS, PROFILE, PROJECTS, type LabItem } from "@/data/profile";
 import { LiquidGlassCard } from "@/components/ui/LiquidGlassCard";
@@ -81,7 +79,7 @@ function LabLiquidTile({ item }: { item: LabItem }) {
         boxShadow: open ? "var(--lab-tile-open-shadow)" : "var(--lab-tile-shadow)",
       }}
       className={cn(
-        "group relative flex h-[285px] w-full cursor-pointer select-none flex-col justify-between overflow-hidden rounded-2xl border p-5 transition-colors duration-200 focus:outline-none sm:h-[268px]",
+        "group relative flex min-h-[268px] w-full cursor-pointer select-none flex-col justify-between overflow-hidden rounded-2xl border p-5 transition-colors duration-200 focus:outline-none",
         open
           ? "border-[var(--border-glass-strong)]"
           : "border-[var(--border-glass)] hover:border-[var(--fg-primary)]"
@@ -95,7 +93,7 @@ function LabLiquidTile({ item }: { item: LabItem }) {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -6 }}
             transition={{ duration: 0.18 }}
-            className="flex h-full flex-col justify-between"
+            className="flex flex-1 flex-col justify-between gap-4"
           >
             <div>
               <div className="flex items-center justify-between gap-2 font-mono text-[10.5px]">
@@ -115,8 +113,8 @@ function LabLiquidTile({ item }: { item: LabItem }) {
               </p>
             </div>
 
-            <div className="flex items-center justify-between gap-3 border-t border-[var(--border-glass)] pt-3 font-mono text-[11px]">
-              <span className="truncate text-[var(--fg-subtle)]">
+            <div className="flex items-end justify-between gap-3 border-t border-[var(--border-glass)] pt-3 font-mono text-[11px]">
+              <span className="leading-relaxed text-[var(--fg-muted)]">
                 {item.tools.slice(0, 3).join(" · ")}
               </span>
               <span className="inline-flex shrink-0 items-center gap-1.5 rounded-md border border-[var(--border-glass)] bg-[var(--surface-inset)] px-2 py-0.5 text-[10.5px] font-medium text-[var(--fg-primary)] transition duration-200 group-hover:border-[var(--fg-primary)] hover:bg-[var(--accent-solid-bg)] hover:text-[var(--accent-solid-fg)]">
@@ -132,7 +130,7 @@ function LabLiquidTile({ item }: { item: LabItem }) {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -6 }}
             transition={{ duration: 0.18 }}
-            className="flex h-full flex-col justify-between"
+            className="flex flex-1 flex-col justify-between gap-4"
           >
             <div>
               <p className="font-mono text-[10.5px] uppercase tracking-widest text-[var(--fg-primary)]">
@@ -148,8 +146,10 @@ function LabLiquidTile({ item }: { item: LabItem }) {
               </ul>
             </div>
 
-            <div className="flex items-center justify-between gap-3 border-t border-[var(--border-glass)] pt-3 font-mono text-[11px]">
-              <span className="truncate text-[var(--fg-subtle)]">{item.tools.join(" · ")}</span>
+            <div className="flex items-end justify-between gap-3 border-t border-[var(--border-glass)] pt-3 font-mono text-[11px]">
+              <span className="leading-relaxed text-[var(--fg-muted)]">
+                {item.tools.join(" · ")}
+              </span>
               <span className="inline-flex shrink-0 items-center gap-1 rounded-md border border-[var(--border-glass)] bg-[var(--surface-inset)] px-2 py-0.5 text-[10.5px] font-medium text-[var(--fg-primary)] transition duration-200 group-hover:border-[var(--fg-primary)] hover:bg-[var(--accent-solid-bg)] hover:text-[var(--accent-solid-fg)]">
                 <RotateCcw className="h-3 w-3 transition-transform duration-300 group-hover:-rotate-180" />
                 Back
@@ -174,7 +174,6 @@ const DESKTOP_SECTIONS = [
 export function StudioWorkspace() {
   const {
     setCommandOpen,
-    setMobileDrawerOpen,
     theme,
     toggleTheme,
     particlesEnabled,
@@ -408,7 +407,7 @@ export function StudioWorkspace() {
       <LiquidGlassCard id="manifesto" variant="bright" className="scroll-mt-24 p-5 sm:p-8">
         {/* MOBILE-NATIVE HOME HERO (< lg) */}
         <div className="lg:hidden">
-          {/* Top micro-header: Edition pill + Profile Side-Panel trigger */}
+          {/* Top micro-header: Edition pill */}
           <div className="flex items-center justify-between gap-2">
             <span className="inline-flex items-center gap-1.5 font-mono text-[10px] uppercase tracking-widest text-[var(--fg-muted)]">
               <span
@@ -420,16 +419,6 @@ export function StudioWorkspace() {
               />
               PORTFOLIO // EDITION 2026
             </span>
-
-            <button
-              type="button"
-              onClick={() => setMobileDrawerOpen(true)}
-              style={{ backgroundColor: "var(--lab-tile-bg)" }}
-              className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-glass-strong)] px-2.5 py-1 font-mono text-[10px] font-medium text-[var(--fg-primary)] transition active:scale-95"
-            >
-              <User className="h-3 w-3" />
-              <span>Profile</span>
-            </button>
           </div>
 
           {/* Punchy Mobile Display Headline */}
@@ -453,14 +442,35 @@ export function StudioWorkspace() {
             PRESIDENCY UNIVERSITY · BCA DATA SCIENCE · 2028
           </p>
 
-          {/* Interactive Mobile Pillar Tabs (01 Who · 02 Build · 03 Aim) */}
+          {/* Interactive Mobile Pillar Slider (Same sculpted liquid-overshoot switcher animation as Project Deck!) */}
           <div className="mt-4 border-t border-[var(--border-glass)] pt-4">
             <div
               role="tablist"
               aria-label="About Pingaksh"
-              style={{ backgroundColor: "var(--lab-tile-open-bg)" }}
-              className="grid grid-cols-3 gap-1 rounded-xl border border-[var(--border-glass)] p-1"
+              className="project-switch-track relative grid w-full grid-cols-3 items-center rounded-full p-1"
             >
+              {/* Pure CSS GPU-accelerated sliding thumb with liquid overshoot + sheen */}
+              <span
+                aria-hidden="true"
+                style={{
+                  transform:
+                    mobilePillar === "who"
+                      ? "translateX(0%)"
+                      : mobilePillar === "what"
+                        ? "translateX(100%)"
+                        : "translateX(200%)",
+                }}
+                className="project-switch-thumb pointer-events-none absolute top-1 bottom-1 left-1 w-[calc(33.333%-3px)] overflow-hidden rounded-full"
+              >
+                <motion.span
+                  key={mobilePillar}
+                  initial={{ x: "-120%", opacity: 0.45 }}
+                  animate={{ x: "140%", opacity: 0 }}
+                  transition={{ duration: 0.6, ease: [0.22, 1, 0.36, 1] }}
+                  className="pointer-events-none absolute inset-y-0 w-1/2 skew-x-[-18deg] bg-gradient-to-r from-transparent via-sky-300/45 to-transparent"
+                />
+              </span>
+
               {(
                 [
                   ["who", "01 · Who"],
@@ -477,13 +487,27 @@ export function StudioWorkspace() {
                     aria-selected={active}
                     onClick={() => setMobilePillar(key)}
                     className={cn(
-                      "rounded-lg py-1.5 font-mono text-[10.5px] transition-all",
+                      "relative z-10 inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-full py-2 font-mono text-[10.5px] transition-colors duration-300 ease-in-out",
                       active
-                        ? "bg-[var(--accent-solid-bg)] font-semibold text-[var(--accent-solid-fg)] shadow-sm"
-                        : "text-[var(--fg-muted)]"
+                        ? "font-semibold text-[var(--accent-solid-fg)]"
+                        : "text-[var(--fg-muted)] hover:text-[var(--fg-primary)]"
                     )}
                   >
-                    {label}
+                    <span
+                      style={
+                        active
+                          ? {
+                              backgroundColor: "var(--torch-blue)",
+                              boxShadow: "var(--torch-glow)",
+                            }
+                          : undefined
+                      }
+                      className={cn(
+                        "h-1.5 w-1.5 rounded-full transition-all duration-300 ease-in-out",
+                        !active && "bg-[var(--fg-subtle)] opacity-45"
+                      )}
+                    />
+                    <span className="whitespace-nowrap">{label}</span>
                   </button>
                 );
               })}
@@ -491,7 +515,7 @@ export function StudioWorkspace() {
 
             <div
               style={{ backgroundColor: "var(--lab-tile-bg)" }}
-              className="mt-2.5 min-h-[96px] rounded-xl border border-[var(--border-glass)] p-3.5"
+              className="mt-3 min-h-[92px] rounded-2xl border border-[var(--border-glass)] p-3.5"
             >
               <AnimatePresence mode="wait" initial={false}>
                 <motion.p
@@ -506,31 +530,6 @@ export function StudioWorkspace() {
                 </motion.p>
               </AnimatePresence>
             </div>
-          </div>
-
-          {/* Mobile Quick Action Row */}
-          <div className="mt-4 grid grid-cols-2 gap-2.5">
-            <button
-              type="button"
-              onClick={() => scrollToSection("projects")}
-              className="btn-3d-raised inline-flex items-center justify-center gap-1.5 rounded-xl border border-[var(--border-glass-strong)] bg-[var(--accent-solid-bg)] px-3.5 py-2.5 font-mono text-xs font-semibold text-[var(--accent-solid-fg)]"
-            >
-              <span>Explore Work</span>
-              <ArrowDown className="h-3.5 w-3.5" />
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setMobileDrawerOpen(true)}
-              style={{
-                backgroundColor: "var(--preview-btn-bg)",
-                color: "var(--preview-btn-fg)",
-              }}
-              className="btn-3d-raised inline-flex items-center justify-center gap-1.5 rounded-xl border border-black/15 px-3.5 py-2.5 font-mono text-xs font-semibold"
-            >
-              <User className="h-3.5 w-3.5" />
-              <span>Profile &amp; CV</span>
-            </button>
           </div>
         </div>
 
@@ -1073,12 +1072,12 @@ export function StudioWorkspace() {
         </div>
 
         <div className="mt-7 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border-glass)] pt-5 font-mono text-xs text-[var(--fg-subtle)]">
-          <p>© 2026 Pingaksh Gaur · Built with Chai, ParleG, and Vibecoding 🍵&lt;3</p>
+          <p>© 2026 Pingaksh Gaur · Made with Love &lt;3</p>
           <button
             type="button"
             onClick={() => setCommandOpen(true)}
             style={{ backgroundColor: "var(--lab-tile-bg)" }}
-            className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-[var(--border-glass)] px-2.5 py-1 text-[11px] text-[var(--fg-muted)] transition hover:border-[var(--border-glass-strong)] hover:text-[var(--fg-primary)]"
+            className="hidden cursor-pointer items-center gap-1.5 rounded-lg border border-[var(--border-glass)] px-2.5 py-1 text-[11px] text-[var(--fg-muted)] transition hover:border-[var(--border-glass-strong)] hover:text-[var(--fg-primary)] lg:inline-flex"
           >
             <Command className="h-3 w-3" />
             <span>K · Quick Jump</span>

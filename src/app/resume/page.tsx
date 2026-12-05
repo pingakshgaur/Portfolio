@@ -25,14 +25,14 @@ export default function ResumePage() {
   return (
     <div className="mx-auto max-w-[1340px] px-4 py-6 sm:px-6 lg:py-8">
       {/* Top Action Bar */}
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+      <div className="mb-4 flex items-center justify-between gap-2">
         <Link
           href="/"
           style={{ boxShadow: "var(--shadow-elevated)" }}
-          className="inline-flex items-center gap-2 rounded-xl border border-[var(--border-glass-strong)] bg-[var(--surface-elevated)] px-3.5 py-2 font-mono text-xs text-[var(--fg-primary)] backdrop-blur-md transition hover:-translate-y-0.5"
+          className="inline-flex shrink-0 items-center gap-1.5 rounded-xl border border-[var(--border-glass-strong)] bg-[var(--surface-elevated)] px-3 py-2 font-mono text-xs text-[var(--fg-primary)] backdrop-blur-md transition hover:-translate-y-0.5"
         >
-          <ArrowLeft className="h-3.5 w-3.5" />
-          Back to Portfolio
+          <ArrowLeft className="h-3.5 w-3.5 shrink-0" />
+          <span>Back</span>
         </Link>
 
         <div className="flex items-center gap-2.5">

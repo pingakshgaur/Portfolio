@@ -1,6 +1,7 @@
 "use client";
 
 import React, { createContext, useContext, useEffect, useState } from "react";
+import { flushSync } from "react-dom";
 import { useRouter } from "next/navigation";
 import { Command } from "cmdk";
 import {
@@ -16,6 +17,7 @@ import {
   Search,
   Sparkles,
   Sun,
+  X,
 } from "lucide-react";
 import { PROFILE, PROJECTS } from "@/data/profile";
 import { GitHubMark, LinkedInMark } from "@/components/ui/BrandIcons";
@@ -57,13 +59,61 @@ export function StudioProvider({ children }: { children: React.ReactNode }) {
   const [copied, setCopied] = useState(false);
 
   const toggleTheme = () => {
-    setTheme((prev) => {
-      const next = prev === "dark" ? "light" : "dark";
+    const next: MonoTheme = theme === "dark" ? "light" : "dark";
+    const applyTheme = () => {
       try {
         localStorage.setItem("pg-portfolio-theme", next);
       } catch {}
-      return next;
-    });
+      document.documentElement.classList.toggle("light-theme", next === "light");
+      flushSync(() => {
+        setTheme(next);
+      });
+    };
+
+    const prefersReducedMotion =
+      typeof window !== "undefined" &&
+      window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+
+    const docWithVT = document as Document & {
+      startViewTransition?: (cb: () => void) => { ready: Promise<void> };
+    };
+
+    if (typeof docWithVT.startViewTransition === "function" && !prefersReducedMotion) {
+      // Expand radial theme wave smoothly from the top-right theme button
+      const x = window.innerWidth - 36;
+      const y = 36;
+      const maxRadius = Math.hypot(
+        Math.max(x, window.innerWidth - x),
+        Math.max(y, window.innerHeight - y)
+      );
+
+      const transition = docWithVT.startViewTransition(() => {
+        applyTheme();
+      });
+
+      transition.ready
+        .then(() => {
+          document.documentElement.animate(
+            {
+              clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${maxRadius}px at ${x}px ${y}px)`],
+            },
+            {
+              duration: 520,
+              easing: "cubic-bezier(0.22, 1, 0.36, 1)",
+              pseudoElement: "::view-transition-new(root)",
+            }
+          );
+        })
+        .catch(() => {});
+      return;
+    }
+
+    // Graceful crossfade fallback for browsers without View Transitions API
+    document.documentElement.classList.add("theme-transitioning");
+    applyTheme();
+    window.setTimeout(() => {
+      document.documentElement.classList.remove("theme-transitioning");
+    }, 420);
   };
 
   useEffect(() => {
@@ -133,29 +183,34 @@ export function StudioProvider({ children }: { children: React.ReactNode }) {
         <div
           className={
             theme === "light"
-              ? "fixed inset-0 z-50 flex items-start justify-center bg-zinc-900/25 px-4 pt-[14vh] backdrop-blur-md"
-              : "fixed inset-0 z-50 flex items-start justify-center bg-black/65 px-4 pt-[14vh] backdrop-blur-md"
+              ? "fixed inset-0 z-50 flex items-stretch justify-center bg-zinc-900/25 p-3 backdrop-blur-md sm:items-start sm:px-4 sm:pt-[10vh]"
+              : "fixed inset-0 z-50 flex items-stretch justify-center bg-black/65 p-3 backdrop-blur-md sm:items-start sm:px-4 sm:pt-[10vh]"
           }
           onClick={() => setCommandOpen(false)}
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="liquid-glass-bright w-full max-w-lg overflow-hidden rounded-2xl"
+            className="liquid-glass-bright flex h-full w-full flex-col overflow-hidden rounded-2xl sm:h-auto sm:max-h-[78vh] sm:max-w-xl"
           >
-            <Command label="Portfolio Command Palette">
-              <div className="flex items-center gap-2.5 border-b border-[var(--border-glass)] px-4 py-3">
-                <Search className="h-4 w-4 text-[var(--fg-muted)]" />
+            <Command label="Portfolio Command Palette" className="flex h-full flex-col">
+              <div className="flex shrink-0 items-center gap-2.5 border-b border-[var(--border-glass)] px-4 py-3.5">
+                <Search className="h-4 w-4 shrink-0 text-[var(--fg-muted)]" />
                 <Command.Input
                   autoFocus
                   placeholder="Jump to project, switch theme, or toggle particles..."
                   className="w-full bg-transparent text-sm text-[var(--fg-primary)] placeholder:text-[var(--fg-subtle)] focus:outline-none"
                 />
-                <kbd className="rounded border border-[var(--border-glass)] bg-[var(--surface-inset)] px-1.5 py-0.5 font-mono text-[10px] text-[var(--fg-muted)]">
-                  ESC
-                </kbd>
+                <button
+                  type="button"
+                  onClick={() => setCommandOpen(false)}
+                  aria-label="Close search"
+                  className="flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-[var(--border-glass)] bg-[var(--surface-inset)] text-[var(--fg-muted)] transition hover:text-[var(--fg-primary)]"
+                >
+                  <X className="h-3.5 w-3.5" />
+                </button>
               </div>
 
-              <Command.List className="max-h-80 overflow-y-auto p-2">
+              <Command.List className="flex-1 overflow-y-auto p-2.5 sm:max-h-[62vh]">
                 <Command.Empty className="py-8 text-center font-mono text-xs text-[var(--fg-subtle)]">
                   No matching commands.
                 </Command.Empty>

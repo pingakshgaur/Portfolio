@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { useStudioUI } from "@/components/navigation/StudioProvider";
 import { GitHubMark } from "@/components/ui/BrandIcons";
 import { cn } from "@/lib/utils";
@@ -117,16 +117,35 @@ const SKILL_GROUPS: SkillCategoryGroup[] = [
   },
 ];
 
-function SkillTile({ item }: { item: SkillBadgeItem }) {
+function SkillTile({
+  item,
+  isActive,
+  onToggle,
+}: {
+  item: SkillBadgeItem;
+  isActive: boolean;
+  onToggle: () => void;
+}) {
   const { theme } = useStudioUI();
   const [failed, setFailed] = useState(false);
 
   return (
-    <div
+    <button
+      type="button"
+      onClick={(e) => {
+        e.stopPropagation();
+        onToggle();
+      }}
       title={item.name}
       aria-label={item.name}
+      aria-pressed={isActive}
       style={{ backgroundColor: "var(--lab-tile-bg)" }}
-      className="group relative flex h-10 w-10 items-center justify-center rounded-xl border border-[var(--border-glass)] transition duration-200 hover:-translate-y-0.5 hover:border-[var(--border-glass-strong)]"
+      className={cn(
+        "group relative flex h-10 w-10 cursor-pointer items-center justify-center rounded-xl border transition duration-200 hover:-translate-y-0.5 hover:border-[var(--border-glass-strong)] focus:outline-none",
+        isActive
+          ? "z-30 -translate-y-0.5 border-[var(--fg-primary)] shadow-md"
+          : "border-[var(--border-glass)]"
+      )}
     >
       {item.custom === "github" ? (
         <GitHubMark
@@ -178,17 +197,38 @@ function SkillTile({ item }: { item: SkillBadgeItem }) {
         </span>
       )}
 
-      {/* Hover Tooltip */}
-      <span className="pointer-events-none absolute -top-8 left-1/2 z-30 -translate-x-1/2 whitespace-nowrap rounded-md border border-[var(--border-glass-strong)] bg-[var(--accent-solid-bg)] px-2 py-0.5 font-mono text-[10px] font-medium text-[var(--accent-solid-fg)] opacity-0 shadow-md transition-opacity duration-150 group-hover:opacity-100">
+      {/* Hover & Click/Tap Pop-up Name Pill */}
+      <span
+        className={cn(
+          "pointer-events-none absolute -top-9 left-1/2 z-40 -translate-x-1/2 whitespace-nowrap rounded-lg border border-[var(--border-glass-strong)] bg-[var(--accent-solid-bg)] px-2.5 py-1 font-mono text-[10.5px] font-semibold text-[var(--accent-solid-fg)] shadow-lg transition-all duration-150",
+          isActive
+            ? "translate-y-0 scale-100 opacity-100"
+            : "translate-y-1 scale-95 opacity-0 group-hover:translate-y-0 group-hover:scale-100 group-hover:opacity-100"
+        )}
+      >
         {item.name}
       </span>
-    </div>
+    </button>
   );
 }
 
 export function SkillLogoGrid() {
+  const [activeSkill, setActiveSkill] = useState<string | null>(null);
+  const gridRef = useRef<HTMLDivElement | null>(null);
+
+  useEffect(() => {
+    if (!activeSkill) return;
+    const handleOutsideClick = (e: MouseEvent) => {
+      if (gridRef.current && !gridRef.current.contains(e.target as Node)) {
+        setActiveSkill(null);
+      }
+    };
+    document.addEventListener("click", handleOutsideClick);
+    return () => document.removeEventListener("click", handleOutsideClick);
+  }, [activeSkill]);
+
   return (
-    <div className="mt-3 space-y-3.5">
+    <div ref={gridRef} className="mt-3 space-y-3.5">
       {SKILL_GROUPS.map((group) => (
         <div key={group.label}>
           <p className="mb-2 font-mono text-[10.5px] font-medium text-[var(--fg-muted)]">
@@ -196,7 +236,14 @@ export function SkillLogoGrid() {
           </p>
           <div className="flex flex-wrap gap-2">
             {group.items.map((item) => (
-              <SkillTile key={item.name} item={item} />
+              <SkillTile
+                key={item.name}
+                item={item}
+                isActive={activeSkill === item.name}
+                onToggle={() =>
+                  setActiveSkill((prev) => (prev === item.name ? null : item.name))
+                }
+              />
             ))}
           </div>
         </div>

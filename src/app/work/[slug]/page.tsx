@@ -4,6 +4,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import {
   ArrowLeft,
+  ArrowRight,
   CheckCircle2,
   Compass,
   Scale,
@@ -52,26 +53,26 @@ export default async function ProjectDetailPage({
   return (
     <article className="mx-auto max-w-[1340px] px-4 py-6 sm:px-6 lg:py-8">
       {/* Top Action Bar */}
-      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+      <div className="mb-4 flex items-center justify-between gap-2">
         <Link
           href="/#projects"
           style={{ boxShadow: "var(--shadow-elevated)" }}
-          className="inline-flex items-center gap-2 rounded-xl border border-[var(--border-glass-strong)] bg-[var(--surface-elevated)] px-3.5 py-2 font-mono text-xs text-[var(--fg-primary)] backdrop-blur-md transition hover:-translate-y-0.5"
+          className="inline-flex shrink-0 items-center gap-1.5 rounded-xl border border-[var(--border-glass-strong)] bg-[var(--surface-elevated)] px-3 py-2 font-mono text-xs text-[var(--fg-primary)] backdrop-blur-md transition hover:-translate-y-0.5"
         >
-          <ArrowLeft className="h-3.5 w-3.5" />
-          Back to Portfolio
+          <ArrowLeft className="h-3.5 w-3.5 shrink-0" />
+          <span>Back</span>
         </Link>
 
-        <div className="flex items-center gap-2.5">
+        <div className="flex min-w-0 items-center gap-2.5">
           <SubpageControls />
           {otherProject && (
             <Link
               href={`/work/${otherProject.slug}`}
               style={{ boxShadow: "var(--shadow-elevated)" }}
-              className="inline-flex items-center gap-2 rounded-xl border border-[var(--border-glass-strong)] bg-[var(--surface-elevated)] px-3.5 py-2 font-mono text-xs text-[var(--fg-secondary)] backdrop-blur-md transition hover:-translate-y-0.5 hover:text-[var(--fg-primary)]"
+              className="inline-flex min-w-0 items-center gap-1.5 rounded-xl border border-[var(--border-glass-strong)] bg-[var(--surface-elevated)] px-3 py-2 font-mono text-xs text-[var(--fg-secondary)] backdrop-blur-md transition hover:-translate-y-0.5 hover:text-[var(--fg-primary)]"
             >
-              <span>Next: {otherProject.title}</span>
-              <span>→</span>
+              <span className="truncate">{otherProject.title}</span>
+              <ArrowRight className="h-3.5 w-3.5 shrink-0" />
             </Link>
           )}
         </div>
@@ -79,20 +80,36 @@ export default async function ProjectDetailPage({
 
       {/* Wide Landscape Visual Architecture Sheet */}
       <LiquidGlassCard variant="bright" className="p-5 sm:p-7">
-        {/* Landscape Header: Title & Stack Left | Visual Metrics + Icon-Only GitHub Right */}
-        <header className="flex flex-col justify-between gap-5 border-b border-[var(--border-glass)] pb-5 lg:flex-row lg:items-center">
+        {/* Landscape Header: Title & Stack Left | Visual Metrics + Top-Right Icon-Only GitHub */}
+        <header className="relative flex flex-col justify-between gap-5 border-b border-[var(--border-glass)] pb-5 lg:flex-row lg:items-end">
           <div className="min-w-0 flex-1">
-            <div className="flex flex-wrap items-center gap-2.5 font-mono text-[11px]">
-              <span
-                style={{ backgroundColor: "var(--lab-tile-bg)" }}
-                className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-glass)] px-2.5 py-0.5 text-[var(--fg-primary)]"
-              >
-                <Sparkles className="h-3 w-3" />
-                {project.category}
-              </span>
-              <span className="text-[var(--fg-muted)]">{project.timeframe}</span>
-              <span className="text-[var(--fg-subtle)]">·</span>
-              <span className="text-[var(--fg-secondary)]">{project.role}</span>
+            <div className="flex items-start justify-between gap-3">
+              <div className="flex flex-wrap items-center gap-2 font-mono text-[11px]">
+                <span
+                  style={{ backgroundColor: "var(--lab-tile-bg)" }}
+                  className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-glass)] px-2.5 py-0.5 text-[var(--fg-primary)]"
+                >
+                  <Sparkles className="h-3 w-3" />
+                  {project.category}
+                </span>
+                <span className="text-[var(--fg-muted)]">{project.timeframe}</span>
+                <span className="hidden text-[var(--fg-subtle)] sm:inline">·</span>
+                <span className="text-[var(--fg-secondary)]">{project.role}</span>
+              </div>
+
+              {project.githubUrl && (
+                <a
+                  href={project.githubUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  title="Open GitHub Repository"
+                  aria-label="Open GitHub Repository"
+                  style={{ boxShadow: "var(--shadow-elevated)" }}
+                  className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-white/25 bg-[#0d1117] text-white transition hover:-translate-y-0.5 hover:border-white/50 hover:bg-[#161b22] lg:hidden"
+                >
+                  <GitHubMark className="h-4.5 w-4.5" />
+                </a>
+              )}
             </div>
 
             <h1 className="mt-2.5 font-display text-3xl font-extrabold tracking-tight text-[var(--fg-primary)] sm:text-4xl">
@@ -113,22 +130,24 @@ export default async function ProjectDetailPage({
             </div>
           </div>
 
-          {/* Right: Visual Metric Tiles + Icon-Only GitHub */}
-          <div className="flex flex-wrap items-center gap-2.5 lg:shrink-0">
-            {project.metrics.map((m) => (
-              <div
-                key={m.label}
-                style={{ backgroundColor: "var(--lab-tile-bg)" }}
-                className="rounded-xl border border-[var(--border-glass)] px-3.5 py-2.5 text-left"
-              >
-                <p className="font-mono text-[10px] uppercase tracking-wider text-[var(--fg-subtle)]">
-                  {m.label}
-                </p>
-                <p className="mt-0.5 font-display text-base font-bold text-[var(--fg-primary)]">
-                  {m.value}
-                </p>
-              </div>
-            ))}
+          {/* Right: 3-Column Single-Row Visual Metric Tiles + Desktop GitHub */}
+          <div className="flex items-center gap-2.5 lg:shrink-0">
+            <div className="grid w-full grid-cols-3 gap-2 lg:w-auto">
+              {project.metrics.map((m) => (
+                <div
+                  key={m.label}
+                  style={{ backgroundColor: "var(--lab-tile-bg)" }}
+                  className="rounded-xl border border-[var(--border-glass)] px-2.5 py-2 text-left sm:px-3.5 sm:py-2.5"
+                >
+                  <p className="truncate font-mono text-[9px] uppercase tracking-wider text-[var(--fg-subtle)] sm:text-[10px]">
+                    {m.label}
+                  </p>
+                  <p className="mt-0.5 truncate font-display text-sm font-bold text-[var(--fg-primary)] sm:text-base">
+                    {m.value}
+                  </p>
+                </div>
+              ))}
+            </div>
 
             {project.githubUrl && (
               <a
@@ -138,7 +157,7 @@ export default async function ProjectDetailPage({
                 title="Open GitHub Repository"
                 aria-label="Open GitHub Repository"
                 style={{ boxShadow: "var(--shadow-elevated)" }}
-                className="inline-flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-white/25 bg-[#0d1117] text-white transition hover:-translate-y-0.5 hover:border-white/50 hover:bg-[#161b22]"
+                className="hidden h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-white/25 bg-[#0d1117] text-white transition hover:-translate-y-0.5 hover:border-white/50 hover:bg-[#161b22] lg:inline-flex"
               >
                 <GitHubMark className="h-5 w-5" />
               </a>

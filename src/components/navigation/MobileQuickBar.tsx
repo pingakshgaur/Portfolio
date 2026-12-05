@@ -1,20 +1,15 @@
 "use client";
 
-import React, { useEffect, useRef, useState } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   ArrowUpRight,
-  Check,
-  Copy,
-  Cpu,
-  Download,
   FileText,
-  Home,
-  Layers,
   Menu,
   Moon,
+  Search,
   Sparkles,
   Sun,
   X,
@@ -43,6 +38,7 @@ export function MobileQuickBar() {
     toggleTheme,
     particlesEnabled,
     toggleParticles,
+    setCommandOpen,
     mobileDrawerOpen,
     setMobileDrawerOpen,
   } = useStudioUI();
@@ -50,10 +46,8 @@ export function MobileQuickBar() {
   const [activeSection, setActiveSection] = useState<SectionId>("manifesto");
   const [scrollProgress, setScrollProgress] = useState(0);
   const [istTime, setIstTime] = useState("--:-- IST");
-  const [emailCopied, setEmailCopied] = useState(false);
   const [statusFlipped, setStatusFlipped] = useState(false);
   const [imgError, setImgError] = useState(false);
-  const copyTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   // Close drawer on route change
   useEffect(() => {
@@ -139,12 +133,6 @@ export function MobileQuickBar() {
     };
   }, [mobileDrawerOpen, setMobileDrawerOpen]);
 
-  useEffect(() => {
-    return () => {
-      if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
-    };
-  }, []);
-
   function jumpToSection(sectionId: SectionId) {
     setMobileDrawerOpen(false);
     if (pathname === "/") {
@@ -158,40 +146,11 @@ export function MobileQuickBar() {
     router.push(`/#${sectionId}`);
   }
 
-  async function copyEmail() {
-    try {
-      await navigator.clipboard.writeText(PROFILE.links.email);
-    } catch {
-      const ta = document.createElement("textarea");
-      ta.value = PROFILE.links.email;
-      ta.style.position = "fixed";
-      ta.style.opacity = "0";
-      document.body.appendChild(ta);
-      ta.select();
-      document.execCommand("copy");
-      document.body.removeChild(ta);
-    }
-    setEmailCopied(true);
-    if (copyTimerRef.current) clearTimeout(copyTimerRef.current);
-    copyTimerRef.current = setTimeout(() => setEmailCopied(false), 2000);
-  }
-
-  const activeTab: "home" | "projects" | "stack" | "resume" =
-    pathname === "/resume"
-      ? "resume"
-      : pathname.startsWith("/work")
-        ? "projects"
-        : activeSection === "projects"
-          ? "projects"
-          : activeSection === "lab" || activeSection === "stack" || activeSection === "journey"
-            ? "stack"
-            : "home";
-
   return (
     <>
       {/* 1. FIXED FROSTED-GLASS MOBILE TOP PANEL
-          Left: [Menu Button] -> [Pg Logo + Name]
-          Right Edge: [Particles Toggle] beside [Theme Toggle] */}
+          Left: [Menu Button] + [PINGAKSH GAUR] (clean, no duplicate Pg logo or Bengaluru subtitle)
+          Right Edge: 3-Button Joined Capsule [Search] | [Particles] | [Theme] */}
       <header
         aria-label="Mobile top bar"
         style={{
@@ -205,16 +164,16 @@ export function MobileQuickBar() {
         className="fixed inset-x-0 top-0 z-40 border-b border-[var(--border-glass-strong)] lg:hidden"
       >
         <div className="mx-auto flex h-14 max-w-[720px] items-center justify-between gap-2 px-3.5">
-          {/* Left: Menu Button (to the left of the logo) + Pg Logo */}
+          {/* Left: Menu Button + Name */}
           <div className="flex min-w-0 items-center gap-2.5">
             <button
               type="button"
               onClick={() => setMobileDrawerOpen(!mobileDrawerOpen)}
               aria-expanded={mobileDrawerOpen}
               aria-label={mobileDrawerOpen ? "Close profile side panel" : "Open profile side panel"}
-              className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl border border-[var(--border-glass-strong)] bg-[var(--surface-inset)] text-[var(--fg-primary)] transition active:scale-95"
+              className="flex h-9 w-8 shrink-0 items-center justify-center bg-transparent text-[var(--fg-primary)] transition active:scale-90"
             >
-              {mobileDrawerOpen ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
+              {mobileDrawerOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
             </button>
 
             <Link
@@ -226,31 +185,27 @@ export function MobileQuickBar() {
                   setActiveSection("manifesto");
                 }
               }}
-              className="flex min-w-0 items-center gap-2"
+              className="truncate font-display text-sm font-extrabold tracking-tight text-[var(--fg-primary)]"
             >
-              <span
-                style={{
-                  backgroundColor: "var(--accent-solid-bg)",
-                  color: "var(--accent-solid-fg)",
-                }}
-                className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl font-display text-xs font-extrabold tracking-tight shadow-sm"
-              >
-                Pg
-              </span>
-              <div className="min-w-0 leading-tight">
-                <span className="block truncate font-display text-xs font-extrabold tracking-tight text-[var(--fg-primary)]">
-                  PINGAKSH GAUR
-                </span>
-                <span className="flex items-center gap-1.5 font-mono text-[9.5px] tracking-wider text-[var(--fg-muted)]">
-                  <span className="inline-flex h-1.5 w-1.5 rounded-full bg-emerald-500" />
-                  BENGALURU · IN
-                </span>
-              </div>
+              PINGAKSH GAUR
             </Link>
           </div>
 
-          {/* Right Edge: Background Particles Button beside Theme Switch */}
-          <div className="flex shrink-0 items-center overflow-hidden rounded-xl border border-[var(--border-glass-strong)] bg-[var(--surface-inset)]">
+          {/* Right Edge: 3-Button Joined Capsule [Search] | [Particles] | [Theme] */}
+          <div className="grid shrink-0 grid-cols-3 divide-x divide-[var(--border-glass-strong)] overflow-hidden rounded-xl border border-[var(--border-glass-strong)] bg-[var(--surface-inset)]">
+            <button
+              type="button"
+              onClick={() => {
+                setMobileDrawerOpen(false);
+                setCommandOpen(true);
+              }}
+              title="Search portfolio"
+              aria-label="Search portfolio"
+              className="flex h-9 w-9 items-center justify-center text-[var(--fg-primary)] transition active:scale-95"
+            >
+              <Search className="h-3.5 w-3.5" />
+            </button>
+
             <button
               type="button"
               onClick={toggleParticles}
@@ -291,8 +246,6 @@ export function MobileQuickBar() {
                 />
               </svg>
             </button>
-
-            <div className="h-5 w-px bg-[var(--border-glass-strong)]" />
 
             <button
               type="button"
@@ -335,7 +288,7 @@ export function MobileQuickBar() {
       </header>
 
       {/* 2. LEFT SLIDE-OUT FROSTED-GLASS PROFILE SIDE PANEL
-          Shows Portrait, STATUS, LANGUAGE, GitHub, LinkedIn, View Resume + Quick Navigation */}
+          Large Full-Width Portrait + Name + STATUS + LANGUAGE + GitHub + LinkedIn + View Resume + Jump Links */}
       <AnimatePresence>
         {mobileDrawerOpen && (
           <div
@@ -386,9 +339,9 @@ export function MobileQuickBar() {
                 }}
               />
 
-              <div className="relative z-10 space-y-4">
+              <div className="relative z-10 space-y-3.5">
                 {/* Drawer Telemetry Top Row */}
-                <div className="flex items-center justify-between border-b border-[var(--border-glass)] pb-3 font-mono text-[10.5px] text-[var(--fg-muted)]">
+                <div className="flex items-center justify-between border-b border-[var(--border-glass)] pb-2.5 font-mono text-[10.5px] text-[var(--fg-muted)]">
                   <span className="inline-flex items-center gap-2 text-[var(--fg-primary)]">
                     <span className="relative flex h-2 w-2">
                       <span
@@ -409,40 +362,47 @@ export function MobileQuickBar() {
                     type="button"
                     onClick={() => setMobileDrawerOpen(false)}
                     aria-label="Close side panel"
-                    className="flex h-7 w-7 items-center justify-center rounded-lg border border-[var(--border-glass)] bg-[var(--surface-inset)] text-[var(--fg-primary)]"
+                    className="flex h-7 w-7 items-center justify-center bg-transparent text-[var(--fg-primary)] transition active:scale-90"
                   >
-                    <X className="h-3.5 w-3.5" />
+                    <X className="h-4.5 w-4.5" />
                   </button>
                 </div>
 
-                {/* Compact Profile Portrait + Name */}
-                <div className="flex items-center gap-3">
+                {/* Large Full-Width Portrait (matching desktop IdentityRail framing — full face & blazer visible) */}
+                <div
+                  onContextMenu={(e) => e.preventDefault()}
+                  className="relative aspect-[4/4.2] w-full select-none overflow-hidden rounded-2xl border border-[var(--border-glass-strong)] bg-[var(--surface-inset)]"
+                >
+                  {!imgError ? (
+                    <img
+                      src={PROFILE.photo.src}
+                      alt={PROFILE.photo.alt}
+                      draggable={false}
+                      onError={() => setImgError(true)}
+                      className="pointer-events-none h-full w-full object-cover object-center"
+                    />
+                  ) : (
+                    <div className="flex h-full w-full items-center justify-center font-display text-3xl font-bold text-[var(--fg-primary)]">
+                      {PROFILE.initials}
+                    </div>
+                  )}
                   <div
                     onContextMenu={(e) => e.preventDefault()}
-                    className="relative h-16 w-16 shrink-0 select-none overflow-hidden rounded-2xl border border-[var(--border-glass-strong)] bg-[var(--surface-inset)]"
-                  >
-                    {!imgError ? (
-                      <img
-                        src={PROFILE.photo.src}
-                        alt={PROFILE.photo.alt}
-                        draggable={false}
-                        onError={() => setImgError(true)}
-                        className="pointer-events-none h-full w-full object-cover object-top"
-                      />
-                    ) : (
-                      <div className="flex h-full w-full items-center justify-center font-display text-lg font-bold text-[var(--fg-primary)]">
-                        {PROFILE.initials}
-                      </div>
+                    className={cn(
+                      "absolute inset-0 bg-gradient-to-t via-transparent to-transparent",
+                      theme === "light" ? "from-black/15" : "from-black/45"
                     )}
-                  </div>
-                  <div className="min-w-0">
-                    <h2 className="font-display text-lg leading-tight font-extrabold tracking-tight text-[var(--fg-primary)]">
-                      PINGAKSH GAUR
-                    </h2>
-                    <p className="mt-0.5 font-mono text-[10.5px] text-[var(--fg-muted)]">
-                      AI Systems · Software Dev · Product
-                    </p>
-                  </div>
+                  />
+                </div>
+
+                {/* Identity Name + Role Tagline */}
+                <div>
+                  <h2 className="font-display text-xl leading-tight font-extrabold tracking-tight text-[var(--fg-primary)]">
+                    PINGAKSH GAUR
+                  </h2>
+                  <p className="mt-0.5 font-mono text-[11px] text-[var(--fg-muted)]">
+                    AI Systems · Software Dev · Product
+                  </p>
                 </div>
 
                 {/* STATUS (Tap-to-reveal After Dec 2026) + LANGUAGE Solid Tiles */}
@@ -516,41 +476,6 @@ export function MobileQuickBar() {
                   <span>View Resume</span>
                 </Link>
 
-                {/* Quick Recruiter Actions: Copy Email + Download CV */}
-                <div className="grid grid-cols-2 gap-2">
-                  <button
-                    type="button"
-                    onClick={copyEmail}
-                    style={{ backgroundColor: "var(--lab-tile-bg)" }}
-                    className="flex items-center justify-center gap-1.5 rounded-xl border border-[var(--border-glass)] px-2.5 py-2 font-mono text-[11px] text-[var(--fg-primary)] transition active:scale-[0.98]"
-                  >
-                    {emailCopied ? (
-                      <>
-                        <Check className="h-3.5 w-3.5 text-emerald-500" />
-                        <span>Copied!</span>
-                      </>
-                    ) : (
-                      <>
-                        <Copy className="h-3.5 w-3.5" />
-                        <span>Copy Email</span>
-                      </>
-                    )}
-                  </button>
-
-                  <a
-                    href={PROFILE.links.cvPath}
-                    download="Pingaksh_Gaur_CV.pdf"
-                    style={{
-                      backgroundColor: "var(--preview-btn-bg)",
-                      color: "var(--preview-btn-fg)",
-                    }}
-                    className="flex items-center justify-center gap-1.5 rounded-xl px-2.5 py-2 font-mono text-[11px] font-semibold transition active:scale-[0.98]"
-                  >
-                    <Download className="h-3.5 w-3.5" />
-                    <span>CV PDF</span>
-                  </a>
-                </div>
-
                 {/* Section Navigation Grid */}
                 <div className="border-t border-[var(--border-glass)] pt-3">
                   <p className="mb-2 font-mono text-[10px] uppercase tracking-widest text-[var(--fg-muted)]">
@@ -617,132 +542,13 @@ export function MobileQuickBar() {
                 </div>
               </div>
 
-              <p className="relative z-10 mt-4 border-t border-[var(--border-glass)] pt-3 font-mono text-[10px] text-[var(--fg-subtle)]">
-                Presidency University · BCA DS &apos;28
+              <p className="relative z-10 mt-4 border-t border-[var(--border-glass)] pt-2.5 font-mono text-[10px] leading-relaxed text-[var(--fg-subtle)]">
+                © 2026 Pingaksh Gaur · Made with Love &lt;3
               </p>
             </motion.aside>
           </div>
         )}
       </AnimatePresence>
-
-      {/* 3. CLEAN 4-TAB THUMB-ZONE FLOATING FROSTED-GLASS BOTTOM DOCK */}
-      <nav
-        aria-label="Mobile quick navigation"
-        style={{
-          bottom: "max(0.75rem, env(safe-area-inset-bottom))",
-        }}
-        className="pointer-events-none fixed inset-x-0 z-40 flex justify-center px-4 lg:hidden"
-      >
-        <div
-          style={{
-            background:
-              theme === "light"
-                ? "linear-gradient(145deg, rgba(255,255,255,0.86) 0%, rgba(235,239,246,0.82) 100%)"
-                : "linear-gradient(145deg, rgba(22,24,30,0.86) 0%, rgba(11,12,16,0.88) 100%)",
-            backdropFilter: "blur(26px) saturate(145%)",
-            WebkitBackdropFilter: "blur(26px) saturate(145%)",
-            boxShadow:
-              theme === "light"
-                ? "inset 0 1px 0 rgba(255,255,255,0.95), 0 14px 36px -10px rgba(15,23,42,0.28)"
-                : "inset 0 1px 0 rgba(255,255,255,0.28), 0 16px 40px -10px rgba(0,0,0,0.85)",
-          }}
-          className="pointer-events-auto grid w-full max-w-[360px] grid-cols-4 items-center gap-1 rounded-[20px] border border-[var(--border-glass-strong)] p-1.5"
-        >
-          {/* Tab 1: Home (PORTFOLIO // EDITION 2026) */}
-          <Link
-            href="/"
-            onClick={() => {
-              setMobileDrawerOpen(false);
-              if (pathname === "/") {
-                window.scrollTo({ top: 0, behavior: "smooth" });
-                setActiveSection("manifesto");
-              }
-            }}
-            className={cn(
-              "relative flex flex-col items-center justify-center gap-0.5 rounded-2xl py-2 font-mono text-[10px] transition-colors",
-              activeTab === "home"
-                ? "font-semibold text-[var(--accent-solid-fg)]"
-                : "text-[var(--fg-muted)] hover:text-[var(--fg-primary)]"
-            )}
-          >
-            {activeTab === "home" && (
-              <motion.span
-                layoutId="mobile-dock-pill"
-                transition={{ type: "spring", stiffness: 380, damping: 30 }}
-                className="absolute inset-0 rounded-2xl bg-[var(--accent-solid-bg)] shadow-sm"
-              />
-            )}
-            <Home className="relative z-10 h-4 w-4" />
-            <span className="relative z-10">Home</span>
-          </Link>
-
-          {/* Tab 2: Work / Projects */}
-          <button
-            type="button"
-            onClick={() => jumpToSection("projects")}
-            className={cn(
-              "relative flex flex-col items-center justify-center gap-0.5 rounded-2xl py-2 font-mono text-[10px] transition-colors",
-              activeTab === "projects"
-                ? "font-semibold text-[var(--accent-solid-fg)]"
-                : "text-[var(--fg-muted)] hover:text-[var(--fg-primary)]"
-            )}
-          >
-            {activeTab === "projects" && (
-              <motion.span
-                layoutId="mobile-dock-pill"
-                transition={{ type: "spring", stiffness: 380, damping: 30 }}
-                className="absolute inset-0 rounded-2xl bg-[var(--accent-solid-bg)] shadow-sm"
-              />
-            )}
-            <Layers className="relative z-10 h-4 w-4" />
-            <span className="relative z-10">Projects</span>
-          </button>
-
-          {/* Tab 3: Stack */}
-          <button
-            type="button"
-            onClick={() => jumpToSection("stack")}
-            className={cn(
-              "relative flex flex-col items-center justify-center gap-0.5 rounded-2xl py-2 font-mono text-[10px] transition-colors",
-              activeTab === "stack"
-                ? "font-semibold text-[var(--accent-solid-fg)]"
-                : "text-[var(--fg-muted)] hover:text-[var(--fg-primary)]"
-            )}
-          >
-            {activeTab === "stack" && (
-              <motion.span
-                layoutId="mobile-dock-pill"
-                transition={{ type: "spring", stiffness: 380, damping: 30 }}
-                className="absolute inset-0 rounded-2xl bg-[var(--accent-solid-bg)] shadow-sm"
-              />
-            )}
-            <Cpu className="relative z-10 h-4 w-4" />
-            <span className="relative z-10">Stack</span>
-          </button>
-
-          {/* Tab 4: Resume */}
-          <Link
-            href="/resume"
-            onClick={() => setMobileDrawerOpen(false)}
-            className={cn(
-              "relative flex flex-col items-center justify-center gap-0.5 rounded-2xl py-2 font-mono text-[10px] transition-colors",
-              activeTab === "resume"
-                ? "font-semibold text-[var(--accent-solid-fg)]"
-                : "text-[var(--fg-muted)] hover:text-[var(--fg-primary)]"
-            )}
-          >
-            {activeTab === "resume" && (
-              <motion.span
-                layoutId="mobile-dock-pill"
-                transition={{ type: "spring", stiffness: 380, damping: 30 }}
-                className="absolute inset-0 rounded-2xl bg-[var(--accent-solid-bg)] shadow-sm"
-              />
-            )}
-            <FileText className="relative z-10 h-4 w-4" />
-            <span className="relative z-10">Resume</span>
-          </Link>
-        </div>
-      </nav>
     </>
   );
 }
