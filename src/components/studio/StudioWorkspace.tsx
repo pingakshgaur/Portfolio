@@ -5,15 +5,19 @@ import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   Check,
+  Command,
   Copy,
   ExternalLink,
+  Globe,
   Layers,
+  Mic,
   MousePointerClick,
   RotateCcw,
 } from "lucide-react";
 import { LAB_ITEMS, PROFILE, PROJECTS, type LabItem } from "@/data/profile";
 import { LiquidGlassCard } from "@/components/ui/LiquidGlassCard";
 import { GitHubMark } from "@/components/ui/BrandIcons";
+import { useStudioUI } from "@/components/navigation/StudioProvider";
 import { cn } from "@/lib/utils";
 
 type SkillCategory = "all" | "ai" | "web" | "data";
@@ -154,6 +158,7 @@ function LabLiquidTile({ item }: { item: LabItem }) {
 }
 
 export function StudioWorkspace() {
+  const { setCommandOpen } = useStudioUI();
   const [activeSlug, setActiveSlug] = useState(PROJECTS[0].slug);
   const [skillFilter, setSkillFilter] = useState<SkillCategory>("all");
   const [copied, setCopied] = useState(false);
@@ -338,6 +343,34 @@ export function StudioWorkspace() {
                   </li>
                 ))}
               </ul>
+
+              {/* Compact Visual Proof Strip */}
+              <div
+                style={{ backgroundColor: "var(--lab-tile-bg)" }}
+                className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[var(--border-glass)] px-3.5 py-2.5 font-mono text-[11px]"
+              >
+                {activeProject.slug === "tatvax" ? (
+                  <>
+                    <span className="inline-flex items-center gap-2 text-[var(--fg-primary)]">
+                      <Globe className="h-3.5 w-3.5 text-[var(--torch-blue)]" />
+                      <span>हिन्दी · ಕನ್ನಡ · தமிழ் · اردو + 12 more</span>
+                    </span>
+                    <span className="text-[var(--fg-muted)]">
+                      703 KB → 268 KB PWA · Offline BM25 Ready
+                    </span>
+                  </>
+                ) : (
+                  <>
+                    <span className="inline-flex items-center gap-2 text-[var(--fg-primary)]">
+                      <Mic className="h-3.5 w-3.5 text-[var(--torch-blue)]" />
+                      <span>&gt; &quot;Open VS Code and play focus playlist&quot;</span>
+                    </span>
+                    <span className="text-[var(--fg-muted)]">
+                      Offline pyttsx3 · Deterministic OS Guardrails
+                    </span>
+                  </>
+                )}
+              </div>
             </div>
 
             <div className="flex flex-col justify-between gap-4 rounded-2xl border border-[var(--border-glass)] bg-[var(--surface-inset)] p-4 backdrop-blur-md lg:col-span-4">
@@ -370,7 +403,7 @@ export function StudioWorkspace() {
                   <a
                     href={activeProject.liveUrl}
                     target="_blank"
-                    rel="noreferrer"
+                    rel="noopener noreferrer"
                     style={{
                       backgroundColor: "var(--preview-btn-bg)",
                       color: "var(--preview-btn-fg)",
@@ -384,7 +417,7 @@ export function StudioWorkspace() {
                   <a
                     href={activeProject.githubUrl}
                     target="_blank"
-                    rel="noreferrer"
+                    rel="noopener noreferrer"
                     className="btn-3d-raised flex items-center justify-start gap-2.5 rounded-xl border border-white/25 bg-[#0d1117] px-4 py-2.5 text-left font-mono text-xs font-semibold text-white hover:border-white/50 hover:bg-[#161b22]"
                   >
                     <GitHubMark className="h-3.5 w-3.5 shrink-0" />
@@ -475,15 +508,13 @@ export function StudioWorkspace() {
             const highlighted = skillFilter !== "all" && skill.group === skillFilter;
             const dimmed = skillFilter !== "all" && skill.group !== skillFilter;
             return (
-              <motion.span
+              <span
                 key={skill.name}
-                layout
-                transition={LIQUID_SPRING}
                 style={{
                   backgroundColor: dimmed ? "var(--lab-tile-open-bg)" : "var(--lab-tile-bg)",
                 }}
                 className={cn(
-                  "rounded-xl border px-3 py-1.5 font-mono text-xs transition-all duration-300",
+                  "rounded-xl border px-3 py-1.5 font-mono text-xs transition-all duration-200",
                   highlighted
                     ? "border-[var(--fg-primary)] font-semibold text-[var(--fg-primary)] shadow-sm"
                     : dimmed
@@ -492,7 +523,7 @@ export function StudioWorkspace() {
                 )}
               >
                 {skill.name}
-              </motion.span>
+              </span>
             );
           })}
         </div>
@@ -615,9 +646,18 @@ export function StudioWorkspace() {
           </button>
         </div>
 
-        <p className="mt-7 border-t border-[var(--border-glass)] pt-5 font-mono text-xs text-[var(--fg-subtle)]">
-          © 2026 Pingaksh Gaur · Built with Chai, ParleG, and Vibecoding 🍵&lt;3
-        </p>
+        <div className="mt-7 flex flex-wrap items-center justify-between gap-3 border-t border-[var(--border-glass)] pt-5 font-mono text-xs text-[var(--fg-subtle)]">
+          <p>© 2026 Pingaksh Gaur · Built with Chai, ParleG, and Vibecoding 🍵&lt;3</p>
+          <button
+            type="button"
+            onClick={() => setCommandOpen(true)}
+            style={{ backgroundColor: "var(--lab-tile-bg)" }}
+            className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-[var(--border-glass)] px-2.5 py-1 text-[11px] text-[var(--fg-muted)] transition hover:border-[var(--border-glass-strong)] hover:text-[var(--fg-primary)]"
+          >
+            <Command className="h-3 w-3" />
+            <span>K · Quick Jump</span>
+          </button>
+        </div>
       </LiquidGlassCard>
     </main>
   );

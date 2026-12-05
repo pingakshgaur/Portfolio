@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import React from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -10,13 +11,28 @@ import {
   Wrench,
   Zap,
 } from "lucide-react";
-import { PROJECTS } from "@/data/profile";
+import { PROFILE, PROJECTS } from "@/data/profile";
 import { InteractiveArchitecture } from "@/components/case-study/InteractiveArchitecture";
 import { GitHubMark } from "@/components/ui/BrandIcons";
 import { LiquidGlassCard } from "@/components/ui/LiquidGlassCard";
+import { SubpageControls } from "@/components/navigation/SubpageControls";
 
 export function generateStaticParams() {
   return PROJECTS.map((project) => ({ slug: project.slug }));
+}
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}): Promise<Metadata> {
+  const { slug } = await params;
+  const project = PROJECTS.find((p) => p.slug === slug);
+  if (!project) return { title: `Project Not Found — ${PROFILE.name}` };
+  return {
+    title: `${project.title} — ${PROFILE.name}`,
+    description: project.summary,
+  };
 }
 
 export default async function ProjectDetailPage({
@@ -46,16 +62,19 @@ export default async function ProjectDetailPage({
           Back to Portfolio
         </Link>
 
-        {otherProject && (
-          <Link
-            href={`/work/${otherProject.slug}`}
-            style={{ boxShadow: "var(--shadow-elevated)" }}
-            className="inline-flex items-center gap-2 rounded-xl border border-[var(--border-glass-strong)] bg-[var(--surface-elevated)] px-3.5 py-2 font-mono text-xs text-[var(--fg-secondary)] backdrop-blur-md transition hover:-translate-y-0.5 hover:text-[var(--fg-primary)]"
-          >
-            <span>Next: {otherProject.title}</span>
-            <span>→</span>
-          </Link>
-        )}
+        <div className="flex items-center gap-2.5">
+          <SubpageControls />
+          {otherProject && (
+            <Link
+              href={`/work/${otherProject.slug}`}
+              style={{ boxShadow: "var(--shadow-elevated)" }}
+              className="inline-flex items-center gap-2 rounded-xl border border-[var(--border-glass-strong)] bg-[var(--surface-elevated)] px-3.5 py-2 font-mono text-xs text-[var(--fg-secondary)] backdrop-blur-md transition hover:-translate-y-0.5 hover:text-[var(--fg-primary)]"
+            >
+              <span>Next: {otherProject.title}</span>
+              <span>→</span>
+            </Link>
+          )}
+        </div>
       </div>
 
       {/* Wide Landscape Visual Architecture Sheet */}
@@ -115,7 +134,7 @@ export default async function ProjectDetailPage({
               <a
                 href={project.githubUrl}
                 target="_blank"
-                rel="noreferrer"
+                rel="noopener noreferrer"
                 title="Open GitHub Repository"
                 aria-label="Open GitHub Repository"
                 style={{ boxShadow: "var(--shadow-elevated)" }}

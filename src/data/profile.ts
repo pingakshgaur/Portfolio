@@ -15,6 +15,7 @@ export interface ProjectItem {
   role: string;
   accent: "amber" | "purple" | "blue";
   summary: string;
+  resumeSummary?: string;
   highlights: string[];
   metrics: { label: string; value: string }[];
   stack: string[];
@@ -55,6 +56,15 @@ export const PROFILE = {
     who: "I'm a Data Science undergraduate at Presidency University, Bengaluru, building across AI/ML engineering, AI architecture, software development, and product thinking.",
     what: "I combine full-stack fundamentals (Python, React, FastAPI) with high-velocity AI-assisted engineering and agentic automation to turn messy operational problems into fast, usable software.",
     aim: "My aim is to bridge deep technical systems with sharp product intuition—shipping intelligent tools that feel effortless to use and reliable under the hood.",
+  },
+  resumeCopy: {
+    subtitle: "Data Science Undergrad · AI Systems, Software Dev & Process Automation",
+    summary:
+      "Data Science undergraduate with practical experience in software development, debugging, and process automation. Proficient in Python, React, Django, PostgreSQL, and Git, with internship experience collaborating across HR, operations, and engineering teams to deliver technical solutions.",
+    experienceSummary:
+      "Assisted in developing, enhancing, and maintaining the internal Applicant Tracking System (ATS) to automate recruitment operations. Collaborated across HR, Operations, and Engineering teams to ship workspace features, resolve root-cause bugs through system testing, and author technical documentation and operational workflow playbooks.",
+    extraCurriculars:
+      "Actively coordinate and host technical competitions within the Presidency University tech club, strengthening event operations and team communication. Cleared internal qualification for Smart India Hackathon (SIH'25) and built working solutions on real problem statements to win university hackathons with cash prizes.",
   },
   photo: {
     src: "/profile.jpg",
@@ -159,6 +169,8 @@ export const PROJECTS: ProjectItem[] = [
     accent: "purple",
     summary:
       "An offline-resilient, multilingual AI learning platform helping students learn from their school's study notes in 16 Indian languages while giving teachers and principals AI tools for lesson planning, assessments, and progress tracking.",
+    resumeSummary:
+      "Offline-resilient AI learning platform supporting 16 Indian languages (text, voice, and photo Q&A) grounded in school notes, powered by 12 AI providers plus a free offline study mode. Features role-based dashboards for students, teachers, and principals, a 62% lighter mobile PWA, and 210 automated tests.",
     highlights: [
       "Supports 16 Indian languages (LTR + Urdu RTL) with typing, voice, and photo-based Q&A grounded in school notes.",
       "Connects 12 major AI providers (Gemini, OpenAI, Claude, NVIDIA, Ollama, etc.) alongside a free offline study mode.",
@@ -245,6 +257,8 @@ export const PROJECTS: ProjectItem[] = [
     accent: "blue",
     summary:
       "A voice-controlled Python desktop assistant that automates everyday Windows tasks—launching applications, running web searches, managing system files, and controlling Spotify playback completely hands-free.",
+    resumeSummary:
+      "Voice-controlled Python desktop assistant that automates everyday Windows tasks—launching apps, running web searches, managing system files, and controlling Spotify via natural speech. Uses offline-first pyttsx3 voice synthesis with configurable profiles and deterministic command guardrails.",
     highlights: [
       "Automates app launching, web search, local file navigation, and Spotify media control via natural spoken commands.",
       "Uses offline-first pyttsx3 text-to-speech with configurable voice profiles for instant audio responses.",

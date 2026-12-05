@@ -88,14 +88,9 @@ export function StudioProvider({ children }: { children: React.ReactNode }) {
         setCommandOpen(false);
       }
     };
-    const onContextMenu = (e: MouseEvent) => {
-      e.preventDefault();
-    };
     window.addEventListener("keydown", onKeyDown);
-    window.addEventListener("contextmenu", onContextMenu);
     return () => {
       window.removeEventListener("keydown", onKeyDown);
-      window.removeEventListener("contextmenu", onContextMenu);
     };
   }, []);
 

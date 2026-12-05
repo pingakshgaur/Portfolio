@@ -1,14 +1,27 @@
 "use client";
 
-import React from "react";
+import React, { useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, Download, ExternalLink, Mail, MapPin } from "lucide-react";
+import { ArrowLeft, Check, Copy, Download, ExternalLink, Mail, MapPin } from "lucide-react";
 import { PROFILE, PROJECTS } from "@/data/profile";
 import { GitHubMark, LinkedInMark } from "@/components/ui/BrandIcons";
 import { SkillLogoGrid } from "@/components/resume/SkillLogoGrid";
 import { LiquidGlassCard } from "@/components/ui/LiquidGlassCard";
+import { SubpageControls } from "@/components/navigation/SubpageControls";
 
 export default function ResumePage() {
+  const [emailCopied, setEmailCopied] = useState(false);
+
+  async function handleCopyEmail() {
+    try {
+      await navigator.clipboard.writeText(PROFILE.links.email);
+      setEmailCopied(true);
+      setTimeout(() => setEmailCopied(false), 1800);
+    } catch {
+      window.location.href = `mailto:${PROFILE.links.email}`;
+    }
+  }
+
   return (
     <div className="mx-auto max-w-[1340px] px-4 py-6 sm:px-6 lg:py-8">
       {/* Top Action Bar */}
@@ -22,15 +35,18 @@ export default function ResumePage() {
           Back to Portfolio
         </Link>
 
-        <a
-          href={PROFILE.links.cvPath}
-          download="Pingaksh_Gaur_CV.pdf"
-          style={{ boxShadow: "var(--shadow-elevated)" }}
-          className="inline-flex items-center gap-2 rounded-xl bg-[var(--accent-solid-bg)] px-4 py-2 font-mono text-xs font-semibold text-[var(--accent-solid-fg)] transition hover:-translate-y-0.5 hover:opacity-90"
-        >
-          <Download className="h-4 w-4" />
-          Download CV
-        </a>
+        <div className="flex items-center gap-2.5">
+          <SubpageControls />
+          <a
+            href={PROFILE.links.cvPath}
+            download="Pingaksh_Gaur_CV.pdf"
+            style={{ boxShadow: "var(--shadow-elevated)" }}
+            className="inline-flex items-center gap-2 rounded-xl bg-[var(--accent-solid-bg)] px-4 py-2 font-mono text-xs font-semibold text-[var(--accent-solid-fg)] transition hover:-translate-y-0.5 hover:opacity-90"
+          >
+            <Download className="h-4 w-4" />
+            Download CV
+          </a>
+        </div>
       </div>
 
       {/* Wide Landscape Liquid-Glass Resume Sheet (with unified cursor glare & 3D ridges) */}
@@ -42,18 +58,28 @@ export default function ResumePage() {
               {PROFILE.name}
             </h1>
             <p className="mt-1 font-mono text-xs text-[var(--fg-muted)]">
-              Data Science Undergrad · AI Systems, Software Dev &amp; Process Automation
+              {PROFILE.resumeCopy.subtitle}
             </p>
           </div>
 
           <div className="grid grid-cols-1 gap-2 font-mono text-xs sm:grid-cols-2">
-            <span
+            <button
+              type="button"
+              onClick={handleCopyEmail}
+              title="Click to copy email"
               style={{ backgroundColor: "var(--lab-tile-bg)" }}
-              className="inline-flex items-center gap-2 rounded-lg border border-[var(--border-glass)] px-3 py-1.5 text-[var(--fg-secondary)]"
+              className="group inline-flex cursor-pointer items-center justify-between gap-2 rounded-lg border border-[var(--border-glass)] px-3 py-1.5 text-left text-[var(--fg-secondary)] transition hover:border-[var(--border-glass-strong)] hover:text-[var(--fg-primary)]"
             >
-              <Mail className="h-3.5 w-3.5 shrink-0" />
-              {PROFILE.links.email}
-            </span>
+              <span className="inline-flex items-center gap-2">
+                <Mail className="h-3.5 w-3.5 shrink-0" />
+                {emailCopied ? "Copied!" : PROFILE.links.email}
+              </span>
+              {emailCopied ? (
+                <Check className="h-3 w-3 shrink-0 text-[var(--torch-blue)]" />
+              ) : (
+                <Copy className="h-3 w-3 shrink-0 opacity-50 transition group-hover:opacity-100" />
+              )}
+            </button>
             <span
               style={{ backgroundColor: "var(--lab-tile-bg)" }}
               className="inline-flex items-center gap-2 rounded-lg border border-[var(--border-glass)] px-3 py-1.5 text-[var(--fg-secondary)]"
@@ -64,7 +90,7 @@ export default function ResumePage() {
             <a
               href={PROFILE.links.github}
               target="_blank"
-              rel="noreferrer"
+              rel="noopener noreferrer"
               className="inline-flex items-center gap-2 rounded-lg border border-white/25 bg-[#0d1117] px-3 py-1.5 text-white transition hover:border-white/50 hover:bg-[#161b22]"
             >
               <GitHubMark className="h-3.5 w-3.5 shrink-0" />
@@ -73,7 +99,7 @@ export default function ResumePage() {
             <a
               href={PROFILE.links.linkedin}
               target="_blank"
-              rel="noreferrer"
+              rel="noopener noreferrer"
               className="inline-flex items-center gap-2 rounded-lg border border-[#0A66C2] bg-[#0A66C2] px-3 py-1.5 text-white transition hover:bg-[#004182]"
             >
               <LinkedInMark className="h-3.5 w-3.5 shrink-0" />
@@ -89,10 +115,7 @@ export default function ResumePage() {
               Summary
             </h2>
             <p className="text-sm leading-relaxed text-[var(--fg-secondary)]">
-              Data Science undergraduate with practical experience in software development,
-              debugging, and process automation. Proficient in Python, React, Django, PostgreSQL,
-              and Git, with internship experience collaborating across HR, operations, and
-              engineering teams to deliver technical solutions.
+              {PROFILE.resumeCopy.summary}
             </p>
           </div>
         </section>
@@ -120,11 +143,7 @@ export default function ResumePage() {
                     </span>
                   </div>
                   <p className="mt-2.5 text-[13px] leading-relaxed text-[var(--fg-secondary)]">
-                    Assisted in developing, enhancing, and maintaining the internal Applicant
-                    Tracking System (ATS) to automate recruitment operations. Collaborated across
-                    HR, Operations, and Engineering teams to ship workspace features, resolve
-                    root-cause bugs through system testing, and author technical documentation and
-                    operational workflow playbooks.
+                    {PROFILE.resumeCopy.experienceSummary}
                   </p>
                 </div>
               ))}
@@ -162,7 +181,7 @@ export default function ResumePage() {
                           <a
                             href={proj.liveUrl}
                             target="_blank"
-                            rel="noreferrer"
+                            rel="noopener noreferrer"
                             title="Live Preview"
                             aria-label={`Open ${proj.title} Live Preview`}
                             style={{
@@ -177,7 +196,7 @@ export default function ResumePage() {
                         <a
                           href={proj.githubUrl}
                           target="_blank"
-                          rel="noreferrer"
+                          rel="noopener noreferrer"
                           title="GitHub Repository"
                           aria-label={`Open ${proj.title} GitHub Repository`}
                           className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-white/25 bg-[#0d1117] text-white transition hover:-translate-y-0.5 hover:border-white/50 hover:bg-[#161b22]"
@@ -192,9 +211,7 @@ export default function ResumePage() {
                     </p>
 
                     <p className="mt-2.5 text-xs leading-relaxed text-[var(--fg-secondary)]">
-                      {proj.slug === "tatvax"
-                        ? "Offline-resilient AI learning platform supporting 16 Indian languages (text, voice, and photo Q&A) grounded in school notes, powered by 12 AI providers plus a free offline study mode. Features role-based dashboards for students, teachers, and principals, a 62% lighter mobile PWA, and 210 automated tests."
-                        : "Voice-controlled Python desktop assistant that automates everyday Windows tasks—launching apps, running web searches, managing system files, and controlling Spotify via natural speech. Uses offline-first pyttsx3 voice synthesis with configurable profiles and deterministic command guardrails."}
+                      {proj.resumeSummary ?? proj.summary}
                     </p>
                   </div>
                 ))}
@@ -210,10 +227,7 @@ export default function ResumePage() {
                 Extra Curriculars
               </h2>
               <p className="mt-2 text-[13px] leading-relaxed text-[var(--fg-secondary)]">
-                Actively coordinate and host technical competitions within the Presidency University
-                tech club, strengthening event operations and team communication. Cleared internal
-                qualification for Smart India Hackathon (SIH&apos;25) and built working solutions on
-                real problem statements to win university hackathons with cash prizes.
+                {PROFILE.resumeCopy.extraCurriculars}
               </p>
             </section>
           </div>

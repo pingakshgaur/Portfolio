@@ -252,7 +252,7 @@ export function IdentityRail() {
         <a
           href={PROFILE.links.github}
           target="_blank"
-          rel="noreferrer"
+          rel="noopener noreferrer"
           className="btn-3d-raised inline-flex items-center justify-start gap-2.5 rounded-xl border border-white/25 bg-[#0d1117] px-3.5 py-2.5 text-left font-mono text-xs font-medium text-white hover:border-white/50 hover:bg-[#161b22]"
         >
           <GitHubMark className="h-3.5 w-3.5 shrink-0" />
@@ -262,7 +262,7 @@ export function IdentityRail() {
         <a
           href={PROFILE.links.linkedin}
           target="_blank"
-          rel="noreferrer"
+          rel="noopener noreferrer"
           className="btn-3d-raised inline-flex items-center justify-start gap-2.5 rounded-xl border border-[#0A66C2] bg-[#0A66C2] px-3.5 py-2.5 text-left font-mono text-xs font-medium text-white hover:bg-[#004182]"
         >
           <LinkedInMark className="h-3.5 w-3.5 shrink-0" />
