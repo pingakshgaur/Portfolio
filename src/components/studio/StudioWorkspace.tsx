@@ -191,18 +191,24 @@ export function StudioWorkspace() {
       <LiquidGlassCard id="manifesto" variant="bright" className="p-7 sm:p-9">
         <div className="flex flex-wrap items-center justify-between gap-3 font-mono text-[11px] uppercase tracking-widest text-[var(--fg-muted)]">
           <span>PORTFOLIO // EDITION 2026</span>
-          <span>PRESIDENCY UNIVERSITY · DATA SCIENCE</span>
+          <span>PRESIDENCY UNIVERSITY · BCA DATA SCIENCE · 2028</span>
         </div>
 
-        <h2 className="mt-5 font-display text-3xl leading-[1.02] font-extrabold tracking-tight text-[var(--fg-primary)] sm:text-5xl">
-          AI-NATIVE SYSTEMS,{" "}
+        <h2 className="mt-5 font-display text-3xl leading-[1.04] font-extrabold tracking-tight text-[var(--fg-primary)] sm:text-5xl">
+          THINK SHARP. BUILD{" "}
           <span className="underline decoration-[var(--border-glass-strong)] decoration-2 underline-offset-8">
-            AGENTIC
-          </span>{" "}
-          AUTOMATION &amp; SHARP SOFTWARE.
+            BOLD
+          </span>
+          .
+          <br />
+          LEAVE A MARK.
         </h2>
 
-        <div className="mt-7 grid gap-5 border-t border-[var(--border-glass)] pt-6 md:grid-cols-3">
+        <p className="mt-4 font-display text-lg font-bold uppercase tracking-tight text-[var(--fg-secondary)] sm:text-2xl">
+          I TURN WILD IDEAS INTO WORKING SOFTWARE.
+        </p>
+
+        <div className="mt-6 grid gap-5 border-t border-[var(--border-glass)] pt-6 md:grid-cols-3">
           <div>
             <p className="font-mono text-[10.5px] uppercase tracking-widest text-[var(--fg-primary)]">
               01 · Who I Am
@@ -231,8 +237,8 @@ export function StudioWorkspace() {
       </LiquidGlassCard>
 
       {/* 01 // INTERACTIVE PROJECT SWITCHER DECK */}
-      <LiquidGlassCard id="projects" className="p-6 sm:p-8">
-        <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[var(--border-glass)] pb-5">
+      <LiquidGlassCard id="projects" className="p-5 sm:p-6">
+        <div className="flex flex-wrap items-end justify-between gap-4 border-b border-[var(--border-glass)] pb-4">
           <div>
             <p className="font-mono text-[11px] uppercase tracking-widest text-[var(--fg-muted)]">
               01 // Interactive Project Deck
@@ -311,7 +317,7 @@ export function StudioWorkspace() {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -10 }}
             transition={{ duration: 0.24, ease: "easeOut" }}
-            className="mt-6 grid gap-6 lg:grid-cols-12"
+            className="mt-5 grid gap-5 lg:grid-cols-12"
           >
             <div className="lg:col-span-8">
               <h3 className="font-display text-2xl font-extrabold text-[var(--fg-primary)] sm:text-3xl">
@@ -320,11 +326,11 @@ export function StudioWorkspace() {
               <p className="mt-1 font-mono text-xs text-[var(--fg-muted)]">
                 {activeProject.subtitle}
               </p>
-              <p className="mt-3.5 text-sm leading-relaxed text-[var(--fg-secondary)]">
+              <p className="mt-3 text-sm leading-relaxed text-[var(--fg-secondary)]">
                 {activeProject.summary}
               </p>
 
-              <ul className="mt-4 space-y-2 text-sm text-[var(--fg-muted)]">
+              <ul className="mt-3.5 space-y-1.5 text-sm text-[var(--fg-muted)]">
                 {activeProject.highlights.map((bullet) => (
                   <li key={bullet} className="flex items-start gap-2.5">
                     <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--fg-primary)]" />
@@ -332,26 +338,14 @@ export function StudioWorkspace() {
                   </li>
                 ))}
               </ul>
-
-              <div className="mt-5 flex flex-wrap gap-1.5">
-                {activeProject.stack.map((tech) => (
-                  <span
-                    key={tech}
-                    style={{ backgroundColor: "var(--lab-tile-bg)" }}
-                    className="rounded-lg border border-[var(--border-glass)] px-2.5 py-1 font-mono text-[11px] text-[var(--fg-secondary)]"
-                  >
-                    {tech}
-                  </span>
-                ))}
-              </div>
             </div>
 
-            <div className="flex flex-col justify-between gap-5 rounded-2xl border border-[var(--border-glass)] bg-[var(--surface-inset)] p-5 backdrop-blur-md lg:col-span-4">
-              <div className="space-y-3">
+            <div className="flex flex-col justify-between gap-4 rounded-2xl border border-[var(--border-glass)] bg-[var(--surface-inset)] p-4 backdrop-blur-md lg:col-span-4">
+              <div className="space-y-2.5">
                 {activeProject.metrics.map((m) => (
                   <div
                     key={m.label}
-                    className="flex items-baseline justify-between border-b border-[var(--border-glass)] pb-2.5 font-mono text-xs"
+                    className="flex items-baseline justify-between border-b border-[var(--border-glass)] pb-2 font-mono text-xs"
                   >
                     <span className="text-[var(--fg-subtle)]">{m.label}</span>
                     <strong className="text-[var(--fg-primary)]">{m.value}</strong>
@@ -359,7 +353,19 @@ export function StudioWorkspace() {
                 ))}
               </div>
 
-              <div className="flex flex-col gap-3.5">
+              <div className="flex flex-wrap gap-1.5">
+                {activeProject.stack.map((tech) => (
+                  <span
+                    key={tech}
+                    style={{ backgroundColor: "var(--lab-tile-bg)" }}
+                    className="rounded-lg border border-[var(--border-glass)] px-2 py-0.5 font-mono text-[10.5px] text-[var(--fg-secondary)]"
+                  >
+                    {tech}
+                  </span>
+                ))}
+              </div>
+
+              <div className="flex flex-col gap-3">
                 {activeProject.liveUrl ? (
                   <a
                     href={activeProject.liveUrl}

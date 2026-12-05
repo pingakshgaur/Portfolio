@@ -35,8 +35,30 @@ export function IdentityRail() {
       initial={{ opacity: 0, x: -16 }}
       animate={{ opacity: 1, x: 0 }}
       transition={{ type: "spring", stiffness: 160, damping: 22 }}
-      className="matte-panel relative flex flex-col gap-3.5 overflow-hidden rounded-[22px] p-4 sm:p-5 lg:sticky lg:top-8 lg:h-[calc(100vh-4rem)] lg:justify-between lg:gap-4"
+      style={{
+        background:
+          theme === "light"
+            ? "linear-gradient(140deg, rgba(255, 255, 255, 0.76) 0%, rgba(244, 246, 250, 0.66) 50%, rgba(226, 231, 240, 0.72) 100%)"
+            : "linear-gradient(140deg, rgba(255, 255, 255, 0.14) 0%, rgba(22, 24, 30, 0.62) 42%, rgba(12, 13, 17, 0.74) 100%)",
+        backdropFilter: "blur(38px) saturate(145%)",
+        WebkitBackdropFilter: "blur(38px) saturate(145%)",
+      }}
+      className="liquid-glass relative flex flex-col gap-3.5 overflow-hidden rounded-[22px] p-4 sm:p-5 lg:sticky lg:top-8 lg:h-[calc(100vh-4rem)] lg:justify-between lg:gap-4"
     >
+      {/* Dotted-grid surface overlay (10% opacity, softly blurred etched glass, equal 16px x 16px dot spacing) */}
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 z-0 opacity-10 blur-[0.4px]"
+        style={{
+          backgroundImage:
+            theme === "light"
+              ? "radial-gradient(circle, #0f172a 1.15px, transparent 1.15px)"
+              : "radial-gradient(circle, #ffffff 1.15px, transparent 1.15px)",
+          backgroundSize: "16px 16px",
+          backgroundPosition: "8px 8px",
+        }}
+      />
+
       {/* Live Bengaluru Telemetry */}
       <div className="relative z-10 flex items-center justify-between border-b border-[var(--border-glass)] pb-3 font-mono text-[11px] text-[var(--fg-muted)]">
         <span className="inline-flex items-center gap-2 text-[var(--fg-primary)]">
@@ -85,16 +107,6 @@ export function IdentityRail() {
             theme === "light" ? "from-black/20" : "from-black/55"
           )}
         />
-        <span
-          className={cn(
-            "absolute top-2.5 left-2.5 z-20 rounded-lg border px-2.5 py-1 font-mono text-[10px] backdrop-blur-md",
-            theme === "light"
-              ? "border-white/60 bg-white/80 font-medium text-zinc-900 shadow-sm"
-              : "border-white/25 bg-black/65 text-white"
-          )}
-        >
-          BCA DS &apos;2028
-        </span>
       </div>
 
       {/* Identity + Stacked Theme & Particle Controls (aligned beside name) */}
