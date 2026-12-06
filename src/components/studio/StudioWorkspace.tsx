@@ -305,7 +305,7 @@ const TAB_PANEL_VARIANTS = {
   }),
 };
 
-/** Chrome-style inverted concave quarter-circle fillets (zero alpha-overlap seams at 400% zoom) */
+/** Chrome-style inverted concave quarter-circle fillets (exact integer height + 0.0px seam alignment) */
 function BrowserTabFillets({
   fill = "var(--lab-tile-bg)",
   showLeft = true,
@@ -317,15 +317,16 @@ function BrowserTabFillets({
 }) {
   return (
     <>
-      {/* Left outward concave scoop (opaque fill masks underlying 1px border-t to prevent double-alpha darkening) */}
+      {/* Left outward concave scoop */}
       {showLeft && (
         <svg
           aria-hidden="true"
           viewBox="0 0 12 12"
+          shapeRendering="geometricPrecision"
           className="pointer-events-none absolute -left-[11px] bottom-0 h-[12px] w-[12px]"
         >
           <path
-            d="M 12 0 L 11 0 A 11 11 0 0 1 0 11 L 0 12 L 12 12 Z"
+            d="M 12 0 L 11.5 0 A 11.5 11.5 0 0 1 0 11.5 L 0 12 L 12 12 Z"
             fill={fill}
           />
           <path
@@ -337,15 +338,16 @@ function BrowserTabFillets({
         </svg>
       )}
 
-      {/* Right outward concave scoop (opaque fill masks underlying 1px border-t to prevent double-alpha darkening) */}
+      {/* Right outward concave scoop */}
       {showRight && (
         <svg
           aria-hidden="true"
           viewBox="0 0 12 12"
+          shapeRendering="geometricPrecision"
           className="pointer-events-none absolute -right-[11px] bottom-0 h-[12px] w-[12px]"
         >
           <path
-            d="M 0 0 L 1 0 A 11 11 0 0 0 12 11 L 12 12 L 0 12 Z"
+            d="M 0 0 L 0.5 0 A 11.5 11.5 0 0 0 12 11.5 L 12 12 L 0 12 Z"
             fill={fill}
           />
           <path
@@ -785,7 +787,7 @@ export function StudioWorkspace() {
             <div
               role="tablist"
               aria-label="About Pingaksh"
-              className="relative grid grid-cols-3"
+              className="relative grid h-10 grid-cols-3"
             >
               {/* Single persistent GPU-gliding flush tab with outward concave base fillets */}
               <motion.span
@@ -829,7 +831,7 @@ export function StudioWorkspace() {
                     aria-selected={active}
                     onClick={() => selectMobilePillar(key)}
                     className={cn(
-                      "relative z-30 flex cursor-pointer items-center justify-center py-2.5 font-mono text-[10px] tracking-normal transition-colors duration-300 ease-out focus:outline-none",
+                      "relative z-30 flex h-10 cursor-pointer items-center justify-center font-mono text-[10px] leading-none tracking-normal transition-colors duration-300 ease-out focus:outline-none",
                       active
                         ? "font-bold text-[var(--fg-primary)]"
                         : "font-medium text-[var(--fg-secondary)] opacity-75 hover:opacity-100"
@@ -1052,7 +1054,7 @@ export function StudioWorkspace() {
             <div
               role="tablist"
               aria-label="Switch project"
-              className="relative grid grid-cols-2"
+              className="relative grid h-10 grid-cols-2"
             >
               {/* Single persistent GPU-gliding opaque flush tab */}
               <motion.span
@@ -1095,7 +1097,7 @@ export function StudioWorkspace() {
                     aria-selected={active}
                     onClick={() => selectProjectSlug(proj.slug)}
                     className={cn(
-                      "relative z-30 flex cursor-pointer items-center justify-center gap-1.5 py-2.5 font-mono text-[11px] tracking-wide transition-colors duration-300 ease-out focus:outline-none",
+                      "relative z-30 flex h-10 cursor-pointer items-center justify-center gap-1.5 font-mono text-[11px] leading-none tracking-wide transition-colors duration-300 ease-out focus:outline-none",
                       active
                         ? "font-bold text-[var(--fg-primary)]"
                         : "font-medium text-[var(--fg-secondary)] opacity-75 hover:opacity-100"
