@@ -763,7 +763,7 @@ export function StudioWorkspace() {
             THINK SHARP.
             <br />
             BUILD{" "}
-            <span className="underline decoration-[var(--border-glass-strong)] decoration-2 underline-offset-4">
+            <span className="text-[var(--torch-blue)] underline decoration-[var(--border-glass-strong)] decoration-4 underline-offset-4">
               BOLD
             </span>
             .
