@@ -7,8 +7,7 @@ import {
   motion,
   useMotionValue,
   useReducedMotion,
-  useTransform,
-  type MotionValue,
+  type AnimationPlaybackControls,
 } from "framer-motion";
 import { ChevronLeft, ChevronRight, Cpu, Database, Pause, Play, Radio, Terminal } from "lucide-react";
 import type { ArchitectureNode } from "@/data/profile";
@@ -37,7 +36,6 @@ interface StackPose {
   rotate: number;
   scale: number;
   zIndex: number;
-  brightness: number;
 }
 
 interface DeckTransition {
@@ -52,15 +50,15 @@ const clampNum = (v: number, min: number, max: number) => Math.max(min, Math.min
 
 const getStackPose = (offset: number): StackPose => {
   if (offset === 0) {
-    return { x: 0, y: 0, rotate: 0, scale: 1, zIndex: 30, brightness: 1 };
+    return { x: 0, y: 0, rotate: 0, scale: 1, zIndex: 30 };
   }
   if (offset === 1) {
-    return { x: 7, y: 8, rotate: 2.6, scale: 0.955, zIndex: 20, brightness: 0.94 };
+    return { x: 7, y: 8, rotate: 2.6, scale: 0.955, zIndex: 20 };
   }
   if (offset === 2) {
-    return { x: -6, y: 14, rotate: -2.4, scale: 0.91, zIndex: 10, brightness: 0.88 };
+    return { x: -6, y: 14, rotate: -2.4, scale: 0.91, zIndex: 10 };
   }
-  return { x: 3, y: 19, rotate: 1.4, scale: 0.87, zIndex: 5, brightness: 0.82 };
+  return { x: 3, y: 19, rotate: 1.4, scale: 0.87, zIndex: 5 };
 };
 
 interface MobileDeckCardProps {
@@ -71,7 +69,6 @@ interface MobileDeckCardProps {
   isHolding: boolean;
   prefersReduced: boolean;
   transitionEvent: DeckTransition | null;
-  frontDragX: MotionValue<number>;
   onHoldStart: (e: React.PointerEvent<HTMLDivElement>) => void;
   onHoldEnd: (e: React.PointerEvent<HTMLDivElement>) => void;
   onHoldCancel: () => void;
@@ -88,7 +85,6 @@ function MobileDeckCard({
   isHolding,
   prefersReduced,
   transitionEvent,
-  frontDragX,
   onHoldStart,
   onHoldEnd,
   onHoldCancel,
@@ -100,26 +96,33 @@ function MobileDeckCard({
   const meta = LAYER_META[node.layer];
   const Icon = meta.icon;
 
-  // Individual GPU MotionValues per card — zero React re-renders during motion!
+  // Pure GPU-only MotionValues — zero React re-renders, zero useTransform overhead, zero CSS filter repaints
+  const cardRef = useRef<HTMLDivElement | null>(null);
   const mvX = useMotionValue(pose.x);
   const mvY = useMotionValue(pose.y);
   const mvRotate = useMotionValue(pose.rotate);
   const mvScale = useMotionValue(pose.scale);
-  const [liveZ, setLiveZ] = useState(pose.zIndex);
 
-  // Live human wrist-tilt while dragging + live breathing lift on card directly underneath
-  const wristTilt = useTransform(mvX, [-160, 0, 160], [-13, 0, 13]);
-  const underneathLiftY = useTransform(frontDragX, [-110, 0, 110], [-5, 0, -5]);
-  const underneathLiftScale = useTransform(frontDragX, [-110, 0, 110], [0.035, 0, 0.035]);
-  const underneathStraighten = useTransform(frontDragX, [-110, 0, 110], [-1.8, 0, -1.8]);
-
-  const [isDragging, setIsDragging] = useState(false);
+  const controlsRef = useRef<AnimationPlaybackControls[]>([]);
   const lastSeqRef = useRef(0);
   const animRunIdRef = useRef(0);
 
-  // Sync card position & run smooth human elliptical wrist-arc loops
+  const stopRunning = () => {
+    controlsRef.current.forEach((c) => c.stop());
+    controlsRef.current = [];
+  };
+
+  const setZ = (z: number) => {
+    if (cardRef.current) {
+      cardRef.current.style.zIndex = String(z);
+    }
+  };
+
+  // Sync card position & run ultra-fast GPU elliptical wrist-arc loops
   useEffect(() => {
     const runId = ++animRunIdRef.current;
+    stopRunning();
+
     const isFreshEvent =
       transitionEvent !== null && transitionEvent.seq !== lastSeqRef.current;
 
@@ -136,154 +139,119 @@ function MobileDeckCard({
       mvY.set(pose.y);
       mvRotate.set(pose.rotate);
       mvScale.set(pose.scale);
-      setLiveZ(pose.zIndex);
+      setZ(pose.zIndex);
       return;
     }
 
-    // 1. TOP -> BOTTOM: Human left-wrist arc (lifts slightly up on peel-out, dips underneath to bottom slot)
+    const outEase: [number, number, number, number] = [0.22, 0.9, 0.32, 1];
+    const inEase: [number, number, number, number] = [0.2, 0.95, 0.3, 1];
+    const outDur = 0.18;
+    const inDur = 0.25;
+
+    // 1. TOP -> BOTTOM: Fast left-wrist arc (lifts slightly up on peel-out, dips underneath to bottom slot)
     if (isMoving && activeEvent?.type === "send-to-back") {
-      setLiveZ(45);
-      const startArcY = clampNum(activeEvent.arcY, -24, 24);
-      const outEase: [number, number, number, number] = [0.22, 0.9, 0.32, 1];
-      const outDur = 0.23;
+      setZ(45);
+      const startArcY = clampNum(activeEvent.arcY, -22, 22);
 
-      const p1 = Promise.all([
-        animate(mvX, -238, { duration: outDur, ease: outEase }),
-        animate(mvY, startArcY - 14, { duration: outDur, ease: outEase }),
-        animate(mvRotate, -14, { duration: outDur, ease: outEase }),
+      const outControls = [
+        animate(mvX, -228, { duration: outDur, ease: outEase }),
+        animate(mvY, startArcY - 12, { duration: outDur, ease: outEase }),
+        animate(mvRotate, -13, { duration: outDur, ease: outEase }),
         animate(mvScale, 0.9, { duration: outDur, ease: outEase }),
-      ]);
+      ];
+      controlsRef.current = outControls;
 
-      p1.then(() => {
+      Promise.all(outControls.map((c) => c.finished)).then(() => {
         if (animRunIdRef.current !== runId) return;
-        // Card has completely cleared the deck edge -> slip cleanly behind stack with ZERO overlap pop!
-        setLiveZ(2);
-        const tuckSpring = {
-          type: "spring" as const,
-          stiffness: 185,
-          damping: 23,
-          mass: 0.9,
-        };
-        animate(mvX, pose.x, tuckSpring);
-        // Curve slightly downward on the return leg for a natural elliptical loop
-        animate(mvY, [mvY.get(), pose.y + 10, pose.y], {
-          duration: 0.34,
-          times: [0, 0.45, 1],
-          ease: [0.22, 1, 0.36, 1],
-        });
-        animate(mvRotate, pose.rotate, tuckSpring);
-        animate(mvScale, pose.scale, tuckSpring);
+        setZ(2);
+        controlsRef.current = [
+          animate(mvX, pose.x, { duration: inDur, ease: inEase }),
+          animate(mvY, pose.y, { duration: inDur, ease: inEase }),
+          animate(mvRotate, pose.rotate, { duration: inDur, ease: inEase }),
+          animate(mvScale, pose.scale, { duration: inDur, ease: inEase }),
+        ];
       });
       return;
     }
 
-    // 2. BOTTOM -> TOP: Human pull-from-back arc (slides out right from underneath, lifts over top, lands softly)
+    // 2. BOTTOM -> TOP: Fast pull-from-back arc (slides out right from underneath, lifts over top, lands softly)
     if (isMoving && activeEvent?.type === "pull-to-front") {
-      setLiveZ(2);
-      const startArcY = clampNum(activeEvent.arcY, -24, 24);
-      const outEase: [number, number, number, number] = [0.22, 0.9, 0.32, 1];
-      const outDur = 0.23;
+      setZ(2);
+      const startArcY = clampNum(activeEvent.arcY, -22, 22);
 
-      const p1 = Promise.all([
-        animate(mvX, 238, { duration: outDur, ease: outEase }),
-        animate(mvY, startArcY + 18, { duration: outDur, ease: outEase }),
-        animate(mvRotate, 13, { duration: outDur, ease: outEase }),
+      const outControls = [
+        animate(mvX, 228, { duration: outDur, ease: outEase }),
+        animate(mvY, startArcY + 14, { duration: outDur, ease: outEase }),
+        animate(mvRotate, 12, { duration: outDur, ease: outEase }),
         animate(mvScale, 0.92, { duration: outDur, ease: outEase }),
-      ]);
+      ];
+      controlsRef.current = outControls;
 
-      p1.then(() => {
+      Promise.all(outControls.map((c) => c.finished)).then(() => {
         if (animRunIdRef.current !== runId) return;
-        // Card has completely cleared the right edge -> lift cleanly OVER the top!
-        setLiveZ(45);
-        const landSpring = {
-          type: "spring" as const,
-          stiffness: 195,
-          damping: 23,
-          mass: 0.86,
-        };
-        animate(mvX, 0, landSpring);
-        // Gentle over-the-top crest before cushioning smoothly onto front
-        animate(mvY, [mvY.get(), -10, 0], {
-          duration: 0.34,
-          times: [0, 0.45, 1],
-          ease: [0.22, 1, 0.36, 1],
-        });
-        animate(mvRotate, 0, landSpring);
-        animate(mvScale, 1, landSpring);
+        setZ(45);
+        controlsRef.current = [
+          animate(mvX, 0, { duration: inDur, ease: inEase }),
+          animate(mvY, 0, { duration: inDur, ease: inEase }),
+          animate(mvRotate, 0, { duration: inDur, ease: inEase }),
+          animate(mvScale, 1, { duration: inDur, ease: inEase }),
+        ];
       });
       return;
     }
 
-    // 3. ADJACENT CARD COUNTER-SWAY: Gentle organic room-making sway so both cards clear cleanly
+    // 3. ADJACENT CARD COUNTER-SWAY: Quick gentle room-making sway
     if (isCounter && activeEvent) {
-      setLiveZ(pose.zIndex);
-      const swayX = activeEvent.type === "send-to-back" ? 20 : -20;
-      const swayRot = activeEvent.type === "send-to-back" ? 2.2 : -2.2;
-      animate(mvX, [mvX.get(), swayX, pose.x], {
-        duration: 0.48,
-        times: [0, 0.42, 1],
-        ease: [0.22, 1, 0.36, 1],
-      });
-      animate(mvY, pose.y, { type: "spring", stiffness: 210, damping: 24, mass: 0.85 });
-      animate(mvRotate, [mvRotate.get(), swayRot, pose.rotate], {
-        duration: 0.48,
-        times: [0, 0.42, 1],
-        ease: [0.22, 1, 0.36, 1],
-      });
-      animate(mvScale, pose.scale, { type: "spring", stiffness: 210, damping: 24, mass: 0.85 });
+      setZ(pose.zIndex);
+      const swayX = activeEvent.type === "send-to-back" ? 18 : -18;
+      const swayRot = activeEvent.type === "send-to-back" ? 2 : -2;
+      controlsRef.current = [
+        animate(mvX, [mvX.get(), swayX, pose.x], {
+          duration: outDur + inDur,
+          times: [0, 0.42, 1],
+          ease: inEase,
+        }),
+        animate(mvY, pose.y, { duration: inDur, ease: inEase }),
+        animate(mvRotate, [mvRotate.get(), swayRot, pose.rotate], {
+          duration: outDur + inDur,
+          times: [0, 0.42, 1],
+          ease: inEase,
+        }),
+        animate(mvScale, pose.scale, { duration: inDur, ease: inEase }),
+      ];
       return;
     }
 
-    // 4. STANDARD STACK RE-SEAT: Smooth organic spring settle for remaining cards
-    setLiveZ(pose.zIndex);
-    const settleSpring = {
-      type: "spring" as const,
-      stiffness: 215,
-      damping: 25,
-      mass: 0.86,
-    };
-    animate(mvX, pose.x, settleSpring);
-    animate(mvY, pose.y, settleSpring);
-    animate(mvRotate, pose.rotate, settleSpring);
-    animate(mvScale, pose.scale, settleSpring);
+    // 4. STANDARD STACK RE-SEAT: Fast GPU settle for remaining cards
+    setZ(pose.zIndex);
+    controlsRef.current = [
+      animate(mvX, pose.x, { duration: inDur, ease: inEase }),
+      animate(mvY, pose.y, { duration: inDur, ease: inEase }),
+      animate(mvRotate, pose.rotate, { duration: inDur, ease: inEase }),
+      animate(mvScale, pose.scale, { duration: inDur, ease: inEase }),
+    ];
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [offset, transitionEvent?.seq, prefersReduced]);
 
-  // Combine live underneath-stack breathing parallax when user is dragging the front card
-  const finalY = useTransform([mvY, underneathLiftY], ([baseY, lift]) =>
-    offset === 1 ? (baseY as number) + (lift as number) : (baseY as number)
-  );
-  const finalScale = useTransform([mvScale, underneathLiftScale], ([baseS, lift]) =>
-    offset === 1 ? (baseS as number) + (lift as number) : (baseS as number)
-  );
-  const finalRotate = useTransform(
-    [mvRotate, wristTilt, underneathStraighten],
-    ([baseR, dragR, straightR]) => {
-      if (isDragging) return dragR as number;
-      if (offset === 1) return (baseR as number) + (straightR as number);
-      return baseR as number;
-    }
-  );
+  useEffect(() => {
+    return () => stopRunning();
+  }, []);
 
   return (
     <motion.div
+      ref={cardRef}
       drag={isFront}
       dragConstraints={{ left: -88, right: 88, top: -24, bottom: 24 }}
       dragElastic={0.14}
       onDragStart={() => {
-        setIsDragging(true);
+        stopRunning();
         onDragStart();
       }}
       onDrag={(_, info) => {
-        frontDragX.set(info.offset.x);
+        mvRotate.set(clampNum(info.offset.x * 0.085, -13, 13));
         onDragMove(Math.hypot(info.offset.x, info.offset.y));
       }}
       onDragEnd={(_, info) => {
-        // Hand off exact live wrist-tilt angle into mvRotate before releasing so there is ZERO rotation jump
-        mvRotate.set(wristTilt.get());
-        setIsDragging(false);
-        animate(frontDragX, 0, { type: "spring", stiffness: 260, damping: 26 });
-
         const { x: ox, y: oy } = info.offset;
         const { x: vx } = info.velocity;
         const dist = Math.hypot(ox, oy);
@@ -294,12 +262,14 @@ function MobileDeckCard({
         const triggeredRight = !isPureVertical && (ox > 26 || vx > 150 || (dist > 32 && ox > 14));
 
         if (!triggeredLeft && !triggeredRight) {
-          // Released gently without flipping -> cushion smoothly back to resting center
-          const snapSpring = { type: "spring" as const, stiffness: 280, damping: 26, mass: 0.8 };
-          animate(mvX, 0, snapSpring);
-          animate(mvY, 0, snapSpring);
-          animate(mvRotate, 0, snapSpring);
-          animate(mvScale, 1, snapSpring);
+          stopRunning();
+          const snapEase: [number, number, number, number] = [0.22, 1, 0.36, 1];
+          controlsRef.current = [
+            animate(mvX, 0, { duration: 0.22, ease: snapEase }),
+            animate(mvY, 0, { duration: 0.22, ease: snapEase }),
+            animate(mvRotate, 0, { duration: 0.22, ease: snapEase }),
+            animate(mvScale, 1, { duration: 0.22, ease: snapEase }),
+          ];
         }
 
         onDragRelease(ox, oy, vx);
@@ -310,13 +280,12 @@ function MobileDeckCard({
       whileDrag={{ scale: 1.015, cursor: "grabbing" }}
       style={{
         x: mvX,
-        y: isFront ? mvY : finalY,
-        rotate: isFront ? (isDragging ? wristTilt : mvRotate) : finalRotate,
-        scale: isFront ? mvScale : finalScale,
-        zIndex: liveZ,
+        y: mvY,
+        rotate: mvRotate,
+        scale: mvScale,
+        zIndex: pose.zIndex,
         transformOrigin: "50% 85%",
         backgroundColor: "var(--lab-tile-open-bg)",
-        filter: offset > 0 ? `brightness(${pose.brightness})` : undefined,
         borderColor:
           isFront && isHolding
             ? "var(--torch-blue)"
@@ -324,10 +293,8 @@ function MobileDeckCard({
               ? "var(--border-glass-strong)"
               : "var(--border-glass)",
         boxShadow: isFront
-          ? isDragging
-            ? "0 22px 44px -12px rgba(0, 0, 0, 0.62)"
-            : "0 16px 34px -12px rgba(0, 0, 0, 0.52)"
-          : "0 10px 22px -12px rgba(0, 0, 0, 0.42)",
+          ? "0 16px 32px -12px rgba(0, 0, 0, 0.52)"
+          : "0 8px 18px -12px rgba(0, 0, 0, 0.38)",
       }}
       className={cn(
         "absolute inset-x-2.5 top-0 flex h-[282px] flex-col justify-between overflow-hidden rounded-2xl border p-4 will-change-transform",
@@ -407,7 +374,6 @@ function MobilePaperStoryPipeline({
   const [transitionEvent, setTransitionEvent] = useState<DeckTransition | null>(null);
   const [isHolding, setIsHolding] = useState(false);
 
-  const frontDragX = useMotionValue(0);
   const indexRef = useRef(0);
   const seqRef = useRef(0);
   const elapsedRef = useRef(0);
@@ -687,7 +653,6 @@ function MobilePaperStoryPipeline({
               isHolding={isHolding}
               prefersReduced={prefersReduced}
               transitionEvent={transitionEvent}
-              frontDragX={frontDragX}
               onHoldStart={handleHoldStart}
               onHoldEnd={handleHoldEnd}
               onHoldCancel={handleHoldCancel}
