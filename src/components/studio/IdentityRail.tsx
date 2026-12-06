@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
-import { motion } from "framer-motion";
+import { AnimatePresence, motion } from "framer-motion";
 import { FileText } from "lucide-react";
 import { PROFILE } from "@/data/profile";
 import { GitHubMark, LinkedInMark } from "@/components/ui/BrandIcons";
@@ -13,8 +13,11 @@ export function IdentityRail() {
   const { theme } = useStudioUI();
   const [istTime, setIstTime] = useState("--:--:-- IST");
   const [imgError, setImgError] = useState(false);
+  const [isDesktop, setIsDesktop] = useState(false);
+  const [statusHovered, setStatusHovered] = useState(false);
+  const [langHovered, setLangHovered] = useState(false);
 
-  // Desktop-only Bengaluru IST clock — never runs 1s interval on phones (< 1024px)
+  // Desktop-only Bengaluru IST clock + portrait mount guard — never runs on phones (< 1024px)
   useEffect(() => {
     const mq = window.matchMedia("(min-width: 1024px)");
     const formatter = new Intl.DateTimeFormat("en-IN", {
@@ -33,6 +36,7 @@ export function IdentityRail() {
     };
 
     const sync = () => {
+      setIsDesktop(mq.matches);
       if (mq.matches && !timer) {
         updateClock();
         timer = setInterval(updateClock, 1000);
@@ -105,11 +109,11 @@ export function IdentityRail() {
         onContextMenu={(e) => e.preventDefault()}
         className="group relative z-10 aspect-square w-full select-none overflow-hidden rounded-2xl border border-[var(--border-glass)] bg-[var(--surface-inset)] lg:aspect-auto lg:min-h-[180px] lg:flex-1"
       >
-        {!imgError ? (
+        {!imgError && isDesktop ? (
           <img
             src={PROFILE.photo.src}
             alt={PROFILE.photo.alt}
-            loading="lazy"
+            fetchPriority="high"
             decoding="async"
             draggable={false}
             onContextMenu={(e) => e.preventDefault()}
@@ -143,51 +147,139 @@ export function IdentityRail() {
         </p>
       </div>
 
-      {/* Status (Green-Accented Hover Reveal) + Language Proficiency */}
-      <div className="relative z-10 grid grid-cols-2 gap-2">
+      {/* Status & Languages Hover-Flip Cards (Exact phone style & flip physics; triggers on cursor hover) */}
+      <div className="relative z-10 grid grid-cols-2 gap-2 select-none">
+        {/* Status Hover-Flip Card */}
         <div
-          style={{ backgroundColor: "var(--lab-tile-bg)" }}
-          title="Open to Work — Available after Dec 2026"
-          className="group/status cursor-default overflow-hidden rounded-xl border border-emerald-500/35 px-3 py-2 transition-colors duration-300 hover:border-emerald-500/70"
+          onMouseEnter={() => setStatusHovered(true)}
+          onMouseLeave={() => setStatusHovered(false)}
+          className="h-[56px] w-full cursor-default"
         >
-          <span className="flex items-center gap-1.5 font-mono text-[9.5px] uppercase tracking-wider text-emerald-500">
-            <span className="relative flex h-1.5 w-1.5">
-              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
-              <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-emerald-500" />
-            </span>
-            Status
-          </span>
-
-          <div className="relative mt-0.5 h-4 overflow-hidden">
-            <strong
-              className={cn(
-                "block text-xs leading-4 font-semibold transition-all duration-300 ease-out group-hover/status:-translate-y-4 group-hover/status:opacity-0",
-                theme === "light" ? "text-emerald-700" : "text-emerald-400"
-              )}
-            >
-              Open to Work
-            </strong>
-            <strong
-              className={cn(
-                "absolute inset-0 block translate-y-4 text-xs leading-4 font-semibold opacity-0 transition-all duration-300 ease-out group-hover/status:translate-y-0 group-hover/status:opacity-100",
-                theme === "light" ? "text-emerald-700" : "text-emerald-300"
-              )}
-            >
-              After Dec 2026
-            </strong>
-          </div>
+          <AnimatePresence mode="wait" initial={false}>
+            {!statusHovered ? (
+              <motion.div
+                key="pc-status-front"
+                initial={{ rotateY: -90, opacity: 0 }}
+                animate={{ rotateY: 0, opacity: 1 }}
+                exit={{ rotateY: 90, opacity: 0 }}
+                transition={{ duration: 0.16, ease: "easeOut" }}
+                className={cn(
+                  "flex h-full w-full flex-col justify-center rounded-xl border px-3 py-2",
+                  theme === "light"
+                    ? "border-emerald-400/75 bg-emerald-100"
+                    : "border-emerald-500/45 bg-emerald-950/90"
+                )}
+              >
+                <span
+                  className={cn(
+                    "flex items-center gap-1.5 font-mono text-[9.5px] font-semibold uppercase tracking-wider",
+                    theme === "light" ? "text-emerald-700" : "text-emerald-300"
+                  )}
+                >
+                  <span className="relative flex h-1.5 w-1.5">
+                    <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
+                    <span
+                      className={cn(
+                        "relative inline-flex h-1.5 w-1.5 rounded-full",
+                        theme === "light" ? "bg-emerald-600" : "bg-emerald-400"
+                      )}
+                    />
+                  </span>
+                  Status
+                </span>
+                <strong
+                  className={cn(
+                    "mt-0.5 block whitespace-nowrap text-xs font-semibold",
+                    theme === "light" ? "text-emerald-900" : "text-emerald-200"
+                  )}
+                >
+                  Open to Work
+                </strong>
+              </motion.div>
+            ) : (
+              <motion.div
+                key="pc-status-back"
+                initial={{ rotateY: -90, opacity: 0 }}
+                animate={{ rotateY: 0, opacity: 1 }}
+                exit={{ rotateY: 90, opacity: 0 }}
+                transition={{ duration: 0.16, ease: "easeOut" }}
+                className={cn(
+                  "flex h-full w-full flex-col justify-center rounded-xl border px-3 py-2",
+                  theme === "light"
+                    ? "border-emerald-500/80 bg-emerald-100"
+                    : "border-emerald-400/55 bg-emerald-950/95"
+                )}
+              >
+                <span
+                  className={cn(
+                    "flex items-center gap-1.5 font-mono text-[9.5px] font-semibold uppercase tracking-wider",
+                    theme === "light" ? "text-emerald-700" : "text-emerald-300"
+                  )}
+                >
+                  <span
+                    className={cn(
+                      "inline-flex h-1.5 w-1.5 rounded-full",
+                      theme === "light" ? "bg-emerald-600" : "bg-emerald-400"
+                    )}
+                  />
+                  Status
+                </span>
+                <strong
+                  className={cn(
+                    "mt-0.5 block whitespace-nowrap text-xs font-semibold",
+                    theme === "light" ? "text-emerald-900" : "text-emerald-200"
+                  )}
+                >
+                  After Dec 2026
+                </strong>
+              </motion.div>
+            )}
+          </AnimatePresence>
         </div>
 
+        {/* Languages Hover-Flip Card */}
         <div
-          style={{ backgroundColor: "var(--lab-tile-bg)" }}
-          className="rounded-xl border border-[var(--border-glass)] px-3 py-2"
+          onMouseEnter={() => setLangHovered(true)}
+          onMouseLeave={() => setLangHovered(false)}
+          className="h-[56px] w-full cursor-default"
         >
-          <span className="block font-mono text-[9.5px] uppercase tracking-wider text-[var(--fg-subtle)]">
-            Language
-          </span>
-          <strong className="mt-0.5 block text-xs font-semibold text-[var(--fg-primary)]">
-            English &amp; Hindi
-          </strong>
+          <AnimatePresence mode="wait" initial={false}>
+            {!langHovered ? (
+              <motion.div
+                key="pc-lang-front"
+                initial={{ rotateY: -90, opacity: 0 }}
+                animate={{ rotateY: 0, opacity: 1 }}
+                exit={{ rotateY: 90, opacity: 0 }}
+                transition={{ duration: 0.16, ease: "easeOut" }}
+                style={{ backgroundColor: "var(--lab-tile-bg)" }}
+                className="flex h-full w-full flex-col justify-center rounded-xl border border-[var(--border-glass-strong)]/60 px-3 py-2"
+              >
+                <span className="block font-mono text-[9.5px] font-semibold uppercase tracking-wider text-[var(--fg-secondary)]">
+                  Languages
+                </span>
+                <strong className="mt-0.5 block whitespace-nowrap text-[11.5px] font-semibold text-[var(--fg-primary)]">
+                  English · Hindi
+                </strong>
+              </motion.div>
+            ) : (
+              <motion.div
+                key="pc-lang-back"
+                initial={{ rotateY: -90, opacity: 0 }}
+                animate={{ rotateY: 0, opacity: 1 }}
+                exit={{ rotateY: 90, opacity: 0 }}
+                transition={{ duration: 0.16, ease: "easeOut" }}
+                style={{ backgroundColor: "var(--lab-tile-bg)" }}
+                className="flex h-full w-full flex-col justify-center rounded-xl border border-[var(--border-glass-strong)] px-3 py-2"
+              >
+                <span className="block font-mono text-[9.5px] font-semibold uppercase tracking-wider text-[var(--fg-secondary)]">
+                  Languages
+                </span>
+                <strong className="mt-0.5 block whitespace-nowrap text-[11.5px] font-semibold text-[var(--fg-primary)]">
+                  Proficient · Native
+                </strong>
+              </motion.div>
+            )}
+          </AnimatePresence>
         </div>
       </div>
 

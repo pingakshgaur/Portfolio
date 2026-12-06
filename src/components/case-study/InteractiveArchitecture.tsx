@@ -9,7 +9,16 @@ import {
   useReducedMotion,
   type AnimationPlaybackControls,
 } from "framer-motion";
-import { ChevronLeft, ChevronRight, Cpu, Database, Pause, Play, Radio, Terminal } from "lucide-react";
+import {
+  ArrowRight,
+  ChevronLeft,
+  ChevronRight,
+  ChevronsUpDown,
+  Cpu,
+  Database,
+  Radio,
+  Terminal,
+} from "lucide-react";
 import type { ArchitectureNode } from "@/data/profile";
 import { LiquidGlassCard } from "@/components/ui/LiquidGlassCard";
 import { cn } from "@/lib/utils";
@@ -27,7 +36,6 @@ const LAYER_META = {
   output: { icon: Database, badge: "OUTPUT" },
 };
 
-const DWELL_MS = 3200;
 const MOBILE_STORY_MS = 4800;
 
 interface StackPose {
@@ -674,64 +682,58 @@ export function InteractiveArchitecture({
   title = "Live System Pipeline",
   embedded = false,
 }: InteractiveArchitectureProps) {
-  const prefersReduced = useReducedMotion();
   const [activeIndex, setActiveIndex] = useState(0);
-  const [isPlaying, setIsPlaying] = useState(!prefersReduced);
-  const [isHovered, setIsHovered] = useState(false);
+  const [expandAll, setExpandAll] = useState(false);
 
   const activeNode = nodes[activeIndex] ?? nodes[0];
 
-  // Auto-advance the live signal along the desktop pipeline ONLY on lg+ viewports
+  // Desktop-only keyboard shortcuts (← / ↑ previous stage, → / ↓ next stage)
   useEffect(() => {
-    if (!isPlaying || isHovered || prefersReduced || nodes.length <= 1) return;
+    if (nodes.length <= 1) return;
     const mq = window.matchMedia("(min-width: 1024px)");
-    let timer: ReturnType<typeof setInterval> | null = null;
 
-    const sync = () => {
-      if (mq.matches && !timer) {
-        timer = setInterval(() => {
-          setActiveIndex((prev) => (prev + 1) % nodes.length);
-        }, DWELL_MS);
-      } else if (!mq.matches && timer) {
-        clearInterval(timer);
-        timer = null;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (!mq.matches) return;
+      const target = e.target as HTMLElement | null;
+      if (
+        target &&
+        (target.tagName === "INPUT" ||
+          target.tagName === "TEXTAREA" ||
+          target.tagName === "SELECT" ||
+          target.isContentEditable)
+      ) {
+        return;
+      }
+
+      if (e.key === "ArrowRight" || e.key === "ArrowDown") {
+        e.preventDefault();
+        setExpandAll(false);
+        setActiveIndex((prev) => (prev + 1) % nodes.length);
+      } else if (e.key === "ArrowLeft" || e.key === "ArrowUp") {
+        e.preventDefault();
+        setExpandAll(false);
+        setActiveIndex((prev) => (prev - 1 + nodes.length) % nodes.length);
       }
     };
 
-    sync();
-    mq.addEventListener("change", sync);
-    return () => {
-      mq.removeEventListener("change", sync);
-      if (timer) clearInterval(timer);
-    };
-  }, [isPlaying, isHovered, prefersReduced, nodes.length]);
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [nodes.length]);
 
   if (!activeNode) return null;
 
-  const progressPercent =
-    nodes.length > 1 ? (activeIndex / (nodes.length - 1)) * 100 : 100;
-
   const content = (
     <>
-      {/* MOBILE (< lg): Instagram-Story Style Sliding Paper-Deck Reader */}
+      {/* MOBILE (< lg): Instagram-Story Style Sliding Paper-Deck Reader (untouched) */}
       <MobilePaperStoryPipeline nodes={nodes} title={title} />
 
-      {/* DESKTOP (lg+): Original Interactive Pipeline Slider + 2x2 Grid (untouched) */}
-      <div
-        className="hidden h-full flex-col justify-between lg:flex"
-        onPointerEnter={(e) => {
-          if (e.pointerType === "mouse") setIsHovered(true);
-        }}
-        onPointerLeave={(e) => {
-          if (e.pointerType === "mouse") setIsHovered(false);
-        }}
-      >
-      <div>
-        {/* Pipeline Header + Live Flow Play/Pause Control */}
-        <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+      {/* DESKTOP (lg+): Reimagined Connected Vertical Signal-Flow Timeline (Hover/Click + Expand All) */}
+      <div className="hidden h-full flex-col justify-between gap-4 lg:flex">
+        {/* Clean Header + 1-Click Expand All / Focus Toggle */}
+        <div className="flex items-center justify-between gap-3 border-b border-[var(--border-glass)] pb-3.5">
           <div>
             <p className="font-mono text-[10.5px] uppercase tracking-widest text-[var(--fg-muted)]">
-              {"// Live Signal Flow · Drag slider or click any stage"}
+              {"// System Flow · Click any stage to inspect"}
             </p>
             <h3 className="mt-0.5 font-display text-lg font-bold text-[var(--fg-primary)]">
               {title}
@@ -740,269 +742,250 @@ export function InteractiveArchitecture({
 
           <button
             type="button"
-            onClick={() => setIsPlaying((p) => !p)}
+            onClick={() => setExpandAll((prev) => !prev)}
+            aria-pressed={expandAll}
             style={{ backgroundColor: "var(--lab-tile-open-bg)" }}
-            className="inline-flex items-center gap-2 rounded-full border border-[var(--border-glass-strong)] px-3 py-1 font-mono text-[11px] text-[var(--fg-primary)] transition hover:border-[var(--fg-primary)]"
-          >
-            <span
-              style={
-                isPlaying && !isHovered
-                  ? {
-                      backgroundColor: "var(--torch-blue)",
-                      boxShadow: "var(--torch-glow)",
-                    }
-                  : undefined
-              }
-              className={cn(
-                "h-2 w-2 rounded-full transition-all",
-                (!isPlaying || isHovered) && "bg-[var(--fg-subtle)] opacity-50"
-              )}
-            />
-            {isPlaying ? (
-              <>
-                <Pause className="h-3 w-3" />
-                <span>{isHovered ? "Inspecting" : "Live Flow"}</span>
-              </>
-            ) : (
-              <>
-                <Play className="h-3 w-3" />
-                <span>Paused</span>
-              </>
+            className={cn(
+              "btn-3d-raised inline-flex shrink-0 cursor-pointer items-center gap-1.5 rounded-xl border px-3 py-1.5 font-mono text-[11px] font-medium transition-colors",
+              expandAll
+                ? "border-[var(--torch-blue)] text-[var(--torch-blue)]"
+                : "border-[var(--border-glass-strong)] text-[var(--fg-primary)] hover:border-[var(--fg-primary)]"
             )}
+          >
+            <ChevronsUpDown className="h-3.5 w-3.5" />
+            <span>{expandAll ? "Focus One" : "Expand All"}</span>
           </button>
         </div>
 
-        {/* Interactive Draggable Signal Conduit Slider (01 -> 02 -> 03 -> 04) */}
-        <div className="relative mb-4 px-1">
-          <div className="group/slider relative flex h-8 items-center">
-            {/* Track + Glowing Fill */}
-            <div className="relative h-1.5 w-full overflow-hidden rounded-full border border-[var(--border-glass)] bg-[var(--lab-tile-open-bg)]">
-              <motion.div
-                animate={{ width: `${progressPercent}%` }}
-                transition={{ type: "spring", stiffness: 220, damping: 26 }}
-                style={{
-                  backgroundColor: "var(--torch-blue)",
-                  boxShadow: "var(--torch-glow)",
-                }}
-                className="h-full rounded-full"
-              />
-              {/* Traveling luminous signal packet */}
-              {isPlaying && !isHovered && !prefersReduced && (
-                <motion.span
-                  key={activeIndex}
-                  initial={{ left: `${(activeIndex / nodes.length) * 100}%`, opacity: 0.9 }}
-                  animate={{ left: `${((activeIndex + 1) / nodes.length) * 100}%`, opacity: 0 }}
-                  transition={{ duration: 0.9, ease: "easeOut" }}
-                  style={{
-                    backgroundColor: "var(--torch-blue)",
-                    boxShadow: "var(--torch-glow)",
-                  }}
-                  className="pointer-events-none absolute top-1/2 h-2.5 w-8 -translate-y-1/2 rounded-full blur-[2px]"
-                />
-              )}
-            </div>
-
-            {/* Glowing Interactive Slider Handle Knob */}
-            <motion.span
-              aria-hidden="true"
-              animate={{ left: `calc(${progressPercent}% - 8px)` }}
-              transition={{ type: "spring", stiffness: 220, damping: 26 }}
-              style={{
-                borderColor: "var(--torch-blue)",
-                backgroundColor: "var(--lab-tile-bg)",
-                boxShadow: "var(--torch-glow)",
-              }}
-              className="pointer-events-none absolute top-1/2 h-4 w-4 -translate-y-1/2 rounded-full border-2 transition-transform duration-150 group-hover/slider:scale-125"
-            />
-
-            {/* Native Range Input Overlay for Butter-Smooth Mouse, Touch & Keyboard Scrubbing */}
-            <input
-              type="range"
-              min={0}
-              max={nodes.length - 1}
-              step={1}
-              value={activeIndex}
-              aria-label="Scrub through system pipeline stages"
-              onChange={(e) => setActiveIndex(Number(e.target.value))}
-              className="absolute inset-0 z-10 h-full w-full cursor-grab opacity-0 active:cursor-grabbing"
-            />
-          </div>
-
-          {/* Stage step indicators along the rail */}
-          <div className="mt-2 grid grid-cols-4 gap-2 font-mono text-[10px]">
-            {nodes.map((n, idx) => {
-              const reached = idx <= activeIndex;
-              const current = idx === activeIndex;
-              return (
-                <button
-                  key={n.id}
-                  type="button"
-                  onClick={() => setActiveIndex(idx)}
-                  className={cn(
-                    "flex items-center gap-1.5 text-left transition-colors",
-                    current
-                      ? "font-semibold text-[var(--fg-primary)]"
-                      : reached
-                        ? "text-[var(--fg-secondary)]"
-                        : "text-[var(--fg-subtle)]"
-                  )}
-                >
-                  <span
-                    style={
-                      current
-                        ? {
-                            backgroundColor: "var(--torch-blue)",
-                            boxShadow: "var(--torch-glow)",
-                          }
-                        : undefined
-                    }
-                    className={cn(
-                      "h-1.5 w-1.5 rounded-full transition-all",
-                      !current && (reached ? "bg-[var(--fg-muted)]" : "bg-[var(--border-glass-strong)]")
-                    )}
-                  />
-                  <span className="truncate">
-                    0{idx + 1}
-                    <span className="hidden sm:inline"> · {LAYER_META[n.layer].badge}</span>
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-        </div>
-
-        {/* Connected Vertical/Staggered Stage Flow Nodes */}
-        <div className="relative grid gap-2.5 sm:grid-cols-2">
+        {/* Linear Vertical Pipeline (01 -> 02 -> 03 -> 04) with Connected Glowing Signal Conduit */}
+        <div className="relative flex flex-1 flex-col justify-center gap-2.5">
           {nodes.map((node, index) => {
             const meta = LAYER_META[node.layer];
             const Icon = meta.icon;
-            const isSelected = index === activeIndex;
-            const isPassed = index < activeIndex;
+            const isSelected = expandAll || index === activeIndex;
+            const isCurrent = index === activeIndex;
+            const isPassed = expandAll || index <= activeIndex;
+            const isLast = index === nodes.length - 1;
+            const wireLit = expandAll || index < activeIndex;
 
             return (
-              <motion.button
+              <div
                 key={node.id}
-                type="button"
-                onClick={() => setActiveIndex(index)}
-                animate={{
-                  y: isSelected ? -2 : 0,
-                  scale: isSelected ? 1.01 : 1,
-                }}
-                transition={{ type: "spring", stiffness: 280, damping: 24 }}
-                style={{
-                  backgroundColor: "var(--lab-tile-bg)",
-                  boxShadow: isSelected
-                    ? "var(--lab-tile-open-shadow)"
-                    : "var(--lab-tile-shadow)",
-                  borderColor: isSelected ? "var(--torch-blue)" : undefined,
-                }}
-                className={cn(
-                  "group relative flex flex-col justify-between overflow-hidden rounded-xl border p-3.5 text-left transition-colors duration-300",
-                  !isSelected && "border-[var(--border-glass)] hover:border-[var(--border-glass-strong)]"
-                )}
+                className="relative flex items-stretch gap-3"
               >
-                {/* Top row: layer badge + active torch / step number */}
-                <div className="flex items-center justify-between gap-2">
+                {/* Left Signal Conduit Column (Step Node + Vertical Connecting Wire) */}
+                <div className="relative flex w-8 shrink-0 flex-col items-center">
+                  {/* Top connector stub (invisible spacer on stage 01 so every circle aligns with its stage header) */}
                   <span
-                    style={{
-                      backgroundColor: isSelected
-                        ? "var(--torch-blue)"
-                        : "var(--lab-tile-open-bg)",
-                      color: isSelected ? "var(--preview-btn-fg)" : "var(--fg-muted)",
-                    }}
-                    className="inline-flex items-center gap-1.5 rounded-md px-2 py-0.5 font-mono text-[10px] font-semibold transition-colors duration-300"
-                  >
-                    <Icon className="h-3 w-3" />
-                    {meta.badge}
-                  </span>
-
-                  <span className="inline-flex items-center gap-1.5 font-mono text-[10px] text-[var(--fg-muted)]">
-                    {isSelected && (
-                      <span
-                        style={{
-                          backgroundColor: "var(--torch-blue)",
-                          boxShadow: "var(--torch-glow)",
-                        }}
-                        className="h-1.5 w-1.5 rounded-full"
-                      />
+                    aria-hidden="true"
+                    style={
+                      index > 0 && isPassed
+                        ? { backgroundColor: "var(--torch-blue)" }
+                        : undefined
+                    }
+                    className={cn(
+                      "h-3 w-[2px] transition-colors duration-300",
+                      index === 0
+                        ? "bg-transparent"
+                        : !isPassed && "bg-[var(--border-glass-strong)]/60"
                     )}
-                    <span className={cn(isPassed && "opacity-55")}>0{index + 1}</span>
-                  </span>
-                </div>
-
-                <div className="mt-2.5">
-                  <p className="text-sm font-semibold text-[var(--fg-primary)]">{node.label}</p>
-                  <p className="mt-0.5 truncate font-mono text-[10.5px] text-[var(--fg-muted)]">
-                    {node.tech}
-                  </p>
-                </div>
-
-                {/* Live dwell progress bar along the active node's bottom edge */}
-                {isSelected && isPlaying && !isHovered && !prefersReduced && (
-                  <motion.span
-                    key={`dwell-${activeIndex}`}
-                    initial={{ scaleX: 0 }}
-                    animate={{ scaleX: 1 }}
-                    transition={{ duration: DWELL_MS / 1000, ease: "linear" }}
-                    style={{
-                      backgroundColor: "var(--torch-blue)",
-                      transformOrigin: "left",
-                    }}
-                    className="pointer-events-none absolute right-0 bottom-0 left-0 h-[2.5px]"
                   />
-                )}
-              </motion.button>
+
+                  {/* Step Number Node */}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setExpandAll(false);
+                      setActiveIndex(index);
+                    }}
+                    aria-label={`Inspect stage 0${index + 1}: ${node.label}`}
+                    style={
+                      isCurrent || expandAll
+                        ? {
+                            borderColor: "var(--torch-blue)",
+                            backgroundColor: "var(--torch-blue)",
+                            color: "var(--preview-btn-fg)",
+                            boxShadow: "var(--torch-glow)",
+                          }
+                        : isPassed
+                          ? {
+                              borderColor: "var(--torch-blue)",
+                              backgroundColor: "var(--lab-tile-open-bg)",
+                              color: "var(--torch-blue)",
+                            }
+                          : {
+                              backgroundColor: "var(--lab-tile-open-bg)",
+                            }
+                    }
+                    className={cn(
+                      "relative z-10 flex h-8 w-8 shrink-0 cursor-pointer items-center justify-center rounded-full border font-mono text-[11px] font-bold transition-all duration-300",
+                      !isPassed && "border-[var(--border-glass-strong)] text-[var(--fg-muted)]"
+                    )}
+                  >
+                    0{index + 1}
+                  </button>
+
+                  {/* Bottom connector wire extending cleanly pixel-to-pixel into the next stage's top stub */}
+                  {!isLast && (
+                    <span
+                      aria-hidden="true"
+                      style={
+                        wireLit
+                          ? { backgroundColor: "var(--torch-blue)" }
+                          : undefined
+                      }
+                      className={cn(
+                        "-mb-2.5 w-[2px] flex-1 transition-colors duration-300",
+                        !wireLit && "bg-[var(--border-glass-strong)]/60"
+                      )}
+                    />
+                  )}
+                </div>
+
+                {/* Right Interactive Stage Card */}
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (expandAll) {
+                      setExpandAll(false);
+                      setActiveIndex(index);
+                    } else {
+                      setActiveIndex(index);
+                    }
+                  }}
+                  aria-expanded={isSelected}
+                  style={{
+                    backgroundColor: isSelected
+                      ? "var(--surface-inset-strong)"
+                      : "var(--surface-inset)",
+                    borderColor: isCurrent && !expandAll ? "var(--torch-blue)" : undefined,
+                  }}
+                  className={cn(
+                    "group relative flex-1 cursor-pointer overflow-hidden rounded-xl border px-4 py-3 text-left backdrop-blur-md transition-all duration-200 focus:outline-none",
+                    !(isCurrent && !expandAll) &&
+                      "border-[var(--border-glass)] hover:border-[var(--border-glass-strong)]"
+                  )}
+                >
+                  {/* Stage Header Row: Layer Badge + Title + Tech Chip */}
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex min-w-0 items-center gap-2.5">
+                      <span
+                        style={
+                          isCurrent || expandAll
+                            ? {
+                                backgroundColor: "var(--torch-blue)",
+                                color: "var(--preview-btn-fg)",
+                              }
+                            : {
+                                backgroundColor: "var(--lab-tile-bg)",
+                                color: "var(--fg-secondary)",
+                              }
+                        }
+                        className="inline-flex shrink-0 items-center gap-1 rounded-md border border-[var(--border-glass)] px-2 py-0.5 font-mono text-[9.5px] font-semibold tracking-wide transition-colors duration-200"
+                      >
+                        <Icon className="h-3 w-3" />
+                        {meta.badge}
+                      </span>
+                      <span className="truncate font-display text-[15px] font-bold text-[var(--fg-primary)]">
+                        {node.label}
+                      </span>
+                    </div>
+
+                    <span
+                      style={{ backgroundColor: "var(--lab-tile-bg)" }}
+                      className="shrink-0 rounded-lg border border-[var(--border-glass)] px-2 py-0.5 font-mono text-[10.5px] text-[var(--fg-secondary)]"
+                    >
+                      {node.tech}
+                    </span>
+                  </div>
+
+                  {/* Inline Description Reveal (Zero Eye-Bouncing!) */}
+                  <AnimatePresence initial={false}>
+                    {isSelected && (
+                      <motion.div
+                        key="desc"
+                        initial={{ height: 0, opacity: 0 }}
+                        animate={{ height: "auto", opacity: 1 }}
+                        exit={{ height: 0, opacity: 0 }}
+                        transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+                        className="overflow-hidden"
+                      >
+                        <p className="mt-2.5 border-l-2 border-[var(--torch-blue)] pl-3 text-[13px] leading-relaxed text-[var(--fg-secondary)]">
+                          {node.description}
+                        </p>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+                </button>
+              </div>
             );
           })}
         </div>
-      </div>
 
-      {/* Animated Live Stage Telemetry Readout */}
-      <div
-        style={{ backgroundColor: "var(--lab-tile-open-bg)" }}
-        className="mt-4 overflow-hidden rounded-xl border border-[var(--border-glass-strong)] p-4"
-      >
-        <AnimatePresence mode="wait" initial={false}>
-          <motion.div
-            key={activeNode.id}
-            initial={{ opacity: 0, y: 8 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -8 }}
-            transition={{ duration: 0.22, ease: "easeOut" }}
-          >
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <p className="inline-flex items-center gap-2 font-mono text-xs font-semibold text-[var(--fg-primary)]">
-                <span
-                  style={{
-                    backgroundColor: "var(--torch-blue)",
-                    boxShadow: "var(--torch-glow)",
-                  }}
-                  className="h-2 w-2 rounded-full"
-                />
-                <span>
-                  0{activeIndex + 1} · {activeNode.label}
-                </span>
-              </p>
-              <span className="font-mono text-[11px] text-[var(--fg-muted)]">
-                {activeNode.tech}
-              </span>
-            </div>
-            <p className="mt-2 text-xs leading-relaxed text-[var(--fg-secondary)]">
-              {activeNode.description}
-            </p>
-          </motion.div>
-        </AnimatePresence>
+        {/* Compact End-to-End Flow Trace + Prev/Next Stepper */}
+        <div className="flex items-center justify-between gap-3 border-t border-[var(--border-glass)] pt-3">
+          <div className="flex flex-wrap items-center gap-1.5 font-mono text-[10px]">
+            {nodes.map((n, idx) => {
+              const current = !expandAll && idx === activeIndex;
+              return (
+                <React.Fragment key={n.id}>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setExpandAll(false);
+                      setActiveIndex(idx);
+                    }}
+                    className={cn(
+                      "cursor-pointer rounded-md px-1.5 py-0.5 transition-colors",
+                      current
+                        ? "bg-[var(--surface-inset-strong)] font-semibold text-[var(--torch-blue)]"
+                        : "text-[var(--fg-muted)] hover:text-[var(--fg-primary)]"
+                    )}
+                  >
+                    0{idx + 1} {LAYER_META[n.layer].badge}
+                  </button>
+                  {idx < nodes.length - 1 && (
+                    <ArrowRight className="h-3 w-3 shrink-0 text-[var(--fg-subtle)]" />
+                  )}
+                </React.Fragment>
+              );
+            })}
+          </div>
+
+          <div className="flex shrink-0 items-center gap-1.5">
+            <button
+              type="button"
+              onClick={() => {
+                setExpandAll(false);
+                setActiveIndex((prev) => (prev - 1 + nodes.length) % nodes.length);
+              }}
+              aria-label="Previous pipeline stage"
+              title="Previous stage (← / ↑)"
+              className="btn-3d-raised flex h-7 w-7 cursor-pointer items-center justify-center rounded-lg border border-[var(--border-glass-strong)] bg-[var(--lab-tile-open-bg)] text-[var(--fg-primary)]"
+            >
+              <ChevronLeft className="h-3.5 w-3.5" />
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setExpandAll(false);
+                setActiveIndex((prev) => (prev + 1) % nodes.length);
+              }}
+              aria-label="Next pipeline stage"
+              title="Next stage (→ / ↓)"
+              className="btn-3d-raised flex h-7 w-7 cursor-pointer items-center justify-center rounded-lg border border-[var(--border-glass-strong)] bg-[var(--lab-tile-open-bg)] text-[var(--fg-primary)]"
+            >
+              <ChevronRight className="h-3.5 w-3.5" />
+            </button>
+          </div>
+        </div>
       </div>
-    </div>
     </>
   );
 
   if (embedded) {
     return (
-      <section
-        style={{ backgroundColor: "var(--lab-tile-bg)" }}
-        className="h-full rounded-xl border border-[var(--border-glass)] p-4 sm:p-5"
-      >
+      <section className="h-full rounded-xl border border-[var(--border-glass)] bg-[var(--lab-tile-bg)] p-4 sm:p-5 lg:rounded-2xl lg:bg-[var(--surface-inset)] lg:backdrop-blur-md">
         {content}
       </section>
     );

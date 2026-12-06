@@ -16,7 +16,6 @@ import { PROFILE, PROJECTS } from "@/data/profile";
 import { InteractiveArchitecture } from "@/components/case-study/InteractiveArchitecture";
 import { GitHubMark } from "@/components/ui/BrandIcons";
 import { LiquidGlassCard } from "@/components/ui/LiquidGlassCard";
-import { SubpageControls } from "@/components/navigation/SubpageControls";
 
 export function generateStaticParams() {
   return PROJECTS.map((project) => ({ slug: project.slug }));
@@ -51,7 +50,7 @@ export default async function ProjectDetailPage({
   const otherProject = PROJECTS.find((p) => p.slug !== project.slug);
 
   return (
-    <article className="mx-auto max-w-[1340px] px-4 py-6 sm:px-6 lg:py-8">
+    <article className="mx-auto max-w-[1440px] px-4 py-6 sm:px-6 lg:py-8">
       {/* Top Action Bar */}
       <div className="mb-4 flex items-center justify-between gap-2">
         <Link
@@ -63,7 +62,6 @@ export default async function ProjectDetailPage({
         </Link>
 
         <div className="flex min-w-0 items-center gap-2.5">
-          <SubpageControls />
           {otherProject && (
             <Link
               href={`/work/${otherProject.slug}`}
@@ -133,10 +131,9 @@ export default async function ProjectDetailPage({
               {project.metrics.map((m) => (
                 <div
                   key={m.label}
-                  style={{ backgroundColor: "var(--lab-tile-bg)" }}
-                  className="flex flex-col justify-between rounded-xl border border-[var(--border-glass)] px-2 py-2 text-left sm:px-3.5 sm:py-2.5"
+                  className="flex flex-col justify-between rounded-xl border border-[var(--border-glass)] bg-[var(--lab-tile-bg)] px-2 py-2 text-left sm:px-3.5 sm:py-2.5 lg:bg-[var(--surface-inset)] lg:backdrop-blur-md"
                 >
-                  <p className="font-mono text-[8.5px] leading-tight uppercase tracking-wide text-[var(--fg-secondary)] sm:text-[10px] sm:tracking-wider lg:text-[var(--fg-subtle)]">
+                  <p className="font-mono text-[8.5px] leading-tight uppercase tracking-wide text-[var(--fg-secondary)] sm:text-[10px] sm:tracking-wider">
                     {m.label}
                   </p>
                   <p className="mt-1 font-display text-[12px] leading-tight font-bold text-[var(--fg-primary)] sm:mt-0.5 sm:text-base">
@@ -172,10 +169,7 @@ export default async function ProjectDetailPage({
 
         {/* Visual 3-Step Story Strip (Problem → Build → Impact) */}
         <section className="mt-5 grid gap-3.5 md:grid-cols-3">
-          <div
-            style={{ backgroundColor: "var(--lab-tile-bg)" }}
-            className="rounded-xl border border-[var(--border-glass)] p-4"
-          >
+          <div className="rounded-xl border border-[var(--border-glass)] bg-[var(--lab-tile-bg)] p-4 lg:rounded-2xl lg:bg-[var(--surface-inset)] lg:backdrop-blur-md">
             <div className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-wider text-[var(--fg-primary)]">
               <Compass className="h-3.5 w-3.5 text-[var(--torch-blue)]" />
               01 · The Challenge
@@ -185,10 +179,7 @@ export default async function ProjectDetailPage({
             </p>
           </div>
 
-          <div
-            style={{ backgroundColor: "var(--lab-tile-bg)" }}
-            className="rounded-xl border border-[var(--border-glass)] p-4"
-          >
+          <div className="rounded-xl border border-[var(--border-glass)] bg-[var(--lab-tile-bg)] p-4 lg:rounded-2xl lg:bg-[var(--surface-inset)] lg:backdrop-blur-md">
             <div className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-wider text-[var(--fg-primary)]">
               <Wrench className="h-3.5 w-3.5 text-[var(--torch-blue)]" />
               02 · What I Built
@@ -198,10 +189,7 @@ export default async function ProjectDetailPage({
             </p>
           </div>
 
-          <div
-            style={{ backgroundColor: "var(--lab-tile-bg)" }}
-            className="rounded-xl border border-[var(--border-glass)] p-4"
-          >
+          <div className="rounded-xl border border-[var(--border-glass)] bg-[var(--lab-tile-bg)] p-4 lg:rounded-2xl lg:bg-[var(--surface-inset)] lg:backdrop-blur-md">
             <div className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-wider text-[var(--fg-primary)]">
               <Zap className="h-3.5 w-3.5 text-[var(--torch-blue)]" />
               03 · Real Impact
@@ -225,10 +213,7 @@ export default async function ProjectDetailPage({
 
           {/* Right (5 cols): Key Engineering Trade-offs + Verified Outcomes */}
           <div className="flex flex-col gap-4 lg:col-span-5">
-            <section
-              style={{ backgroundColor: "var(--lab-tile-bg)" }}
-              className="flex-1 rounded-xl border border-[var(--border-glass)] p-4 sm:p-5"
-            >
+            <section className="flex-1 rounded-xl border border-[var(--border-glass)] bg-[var(--lab-tile-bg)] p-4 sm:p-5 lg:rounded-2xl lg:bg-[var(--surface-inset)] lg:backdrop-blur-md">
               <div className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-widest text-[var(--fg-muted)]">
                 <Scale className="h-3.5 w-3.5 text-[var(--torch-blue)]" />
                 Key Design Decisions
@@ -248,10 +233,7 @@ export default async function ProjectDetailPage({
               </div>
             </section>
 
-            <section
-              style={{ backgroundColor: "var(--lab-tile-bg)" }}
-              className="rounded-xl border border-[var(--border-glass)] p-4 sm:p-5"
-            >
+            <section className="rounded-xl border border-[var(--border-glass)] bg-[var(--lab-tile-bg)] p-4 sm:p-5 lg:rounded-2xl lg:bg-[var(--surface-inset)] lg:backdrop-blur-md">
               <p className="font-mono text-[11px] uppercase tracking-widest text-[var(--fg-muted)]">
                 Key Outcomes
               </p>

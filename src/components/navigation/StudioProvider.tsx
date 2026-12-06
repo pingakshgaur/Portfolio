@@ -1,26 +1,24 @@
 "use client";
 
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
-import dynamic from "next/dynamic";
 import { flushSync } from "react-dom";
 import { MotionConfig } from "framer-motion";
-
-const CommandPaletteModal = dynamic(
-  () => import("@/components/navigation/CommandPaletteModal"),
-  { ssr: false }
-);
 
 export type MonoTheme = "dark" | "light";
 
 interface StudioUIContextValue {
-  commandOpen: boolean;
-  setCommandOpen: (open: boolean) => void;
   mobileDrawerOpen: boolean;
   setMobileDrawerOpen: (open: boolean) => void;
   mobileSearchOpen: boolean;
   setMobileSearchOpen: (open: boolean) => void;
   mobileSearchQuery: string;
   setMobileSearchQuery: (q: string) => void;
+  desktopSearchOpen: boolean;
+  setDesktopSearchOpen: (open: boolean) => void;
+  desktopSearchQuery: string;
+  setDesktopSearchQuery: (q: string) => void;
+  pendingDesktopFlash: string | null;
+  setPendingDesktopFlash: (sectionId: string | null) => void;
   recentSearches: string[];
   addRecentSearch: (term: string) => void;
   clearRecentSearches: () => void;
@@ -31,14 +29,18 @@ interface StudioUIContextValue {
 }
 
 const StudioUIContext = createContext<StudioUIContextValue>({
-  commandOpen: false,
-  setCommandOpen: () => {},
   mobileDrawerOpen: false,
   setMobileDrawerOpen: () => {},
   mobileSearchOpen: false,
   setMobileSearchOpen: () => {},
   mobileSearchQuery: "",
   setMobileSearchQuery: () => {},
+  desktopSearchOpen: false,
+  setDesktopSearchOpen: () => {},
+  desktopSearchQuery: "",
+  setDesktopSearchQuery: () => {},
+  pendingDesktopFlash: null,
+  setPendingDesktopFlash: () => {},
   recentSearches: [],
   addRecentSearch: () => {},
   clearRecentSearches: () => {},
@@ -53,10 +55,12 @@ export function useStudioUI() {
 }
 
 export function StudioProvider({ children }: { children: React.ReactNode }) {
-  const [commandOpen, setCommandOpen] = useState(false);
   const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
   const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
   const [mobileSearchQuery, setMobileSearchQuery] = useState("");
+  const [desktopSearchOpen, setDesktopSearchOpen] = useState(false);
+  const [desktopSearchQuery, setDesktopSearchQuery] = useState("");
+  const [pendingDesktopFlash, setPendingDesktopFlash] = useState<string | null>(null);
   const [recentSearches, setRecentSearches] = useState<string[]>([]);
   const [particlesEnabled, setParticlesEnabled] = useState(true);
   const [theme, setTheme] = useState<MonoTheme>("dark");
@@ -183,6 +187,17 @@ export function StudioProvider({ children }: { children: React.ReactNode }) {
     } catch {}
   }, []);
 
+  // Disable right-click context menu everywhere except buttons and button-links
+  useEffect(() => {
+    const handleContextMenu = (e: MouseEvent) => {
+      const target = e.target as HTMLElement | null;
+      if (target?.closest("button, a")) return;
+      e.preventDefault();
+    };
+    document.addEventListener("contextmenu", handleContextMenu);
+    return () => document.removeEventListener("contextmenu", handleContextMenu);
+  }, []);
+
   const toggleParticles = useCallback(() => {
     setParticlesEnabled((prev) => !prev);
   }, []);
@@ -263,42 +278,20 @@ export function StudioProvider({ children }: { children: React.ReactNode }) {
     document.documentElement.classList.toggle("light-theme", theme === "light");
   }, [theme]);
 
-  useEffect(() => {
-    const onKeyDown = (e: KeyboardEvent) => {
-      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") {
-        e.preventDefault();
-        setCommandOpen((open) => !open);
-      }
-      if (e.key === "Escape") {
-        setCommandOpen(false);
-      }
-    };
-    window.addEventListener("keydown", onKeyDown);
-    return () => {
-      window.removeEventListener("keydown", onKeyDown);
-    };
-  }, []);
-
-  // Lock background page scroll while Search / Command Palette is open
-  useEffect(() => {
-    if (!commandOpen) return;
-    const prevOverflow = document.body.style.overflow;
-    document.body.style.overflow = "hidden";
-    return () => {
-      document.body.style.overflow = prevOverflow;
-    };
-  }, [commandOpen]);
-
   const contextValue = useMemo<StudioUIContextValue>(
     () => ({
-      commandOpen,
-      setCommandOpen,
       mobileDrawerOpen,
       setMobileDrawerOpen,
       mobileSearchOpen,
       setMobileSearchOpen,
       mobileSearchQuery,
       setMobileSearchQuery,
+      desktopSearchOpen,
+      setDesktopSearchOpen,
+      desktopSearchQuery,
+      setDesktopSearchQuery,
+      pendingDesktopFlash,
+      setPendingDesktopFlash,
       recentSearches,
       addRecentSearch,
       clearRecentSearches,
@@ -308,10 +301,12 @@ export function StudioProvider({ children }: { children: React.ReactNode }) {
       toggleTheme,
     }),
     [
-      commandOpen,
       mobileDrawerOpen,
       mobileSearchOpen,
       mobileSearchQuery,
+      desktopSearchOpen,
+      desktopSearchQuery,
+      pendingDesktopFlash,
       recentSearches,
       addRecentSearch,
       clearRecentSearches,
@@ -326,16 +321,6 @@ export function StudioProvider({ children }: { children: React.ReactNode }) {
     <MotionConfig reducedMotion="user">
       <StudioUIContext.Provider value={contextValue}>
         {children}
-
-        {commandOpen && (
-          <CommandPaletteModal
-            theme={theme}
-            particlesEnabled={particlesEnabled}
-            onClose={() => setCommandOpen(false)}
-            onToggleTheme={() => toggleTheme()}
-            onToggleParticles={toggleParticles}
-          />
-        )}
       </StudioUIContext.Provider>
     </MotionConfig>
   );

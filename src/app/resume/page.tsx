@@ -7,7 +7,6 @@ import { PROFILE, PROJECTS } from "@/data/profile";
 import { GitHubMark, LinkedInMark } from "@/components/ui/BrandIcons";
 import { SkillLogoGrid } from "@/components/resume/SkillLogoGrid";
 import { LiquidGlassCard } from "@/components/ui/LiquidGlassCard";
-import { SubpageControls } from "@/components/navigation/SubpageControls";
 
 export default function ResumePage() {
   const [emailCopied, setEmailCopied] = useState(false);
@@ -23,7 +22,7 @@ export default function ResumePage() {
   }
 
   return (
-    <div className="mx-auto max-w-[1340px] px-4 py-6 sm:px-6 lg:py-8">
+    <div className="mx-auto max-w-[1440px] px-4 py-6 sm:px-6 lg:py-8">
       {/* Top Action Bar */}
       <div className="mb-4 flex items-center justify-between gap-2">
         <Link
@@ -35,7 +34,6 @@ export default function ResumePage() {
         </Link>
 
         <div className="flex items-center gap-2.5">
-          <SubpageControls />
           <a
             href={PROFILE.links.cvPath}
             download="Pingaksh_Gaur_CV.pdf"
@@ -65,8 +63,7 @@ export default function ResumePage() {
               type="button"
               onClick={handleCopyEmail}
               title="Click to copy email"
-              style={{ backgroundColor: "var(--lab-tile-bg)" }}
-              className="btn-3d-raised group inline-flex cursor-pointer items-center justify-between gap-2 rounded-lg border border-[var(--border-glass)] px-3 py-1.5 text-left text-[var(--fg-secondary)] hover:border-[var(--border-glass-strong)] hover:text-[var(--fg-primary)]"
+              className="btn-3d-raised group inline-flex cursor-pointer items-center justify-between gap-2 rounded-lg border border-[var(--border-glass-strong)] bg-[var(--lab-tile-bg)] px-3 py-1.5 text-left text-[var(--fg-primary)] hover:border-[var(--fg-primary)]"
             >
               <span className="inline-flex items-center gap-2">
                 <Mail className="h-3.5 w-3.5 shrink-0" />
@@ -75,7 +72,7 @@ export default function ResumePage() {
               {emailCopied ? (
                 <Check className="h-3 w-3 shrink-0 text-[var(--torch-blue)]" />
               ) : (
-                <Copy className="h-3 w-3 shrink-0 opacity-50 transition group-hover:opacity-100" />
+                <Copy className="h-3 w-3 shrink-0 text-[var(--fg-primary)]" />
               )}
             </button>
             <span
@@ -106,9 +103,9 @@ export default function ResumePage() {
           </div>
         </header>
 
-        {/* Compact Full-Width Summary Strip */}
-        <section className="border-b border-[var(--border-glass)] py-4">
-          <div className="flex flex-col gap-1.5 lg:flex-row lg:items-baseline lg:gap-5">
+        {/* Compact Full-Width Summary (Desktop: Frosted Glass Card matching other Resume tiles) */}
+        <section className="border-b border-[var(--border-glass)] py-4 lg:mt-5 lg:rounded-2xl lg:border lg:border-[var(--border-glass)] lg:bg-[var(--surface-inset)] lg:p-5 lg:backdrop-blur-md">
+          <div className="flex flex-col gap-1.5 lg:gap-2">
             <h2 className="shrink-0 font-mono text-[11px] uppercase tracking-widest text-[var(--fg-muted)]">
               Summary
             </h2>
@@ -123,10 +120,7 @@ export default function ResumePage() {
           {/* Left Column (7 cols): Experience + Projects + Extra Curriculars */}
           <div className="flex flex-col gap-5 lg:col-span-7">
             {/* Experience */}
-            <section
-              style={{ backgroundColor: "var(--lab-tile-bg)" }}
-              className="rounded-xl border border-[var(--border-glass)] p-4 sm:p-5"
-            >
+            <section className="rounded-xl border border-[var(--border-glass)] bg-[var(--lab-tile-bg)] p-4 sm:p-5 lg:rounded-2xl lg:bg-[var(--surface-inset)] lg:backdrop-blur-md">
               <h2 className="font-mono text-[11px] uppercase tracking-widest text-[var(--fg-muted)]">
                 Experience
               </h2>
@@ -148,10 +142,7 @@ export default function ResumePage() {
             </section>
 
             {/* Projects (Clean Split Columns with Hairline Divider — No Nested Boxes) */}
-            <section
-              style={{ backgroundColor: "var(--lab-tile-bg)" }}
-              className="rounded-xl border border-[var(--border-glass)] p-4 sm:p-5"
-            >
+            <section className="rounded-xl border border-[var(--border-glass)] bg-[var(--lab-tile-bg)] p-4 sm:p-5 lg:rounded-2xl lg:bg-[var(--surface-inset)] lg:backdrop-blur-md">
               <h2 className="font-mono text-[11px] uppercase tracking-widest text-[var(--fg-muted)]">
                 Projects
               </h2>
@@ -191,7 +182,7 @@ export default function ResumePage() {
                               backgroundColor: "var(--preview-btn-bg)",
                               color: "var(--preview-btn-fg)",
                             }}
-                            className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-black/15 transition hover:-translate-y-0.5 hover:brightness-105"
+                            className="btn-3d-raised inline-flex h-7 w-7 items-center justify-center rounded-lg border border-black/15 hover:brightness-105"
                           >
                             <ExternalLink className="h-3.5 w-3.5" />
                           </a>
@@ -202,7 +193,7 @@ export default function ResumePage() {
                           rel="noopener noreferrer"
                           title="GitHub Repository"
                           aria-label={`Open ${proj.title} GitHub Repository`}
-                          className="inline-flex h-7 w-7 items-center justify-center rounded-lg border border-white/25 bg-[#0d1117] text-white transition hover:-translate-y-0.5 hover:border-white/50 hover:bg-[#161b22]"
+                          className="btn-3d-raised inline-flex h-7 w-7 items-center justify-center rounded-lg border border-white/25 bg-[#0d1117] text-white hover:border-white/50 hover:bg-[#161b22]"
                         >
                           <GitHubMark className="h-3.5 w-3.5" />
                         </a>
@@ -222,10 +213,7 @@ export default function ResumePage() {
             </section>
 
             {/* Extra Curriculars (Moved under Projects as a concise 2–3 line paragraph) */}
-            <section
-              style={{ backgroundColor: "var(--lab-tile-bg)" }}
-              className="rounded-xl border border-[var(--border-glass)] p-4 sm:p-5"
-            >
+            <section className="rounded-xl border border-[var(--border-glass)] bg-[var(--lab-tile-bg)] p-4 sm:p-5 lg:rounded-2xl lg:bg-[var(--surface-inset)] lg:backdrop-blur-md">
               <h2 className="font-mono text-[11px] uppercase tracking-widest text-[var(--fg-muted)]">
                 Extra Curriculars
               </h2>
@@ -238,10 +226,7 @@ export default function ResumePage() {
           {/* Right Column (5 cols): Skills & AI Tooling + Education (evenly balanced height) */}
           <div className="flex flex-col gap-5 lg:col-span-5">
             {/* Skills & AI Tooling (Official Symbol Logos per Category) */}
-            <section
-              style={{ backgroundColor: "var(--lab-tile-bg)" }}
-              className="flex-1 rounded-xl border border-[var(--border-glass)] p-4 sm:p-5"
-            >
+            <section className="flex-1 rounded-xl border border-[var(--border-glass)] bg-[var(--lab-tile-bg)] p-4 sm:p-5 lg:rounded-2xl lg:bg-[var(--surface-inset)] lg:backdrop-blur-md">
               <h2 className="font-mono text-[11px] uppercase tracking-widest text-[var(--fg-muted)]">
                 Skills &amp; AI Tooling
               </h2>
@@ -249,10 +234,7 @@ export default function ResumePage() {
             </section>
 
             {/* Education */}
-            <section
-              style={{ backgroundColor: "var(--lab-tile-bg)" }}
-              className="flex-1 rounded-xl border border-[var(--border-glass)] p-4 sm:p-5"
-            >
+            <section className="flex-1 rounded-xl border border-[var(--border-glass)] bg-[var(--lab-tile-bg)] p-4 sm:p-5 lg:rounded-2xl lg:bg-[var(--surface-inset)] lg:backdrop-blur-md">
               <h2 className="font-mono text-[11px] uppercase tracking-widest text-[var(--fg-muted)]">
                 Education
               </h2>

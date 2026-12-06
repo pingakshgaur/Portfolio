@@ -5,22 +5,19 @@ import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
 import {
   Check,
-  Command,
   Copy,
   ExternalLink,
   Globe,
   Layers,
   Mic,
-  Moon,
   MousePointerClick,
   Pointer,
   RotateCcw,
-  Sparkles,
-  Sun,
 } from "lucide-react";
 import { LAB_ITEMS, PROFILE, PROJECTS, type LabItem } from "@/data/profile";
 import { LiquidGlassCard } from "@/components/ui/LiquidGlassCard";
 import { GitHubMark } from "@/components/ui/BrandIcons";
+import { DesktopFloatingBar } from "@/components/navigation/DesktopFloatingBar";
 import { useStudioUI } from "@/components/navigation/StudioProvider";
 import { cn } from "@/lib/utils";
 
@@ -52,8 +49,6 @@ const ALL_SKILLS: { name: string; group: Exclude<SkillCategory, "all"> }[] = [
   { name: "Git & GitHub", group: "data" },
 ];
 
-const LIQUID_SPRING = { type: "spring" as const, stiffness: 210, damping: 20, mass: 0.85 };
-
 const LabLiquidTile = React.memo(function LabLiquidTile({ item }: { item: LabItem }) {
   const [open, setOpen] = useState(false);
 
@@ -65,210 +60,108 @@ const LabLiquidTile = React.memo(function LabLiquidTile({ item }: { item: LabIte
   };
 
   return (
-    <>
-      {/* MOBILE (< lg): Fixed-Height Crisp Flip Card — Zero Resting 3D-Layer Blur + Tap Icon */}
-      <div
-        role="button"
-        tabIndex={0}
-        aria-pressed={open}
-        aria-label={`${item.title} — tap to flip`}
-        onClick={() => setOpen((prev) => !prev)}
-        onKeyDown={handleKeyDown}
-        className="relative h-[282px] w-full cursor-pointer select-none focus:outline-none lg:hidden"
-      >
-        <AnimatePresence mode="wait" initial={false}>
-          {!open ? (
-            <motion.div
-              key="front"
-              initial={{ rotateY: -90, opacity: 0 }}
-              animate={{ rotateY: 0, opacity: 1 }}
-              exit={{ rotateY: 90, opacity: 0 }}
-              transition={{ duration: 0.2, ease: "easeOut" }}
-              style={{
-                backgroundColor: "var(--lab-tile-bg)",
-                boxShadow: "var(--lab-tile-shadow)",
-              }}
-              className="flex h-full w-full flex-col justify-between overflow-hidden rounded-2xl border border-[var(--border-glass-strong)] p-4"
-            >
-              <div>
-                <div className="flex items-center justify-between gap-2 font-mono text-[10px]">
-                  <span
-                    style={{ backgroundColor: "var(--lab-tile-open-bg)" }}
-                    className="rounded-full border border-[var(--border-glass-strong)] px-2.5 py-0.5 font-semibold text-[var(--fg-primary)]"
-                  >
-                    {item.tag}
-                  </span>
-                  <span className="text-right font-medium text-[var(--fg-secondary)]">
-                    {item.status}
-                  </span>
-                </div>
-                <h3 className="mt-2.5 font-display text-[17px] leading-snug font-bold text-[var(--fg-primary)]">
-                  {item.title}
-                </h3>
-                <p className="mt-1.5 text-[12.5px] leading-[1.48] text-[var(--fg-secondary)]">
-                  {item.summary}
-                </p>
+    /* Unified Fixed-Height Crisp Flip Card (Mobile: Tap · Desktop: Click — Zero Resting 3D-Layer Blur) */
+    <div
+      role="button"
+      tabIndex={0}
+      aria-pressed={open}
+      aria-label={`${item.title} — click to flip`}
+      onClick={() => setOpen((prev) => !prev)}
+      onKeyDown={handleKeyDown}
+      className="group relative h-[282px] w-full cursor-pointer select-none focus:outline-none lg:h-[252px]"
+    >
+      <AnimatePresence mode="wait" initial={false}>
+        {!open ? (
+          <motion.div
+            key="front"
+            initial={{ rotateY: -90, opacity: 0 }}
+            animate={{ rotateY: 0, opacity: 1 }}
+            exit={{ rotateY: 90, opacity: 0 }}
+            transition={{ duration: 0.2, ease: "easeOut" }}
+            style={{
+              backgroundColor: "var(--lab-tile-bg)",
+              boxShadow: "var(--lab-tile-shadow)",
+            }}
+            className="flex h-full w-full flex-col justify-between overflow-hidden rounded-2xl border border-[var(--border-glass-strong)] p-4 transition-colors duration-200 lg:p-5 lg:group-hover:border-[var(--fg-primary)]"
+          >
+            <div>
+              <div className="flex items-center justify-between gap-2 font-mono text-[10px] lg:text-[10.5px]">
+                <span
+                  style={{ backgroundColor: "var(--lab-tile-open-bg)" }}
+                  className="rounded-full border border-[var(--border-glass-strong)] px-2.5 py-0.5 font-semibold text-[var(--fg-primary)]"
+                >
+                  {item.tag}
+                </span>
+                <span className="text-right font-medium text-[var(--fg-secondary)]">
+                  {item.status}
+                </span>
               </div>
+              <h3 className="mt-2.5 font-display text-[17px] leading-snug font-bold text-[var(--fg-primary)] lg:mt-3 lg:text-[18px]">
+                {item.title}
+              </h3>
+              <p className="mt-1.5 text-[12.5px] leading-[1.48] text-[var(--fg-secondary)] lg:text-[13px] lg:leading-relaxed">
+                {item.summary}
+              </p>
+            </div>
 
-              <div className="flex items-start justify-between gap-2.5 border-t border-[var(--border-glass)] pt-2.5 font-mono text-[10px]">
-                <span className="pt-0.5 leading-snug text-[var(--fg-secondary)]">
-                  {item.tools.slice(0, 3).join(" · ")}
-                </span>
-                <span className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-[var(--border-glass-strong)] bg-[var(--surface-inset)] px-2.5 py-1 text-[10.5px] font-semibold text-[var(--fg-primary)]">
-                  <Pointer className="h-3.5 w-3.5 text-[var(--torch-blue)]" />
-                  Tap
-                </span>
-              </div>
-            </motion.div>
-          ) : (
-            <motion.div
-              key="back"
-              initial={{ rotateY: -90, opacity: 0 }}
-              animate={{ rotateY: 0, opacity: 1 }}
-              exit={{ rotateY: 90, opacity: 0 }}
-              transition={{ duration: 0.2, ease: "easeOut" }}
-              style={{
-                backgroundColor: "var(--lab-tile-bg)",
-                boxShadow: "var(--lab-tile-open-shadow)",
-              }}
-              className="flex h-full w-full flex-col justify-between overflow-hidden rounded-2xl border border-[var(--border-glass-strong)] p-4"
-            >
-              <div>
-                <p className="font-mono text-[10px] font-semibold uppercase tracking-widest text-[var(--torch-blue)]">
-                  {item.backTitle}
-                </p>
-                <ul className="mt-2 space-y-1.5 text-[11.5px] leading-[1.42] text-[var(--fg-primary)]/90">
-                  {item.backDetails.map((detail) => (
-                    <li key={detail} className="flex items-start gap-2">
-                      <span className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-[var(--torch-blue)]" />
-                      <span>{detail}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
+            <div className="flex items-start justify-between gap-2.5 border-t border-[var(--border-glass)] pt-2.5 font-mono text-[10px] lg:items-center lg:text-[10.5px]">
+              <span className="pt-0.5 leading-snug text-[var(--fg-secondary)] lg:pt-0">
+                {item.tools.slice(0, 3).join(" · ")}
+              </span>
+              {/* Mobile: Tap badge */}
+              <span className="inline-flex shrink-0 items-center gap-1.5 rounded-lg border border-[var(--border-glass-strong)] bg-[var(--surface-inset)] px-2.5 py-1 text-[10.5px] font-semibold text-[var(--fg-primary)] lg:hidden">
+                <Pointer className="h-3.5 w-3.5 text-[var(--torch-blue)]" />
+                Tap
+              </span>
+              {/* Desktop: Click badge */}
+              <span className="hidden shrink-0 items-center gap-1.5 rounded-lg border border-[var(--border-glass-strong)] bg-[var(--surface-inset)] px-2.5 py-1 text-[10.5px] font-semibold text-[var(--fg-primary)] transition-colors duration-200 group-hover:border-[var(--fg-primary)] lg:inline-flex">
+                <MousePointerClick className="h-3.5 w-3.5 text-[var(--torch-blue)] transition-transform duration-200 group-hover:scale-110" />
+                Click
+              </span>
+            </div>
+          </motion.div>
+        ) : (
+          <motion.div
+            key="back"
+            initial={{ rotateY: -90, opacity: 0 }}
+            animate={{ rotateY: 0, opacity: 1 }}
+            exit={{ rotateY: 90, opacity: 0 }}
+            transition={{ duration: 0.2, ease: "easeOut" }}
+            style={{
+              backgroundColor: "var(--lab-tile-bg)",
+              boxShadow: "var(--lab-tile-open-shadow)",
+            }}
+            className="flex h-full w-full flex-col justify-between overflow-hidden rounded-2xl border border-[var(--border-glass-strong)] p-4 transition-colors duration-200 lg:p-5 lg:group-hover:border-[var(--fg-primary)]"
+          >
+            <div>
+              <p className="font-mono text-[10px] font-semibold uppercase tracking-widest text-[var(--torch-blue)] lg:text-[10.5px]">
+                {item.backTitle}
+              </p>
+              <ul className="mt-2 space-y-1.5 text-[11.5px] leading-[1.42] text-[var(--fg-primary)]/90 lg:mt-2.5 lg:space-y-1.5 lg:text-[12.5px] lg:leading-[1.45]">
+                {item.backDetails.map((detail) => (
+                  <li key={detail} className="flex items-start gap-2">
+                    <span className="mt-1.5 h-1 w-1 shrink-0 rounded-full bg-[var(--torch-blue)]" />
+                    <span>{detail}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
 
-              <div className="flex items-start justify-between gap-2 border-t border-[var(--border-glass)] pt-2 font-mono text-[10px]">
-                <span className="pt-0.5 leading-snug text-[var(--fg-secondary)]">
-                  {item.tools.join(" · ")}
-                </span>
-                <span className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-[var(--border-glass-strong)] bg-[var(--surface-inset)] px-2 py-0.5 text-[10px] font-semibold text-[var(--fg-primary)]">
-                  <RotateCcw className="h-3 w-3" />
-                  Back
-                </span>
-              </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
-      </div>
-
-      {/* DESKTOP (lg+): Unchanged Original Card */}
-      <motion.div
-        role="button"
-        tabIndex={0}
-        aria-pressed={open}
-        aria-label={`${item.title} — click to inspect`}
-        onClick={() => setOpen((prev) => !prev)}
-        onKeyDown={handleKeyDown}
-        whileHover={{ y: -2 }}
-        whileTap={{ scale: 0.99 }}
-        transition={{ duration: 0.2, ease: "easeOut" }}
-        style={{
-          backgroundColor: "var(--lab-tile-bg)",
-          boxShadow: open ? "var(--lab-tile-open-shadow)" : "var(--lab-tile-shadow)",
-        }}
-        className={cn(
-          "group relative hidden min-h-[268px] w-full cursor-pointer select-none flex-col justify-between overflow-hidden rounded-2xl border p-5 transition-colors duration-200 focus:outline-none lg:flex",
-          open
-            ? "border-[var(--border-glass-strong)]"
-            : "border-[var(--border-glass)] hover:border-[var(--fg-primary)]"
+            <div className="flex items-start justify-between gap-2 border-t border-[var(--border-glass)] pt-2 font-mono text-[10px] lg:items-center lg:pt-2.5 lg:text-[10.5px]">
+              <span className="pt-0.5 leading-snug text-[var(--fg-secondary)] lg:pt-0">
+                {item.tools.join(" · ")}
+              </span>
+              <span className="inline-flex shrink-0 items-center gap-1 rounded-lg border border-[var(--border-glass-strong)] bg-[var(--surface-inset)] px-2 py-0.5 text-[10px] font-semibold text-[var(--fg-primary)] transition-colors duration-200 lg:px-2.5 lg:py-1 lg:text-[10.5px] lg:group-hover:border-[var(--fg-primary)]">
+                <RotateCcw className="h-3 w-3 transition-transform duration-300 lg:group-hover:-rotate-180" />
+                Back
+              </span>
+            </div>
+          </motion.div>
         )}
-      >
-        <AnimatePresence mode="wait" initial={false}>
-          {!open ? (
-            <motion.div
-              key="front"
-              initial={{ opacity: 0, y: 6 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -6 }}
-              transition={{ duration: 0.18 }}
-              className="flex flex-1 flex-col justify-between gap-4"
-            >
-              <div>
-                <div className="flex items-center justify-between gap-2 font-mono text-[10.5px]">
-                  <span
-                    style={{ backgroundColor: "var(--lab-tile-open-bg)" }}
-                    className="rounded-full border border-[var(--border-glass)] px-2.5 py-0.5 text-[var(--fg-primary)]"
-                  >
-                    {item.tag}
-                  </span>
-                  <span className="text-[var(--fg-subtle)]">{item.status}</span>
-                </div>
-                <h3 className="mt-3.5 font-display text-lg font-bold text-[var(--fg-primary)]">
-                  {item.title}
-                </h3>
-                <p className="mt-1.5 text-sm leading-relaxed text-[var(--fg-muted)]">
-                  {item.summary}
-                </p>
-              </div>
-
-              <div className="flex items-end justify-between gap-3 border-t border-[var(--border-glass)] pt-3 font-mono text-[11px]">
-                <span className="leading-relaxed text-[var(--fg-muted)]">
-                  {item.tools.slice(0, 3).join(" · ")}
-                </span>
-                <span className="inline-flex shrink-0 items-center gap-1.5 rounded-md border border-[var(--border-glass)] bg-[var(--surface-inset)] px-2 py-0.5 text-[10.5px] font-medium text-[var(--fg-primary)] transition duration-200 group-hover:border-[var(--fg-primary)] hover:bg-[var(--accent-solid-bg)] hover:text-[var(--accent-solid-fg)]">
-                  <MousePointerClick className="h-3.5 w-3.5 transition-transform duration-200 group-hover:scale-110" />
-                  Click
-                </span>
-              </div>
-            </motion.div>
-          ) : (
-            <motion.div
-              key="back"
-              initial={{ opacity: 0, y: 6 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -6 }}
-              transition={{ duration: 0.18 }}
-              className="flex flex-1 flex-col justify-between gap-4"
-            >
-              <div>
-                <p className="font-mono text-[10.5px] uppercase tracking-widest text-[var(--fg-primary)]">
-                  {item.backTitle}
-                </p>
-                <ul className="mt-3 space-y-2 text-[13px] text-[var(--fg-secondary)]">
-                  {item.backDetails.map((detail) => (
-                    <li key={detail} className="flex items-start gap-2">
-                      <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--fg-primary)]" />
-                      <span className="leading-relaxed">{detail}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-
-              <div className="flex items-end justify-between gap-3 border-t border-[var(--border-glass)] pt-3 font-mono text-[11px]">
-                <span className="leading-relaxed text-[var(--fg-muted)]">
-                  {item.tools.join(" · ")}
-                </span>
-                <span className="inline-flex shrink-0 items-center gap-1 rounded-md border border-[var(--border-glass)] bg-[var(--surface-inset)] px-2 py-0.5 text-[10.5px] font-medium text-[var(--fg-primary)] transition duration-200 group-hover:border-[var(--fg-primary)] hover:bg-[var(--accent-solid-bg)] hover:text-[var(--accent-solid-fg)]">
-                  <RotateCcw className="h-3 w-3 transition-transform duration-300 group-hover:-rotate-180" />
-                  Back
-                </span>
-              </div>
-            </motion.div>
-          )}
-        </AnimatePresence>
-      </motion.div>
-    </>
+      </AnimatePresence>
+    </div>
   );
 });
-
-const DESKTOP_SECTIONS = [
-  { id: "manifesto", code: "00", label: "Overview" },
-  { id: "projects", code: "01", label: "Projects" },
-  { id: "lab", code: "02", label: "Lab" },
-  { id: "stack", code: "03", label: "Stack" },
-  { id: "journey", code: "04", label: "Journey" },
-  { id: "contact", code: "05", label: "Contact" },
-] as const;
 
 const MOBILE_PILLARS = [
   ["who", "WHO AM I"],
@@ -364,15 +257,10 @@ function BrowserTabFillets({
 
 export function StudioWorkspace() {
   const {
-    setCommandOpen,
-    theme,
-    toggleTheme,
-    particlesEnabled,
-    toggleParticles,
     mobileSearchOpen,
     mobileSearchQuery,
-    setMobileSearchQuery,
-    setMobileSearchOpen,
+    desktopSearchOpen,
+    desktopSearchQuery,
   } = useStudioUI();
   const [activeSlug, setActiveSlug] = useState(PROJECTS[0].slug);
   const [projectDir, setProjectDir] = useState(1);
@@ -405,20 +293,37 @@ export function StudioWorkspace() {
     setProjectDir(nextIdx > activeProjectIdx ? 1 : -1);
     setActiveSlug(nextSlug);
   }
-  const [activeSection, setActiveSection] = useState<string>("manifesto");
   const [copied, setCopied] = useState(false);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const holdTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const holdHintTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const holdOriginRef = useRef<{ x: number; y: number } | null>(null);
 
-  // Live foreground search filtering (Phone < lg ONLY — desktop lg+ always shows everything)
-  const searchTerms = mobileSearchOpen
-    ? mobileSearchQuery.trim().toLowerCase().split(/\s+/).filter(Boolean)
-    : [];
-  const isMobileFiltering = searchTerms.length > 0;
+  // Live foreground search filtering (unified across Mobile < lg and Desktop lg+)
+  const activeQuery = mobileSearchOpen
+    ? mobileSearchQuery
+    : desktopSearchOpen
+      ? desktopSearchQuery
+      : "";
+  const searchTerms = activeQuery.trim().toLowerCase().split(/\s+/).filter(Boolean);
+  const isMobileFiltering = mobileSearchOpen && searchTerms.length > 0;
+  const isDesktopFiltering = desktopSearchOpen && searchTerms.length > 0;
+  const isFiltering = isMobileFiltering || isDesktopFiltering;
+
+  const hideSection = (matched: boolean, desktopDisplay: "block" | "flex" | "grid" = "block") =>
+    cn(
+      isMobileFiltering &&
+        !matched &&
+        (desktopDisplay === "flex"
+          ? "hidden lg:flex"
+          : desktopDisplay === "grid"
+            ? "hidden lg:grid"
+            : "hidden lg:block"),
+      isDesktopFiltering && !matched && "lg:hidden"
+    );
+
   const matchesQuery = (text: string) => {
-    if (!isMobileFiltering) return true;
+    if (!isFiltering) return true;
     const hay = text.toLowerCase();
     return searchTerms.every((t) => hay.includes(t));
   };
@@ -460,21 +365,13 @@ export function StudioWorkspace() {
   const contactMatches = matchesQuery(
     `contact hire hiring email ${PROFILE.links.email} let's build ai product software`
   );
-  const hasAnyMobileMatch =
-    manifestoMatches ||
-    projectsMatches ||
-    labMatches ||
-    stackMatches ||
-    expMatches ||
-    eduMatches ||
-    contactMatches;
 
-  // Auto-switch active project if mobile search narrows to the other project
+  // Auto-switch active project if live search narrows to the other project
   useEffect(() => {
-    if (isMobileFiltering && matchingProjects.length === 1 && matchingProjects[0].slug !== activeSlug) {
+    if (isFiltering && matchingProjects.length === 1 && matchingProjects[0].slug !== activeSlug) {
       setActiveSlug(matchingProjects[0].slug);
     }
-  }, [isMobileFiltering, matchingProjects, activeSlug]);
+  }, [isFiltering, matchingProjects, activeSlug]);
 
   const activeProject = PROJECTS.find((p) => p.slug === activeSlug) ?? PROJECTS[0];
 
@@ -492,6 +389,8 @@ export function StudioWorkspace() {
   };
 
   const handleProjectPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    // Desktop mouse users can select text freely without a hold lock
+    if (e.pointerType === "mouse") return;
     const target = e.target as HTMLElement | null;
     // Allow interactive controls (tabs, buttons, links) to work immediately
     if (target?.closest("button, a, [role='tab']")) return;
@@ -519,63 +418,6 @@ export function StudioWorkspace() {
     }
   };
 
-  // Desktop-only scroll-spy for sticky micro-index bar (disabled on phones < 1024px to prevent unnecessary re-renders)
-  useEffect(() => {
-    const mq = window.matchMedia("(min-width: 1024px)");
-    let observer: IntersectionObserver | null = null;
-    let listening = false;
-
-    const handleBottomCheck = () => {
-      const nearBottom =
-        window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 60;
-      if (nearBottom) setActiveSection("contact");
-    };
-
-    const start = () => {
-      if (listening) return;
-      const elements = DESKTOP_SECTIONS.map((s) => document.getElementById(s.id)).filter(
-        (el): el is HTMLElement => Boolean(el)
-      );
-      if (elements.length === 0) return;
-
-      observer = new IntersectionObserver(
-        (entries) => {
-          const visible = entries
-            .filter((entry) => entry.isIntersecting)
-            .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
-          if (visible[0]?.target?.id) {
-            setActiveSection(visible[0].target.id);
-          }
-        },
-        { rootMargin: "-18% 0px -55% 0px", threshold: [0.1, 0.35, 0.65] }
-      );
-
-      elements.forEach((el) => observer!.observe(el));
-      window.addEventListener("scroll", handleBottomCheck, { passive: true });
-      listening = true;
-    };
-
-    const stop = () => {
-      if (!listening) return;
-      observer?.disconnect();
-      observer = null;
-      window.removeEventListener("scroll", handleBottomCheck);
-      listening = false;
-    };
-
-    const sync = () => {
-      if (mq.matches) start();
-      else stop();
-    };
-
-    sync();
-    mq.addEventListener("change", sync);
-    return () => {
-      mq.removeEventListener("change", sync);
-      stop();
-    };
-  }, []);
-
   useEffect(() => {
     return () => {
       if (timerRef.current) clearTimeout(timerRef.current);
@@ -583,14 +425,6 @@ export function StudioWorkspace() {
       if (holdHintTimerRef.current) clearTimeout(holdHintTimerRef.current);
     };
   }, []);
-
-  function scrollToSection(id: string) {
-    const target = document.getElementById(id);
-    if (target) {
-      target.scrollIntoView({ behavior: "smooth", block: "start" });
-      setActiveSection(id);
-    }
-  }
 
   async function copyEmail() {
     try {
@@ -612,134 +446,18 @@ export function StudioWorkspace() {
 
   return (
     <main className="flex flex-col gap-5">
-      {/* DESKTOP STICKY MICRO-INDEX BAR (1-click section jump + live scroll-spy + Cmd+K) */}
-      <nav
-        aria-label="Section quick navigation"
-        className="liquid-glass sticky top-8 z-30 hidden items-center justify-between gap-3 rounded-2xl px-3 py-2 lg:flex"
-      >
-        <div className="flex items-center gap-1">
-          {DESKTOP_SECTIONS.map((sec) => {
-            const isActive = activeSection === sec.id;
-            return (
-              <button
-                key={sec.id}
-                type="button"
-                onClick={() => scrollToSection(sec.id)}
-                className={cn(
-                  "inline-flex cursor-pointer items-center gap-1.5 rounded-xl px-2.5 py-1.5 font-mono text-[11px] transition-all duration-200",
-                  isActive
-                    ? "bg-[var(--accent-solid-bg)] font-semibold text-[var(--accent-solid-fg)] shadow-sm"
-                    : "text-[var(--fg-muted)] hover:bg-[var(--surface-inset-strong)] hover:text-[var(--fg-primary)]"
-                )}
-              >
-                <span
-                  style={
-                    isActive
-                      ? { backgroundColor: "var(--torch-blue)", boxShadow: "var(--torch-glow)" }
-                      : undefined
-                  }
-                  className={cn(
-                    "h-1.5 w-1.5 rounded-full transition-opacity",
-                    isActive ? "opacity-100" : "bg-[var(--fg-subtle)] opacity-40"
-                  )}
-                />
-                <span>{sec.label}</span>
-              </button>
-            );
-          })}
-        </div>
-
-        <div className="flex items-center gap-2">
-          <button
-            type="button"
-            onClick={() => setCommandOpen(true)}
-            title="Open Command Palette (Ctrl/⌘ + K)"
-            className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-xl border border-[var(--border-glass-strong)] bg-[var(--surface-inset)] px-2.5 font-mono text-[11px] text-[var(--fg-muted)] transition hover:border-[var(--fg-primary)] hover:text-[var(--fg-primary)]"
-          >
-            <Command className="h-3 w-3" />
-            <span>K</span>
-          </button>
-
-          {/* Top Panel Right Edge: Background Particles beside Theme Switch */}
-          <div className="grid grid-cols-2 divide-x divide-[var(--border-glass-strong)] overflow-hidden rounded-xl border border-[var(--border-glass-strong)] bg-[var(--surface-inset)]">
-            <button
-              type="button"
-              onClick={toggleParticles}
-              title={
-                particlesEnabled
-                  ? "Particles ON — Click to turn OFF"
-                  : "Particles OFF — Click to turn ON"
-              }
-              aria-label={particlesEnabled ? "Turn particles off" : "Turn particles on"}
-              aria-pressed={particlesEnabled}
-              className="relative flex h-8 w-8 cursor-pointer items-center justify-center text-[var(--fg-primary)] transition hover:bg-[var(--surface-inset-strong)]"
-            >
-              <Sparkles
-                className={cn(
-                  "h-3.5 w-3.5 transition-opacity duration-200",
-                  !particlesEnabled && "opacity-40"
-                )}
-              />
-              <svg
-                viewBox="0 0 24 24"
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-0 m-auto h-4.5 w-4.5"
-              >
-                <motion.line
-                  x1="19"
-                  y1="5"
-                  x2="5"
-                  y2="19"
-                  stroke="currentColor"
-                  strokeWidth="2.1"
-                  strokeLinecap="round"
-                  initial={false}
-                  animate={{
-                    pathLength: particlesEnabled ? 0 : 1,
-                    opacity: particlesEnabled ? 0 : 1,
-                  }}
-                  transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
-                />
-              </svg>
-            </button>
-
-            <button
-              type="button"
-              onClick={(e) => toggleTheme(e)}
-              title={`Switch to ${theme === "dark" ? "Light" : "Dark"} Mode`}
-              aria-label="Toggle Dark and Light theme"
-              className="flex h-8 w-8 cursor-pointer items-center justify-center text-[var(--fg-primary)] transition hover:bg-[var(--surface-inset-strong)]"
-            >
-              <AnimatePresence mode="wait" initial={false}>
-                <motion.span
-                  key={theme}
-                  initial={{ opacity: 0, rotate: -45, scale: 0.7 }}
-                  animate={{ opacity: 1, rotate: 0, scale: 1 }}
-                  exit={{ opacity: 0, rotate: 45, scale: 0.7 }}
-                  transition={{ duration: 0.18, ease: "easeOut" }}
-                  className="flex items-center justify-center"
-                >
-                  {theme === "dark" ? (
-                    <Sun className="h-3.5 w-3.5" />
-                  ) : (
-                    <Moon className="h-3.5 w-3.5" />
-                  )}
-                </motion.span>
-              </AnimatePresence>
-            </button>
-          </div>
-        </div>
-      </nav>
+      {/* DESKTOP FLOATING TOP PANEL (Reusing mobile floating dock lens, inline search, effects & blue glass flash) */}
+      <DesktopFloatingBar />
 
       {/* 00 // MONOCHROME FROSTED GLASS MANIFESTO
-          Desktop: Wide 3-column editorial layout
+          Desktop: Wide 3-column frosted pillar card layout
           Mobile: Reimagined compact phone-native Home hero with Browser-Tab UI */}
       <LiquidGlassCard
         id="manifesto"
         variant="bright"
         className={cn(
-          "scroll-mt-24 p-5 sm:p-8",
-          isMobileFiltering && !manifestoMatches && "hidden lg:block"
+          "scroll-mt-24 p-5 sm:p-8 lg:scroll-mt-28",
+          hideSection(manifestoMatches)
         )}
       >
         {/* MOBILE-NATIVE HOME HERO (< lg) */}
@@ -870,16 +588,25 @@ export function StudioWorkspace() {
           </div>
         </div>
 
-        {/* DESKTOP EDITORIAL MANIFESTO (lg+ — untouched except #2 text labels) */}
+        {/* DESKTOP EDITORIAL MANIFESTO (lg+ — Torch-Blue BOLD + 3 Individual Frosted Pillar Cards) */}
         <div className="hidden lg:block">
           <div className="flex flex-wrap items-center justify-between gap-3 font-mono text-[11px] uppercase tracking-widest text-[var(--fg-muted)]">
-            <span>PORTFOLIO // EDITION 2026</span>
+            <span className="inline-flex items-center gap-2 font-semibold text-[var(--fg-primary)]/90">
+              <span
+                style={{
+                  backgroundColor: "var(--torch-blue)",
+                  boxShadow: "var(--torch-glow)",
+                }}
+                className="h-1.5 w-1.5 rounded-full"
+              />
+              PORTFOLIO // EDITION 2026
+            </span>
             <span>PRESIDENCY UNIVERSITY · BCA DATA SCIENCE · 2028</span>
           </div>
 
           <h2 className="mt-5 font-display text-3xl leading-[1.04] font-extrabold tracking-tight text-[var(--fg-primary)] sm:text-5xl">
             THINK SHARP. BUILD{" "}
-            <span className="underline decoration-[var(--border-glass-strong)] decoration-2 underline-offset-8">
+            <span className="text-[var(--torch-blue)] underline decoration-[var(--border-glass-strong)] decoration-4 underline-offset-8">
               BOLD
             </span>
             .
@@ -891,28 +618,28 @@ export function StudioWorkspace() {
             I TURN WILD IDEAS INTO WORKING SOFTWARE.
           </p>
 
-          <div className="mt-6 grid gap-5 border-t border-[var(--border-glass)] pt-6 md:grid-cols-3">
-            <div>
-              <p className="font-mono text-[10.5px] uppercase tracking-widest text-[var(--fg-primary)]">
+          <div className="mt-6 grid gap-4 border-t border-[var(--border-glass)] pt-6 md:grid-cols-3">
+            <div className="flex flex-col rounded-2xl border border-[var(--border-glass)] bg-[var(--surface-inset)] p-4 backdrop-blur-md">
+              <p className="font-mono text-[10.5px] font-semibold uppercase tracking-widest text-[var(--fg-primary)]">
                 01 · Who Am I
               </p>
-              <p className="mt-1.5 text-sm leading-relaxed text-[var(--fg-secondary)]">
+              <p className="mt-2 text-sm leading-relaxed text-[var(--fg-secondary)]">
                 {PROFILE.intro.who}
               </p>
             </div>
-            <div>
-              <p className="font-mono text-[10.5px] uppercase tracking-widest text-[var(--fg-primary)]">
+            <div className="flex flex-col rounded-2xl border border-[var(--border-glass)] bg-[var(--surface-inset)] p-4 backdrop-blur-md">
+              <p className="font-mono text-[10.5px] font-semibold uppercase tracking-widest text-[var(--fg-primary)]">
                 02 · What I Build
               </p>
-              <p className="mt-1.5 text-sm leading-relaxed text-[var(--fg-secondary)]">
+              <p className="mt-2 text-sm leading-relaxed text-[var(--fg-secondary)]">
                 {PROFILE.intro.what}
               </p>
             </div>
-            <div>
-              <p className="font-mono text-[10.5px] uppercase tracking-widest text-[var(--fg-primary)]">
+            <div className="flex flex-col rounded-2xl border border-[var(--border-glass)] bg-[var(--surface-inset)] p-4 backdrop-blur-md">
+              <p className="font-mono text-[10.5px] font-semibold uppercase tracking-widest text-[var(--fg-primary)]">
                 03 · Where I Aim
               </p>
-              <p className="mt-1.5 text-sm leading-relaxed text-[var(--fg-secondary)]">
+              <p className="mt-2 text-sm leading-relaxed text-[var(--fg-secondary)]">
                 {PROFILE.intro.aim}
               </p>
             </div>
@@ -921,13 +648,13 @@ export function StudioWorkspace() {
       </LiquidGlassCard>
 
       {/* 01 // INTERACTIVE PROJECT SWITCHER DECK
-          Desktop: Sculpted pill slider (untouched)
+          Desktop: Sculpted pill slider + balanced 8+4 layout (no bottom proof strip)
           Mobile: Browser-Tab UI matching WHO AM I / WHAT I BUILD / WHERE I AIM + High-contrast text + 2s hold unlock */}
       <LiquidGlassCard
         id="projects"
         className={cn(
-          "scroll-mt-24 p-5 sm:p-6",
-          isMobileFiltering && !projectsMatches && "hidden lg:block"
+          "scroll-mt-24 p-5 sm:p-6 lg:scroll-mt-28",
+          hideSection(projectsMatches)
         )}
       >
         <div
@@ -939,7 +666,7 @@ export function StudioWorkspace() {
           style={{
             WebkitTouchCallout: projectSelectUnlocked ? "default" : "none",
           }}
-          className={cn(projectSelectUnlocked ? "select-text" : "select-none")}
+          className={cn(projectSelectUnlocked ? "select-text" : "select-none lg:select-text")}
         >
         <div className="flex flex-wrap items-end justify-between gap-4 pb-4 lg:border-b lg:border-[var(--border-glass)]">
           <div>
@@ -950,7 +677,7 @@ export function StudioWorkspace() {
               {projectHolding && !projectSelectUnlocked && (
                 <span
                   style={{ backgroundColor: "var(--lab-tile-bg)" }}
-                  className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-glass-strong)] px-2 py-0.5 font-mono text-[9.5px] text-[var(--fg-primary)]"
+                  className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-glass-strong)] px-2 py-0.5 font-mono text-[9.5px] text-[var(--fg-primary)] lg:hidden"
                 >
                   <span
                     style={{ backgroundColor: "var(--torch-blue)" }}
@@ -967,7 +694,7 @@ export function StudioWorkspace() {
                     setProjectSelectUnlocked(false);
                   }}
                   style={{ backgroundColor: "var(--lab-tile-bg)" }}
-                  className="inline-flex cursor-pointer items-center gap-1 rounded-full border border-[var(--border-glass-strong)] px-2 py-0.5 font-mono text-[9.5px] text-[var(--fg-primary)]"
+                  className="inline-flex cursor-pointer items-center gap-1 rounded-full border border-[var(--border-glass-strong)] px-2 py-0.5 font-mono text-[9.5px] text-[var(--fg-primary)] lg:hidden"
                 >
                   <span
                     style={{ backgroundColor: "var(--torch-blue)" }}
@@ -1013,7 +740,7 @@ export function StudioWorkspace() {
                   type="button"
                   role="tab"
                   aria-selected={active}
-                  onClick={() => setActiveSlug(proj.slug)}
+                  onClick={() => selectProjectSlug(proj.slug)}
                   className={cn(
                     "relative z-10 inline-flex cursor-pointer items-center justify-center gap-2 rounded-full px-4 py-2 font-mono text-xs transition-colors duration-300 ease-in-out",
                     active
@@ -1262,18 +989,20 @@ export function StudioWorkspace() {
           </AnimatePresence>
         </div>
 
-        {/* DESKTOP (lg+): Original 12-Col Project Layout (untouched) */}
+        {/* DESKTOP (lg+): Balanced 12-Col Project Layout (Directional transition, clean without bottom proof strip) */}
         <div className="mt-5 hidden lg:block">
-          <AnimatePresence mode="wait" initial={false}>
+          <AnimatePresence mode="wait" initial={false} custom={projectDir}>
             <motion.div
               key={activeProject.slug}
-              initial={{ opacity: 0, x: 12 }}
-              animate={{ opacity: 1, x: 0 }}
-              exit={{ opacity: 0, x: -12 }}
+              custom={projectDir}
+              variants={TAB_PANEL_VARIANTS}
+              initial="enter"
+              animate="center"
+              exit="exit"
               transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
               className="grid gap-5 lg:grid-cols-12"
             >
-              <div className="lg:col-span-8">
+              <div className="flex flex-col justify-center lg:col-span-8">
                 <h3 className="font-display text-2xl font-extrabold text-[var(--fg-primary)] sm:text-3xl">
                   {activeProject.title}
                 </h3>
@@ -1284,7 +1013,7 @@ export function StudioWorkspace() {
                   {activeProject.summary}
                 </p>
 
-                <ul className="mt-3.5 space-y-1.5 text-sm text-[var(--fg-muted)]">
+                <ul className="mt-3.5 space-y-2 text-sm text-[var(--fg-muted)]">
                   {activeProject.highlights.map((bullet) => (
                     <li key={bullet} className="flex items-start gap-2.5">
                       <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-[var(--fg-primary)]" />
@@ -1292,34 +1021,6 @@ export function StudioWorkspace() {
                     </li>
                   ))}
                 </ul>
-
-                {/* Compact Visual Proof Strip */}
-                <div
-                  style={{ backgroundColor: "var(--lab-tile-bg)" }}
-                  className="mt-4 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[var(--border-glass)] px-3.5 py-2.5 font-mono text-[11px]"
-                >
-                  {activeProject.slug === "tatvax" ? (
-                    <>
-                      <span className="inline-flex items-center gap-2 text-[var(--fg-primary)]">
-                        <Globe className="h-3.5 w-3.5 text-[var(--torch-blue)]" />
-                        <span>हिन्दी · ಕನ್ನಡ · தமிழ் · اردو + 12 more</span>
-                      </span>
-                      <span className="text-[var(--fg-muted)]">
-                        703 KB → 268 KB PWA · Offline BM25 Ready
-                      </span>
-                    </>
-                  ) : (
-                    <>
-                      <span className="inline-flex items-center gap-2 text-[var(--fg-primary)]">
-                        <Mic className="h-3.5 w-3.5 text-[var(--torch-blue)]" />
-                        <span>&gt; &quot;Open VS Code and play focus playlist&quot;</span>
-                      </span>
-                      <span className="text-[var(--fg-muted)]">
-                        Offline pyttsx3 · Deterministic OS Guardrails
-                      </span>
-                    </>
-                  )}
-                </div>
               </div>
 
               <div className="flex flex-col justify-between gap-4 rounded-2xl border border-[var(--border-glass)] bg-[var(--surface-inset)] p-4 backdrop-blur-md lg:col-span-4">
@@ -1329,7 +1030,7 @@ export function StudioWorkspace() {
                       key={m.label}
                       className="flex items-baseline justify-between border-b border-[var(--border-glass)] pb-2 font-mono text-xs"
                     >
-                      <span className="text-[var(--fg-subtle)]">{m.label}</span>
+                      <span className="font-medium text-[var(--fg-secondary)]">{m.label}</span>
                       <strong className="text-[var(--fg-primary)]">{m.value}</strong>
                     </div>
                   ))}
@@ -1389,51 +1090,51 @@ export function StudioWorkspace() {
         </div>
       </LiquidGlassCard>
 
-      {/* ROW 3 // ASYMMETRIC BENTO SPLIT: 02 AI LAB (7 cols) + 03 STACK CONSOLE (5 cols) */}
+      {/* 02 // AI & AUTOMATION LAB (Full-Width 2x2 Flip Deck — Eliminates Bento Height Mismatch) */}
+      <LiquidGlassCard
+        id="lab"
+        className={cn(
+          "scroll-mt-24 p-5 sm:p-6 lg:scroll-mt-28",
+          hideSection(labMatches)
+        )}
+      >
+        <div className="border-b border-[var(--border-glass)] pb-4">
+          <p className="font-mono text-[11px] font-semibold uppercase tracking-widest text-[var(--fg-primary)]/90 lg:font-normal lg:text-[var(--fg-muted)]">
+            02 // AI &amp; Automation Lab
+          </p>
+          <h2 className="mt-1 font-display text-2xl font-bold text-[var(--fg-primary)]">
+            Experiments, Hackathons &amp; Agents
+          </h2>
+          <p className="mt-1 text-xs leading-relaxed text-[var(--fg-secondary)] lg:text-[var(--fg-muted)]">
+            <span className="lg:hidden">
+              Tap any tile to flip and inspect workflows, hackathon wins, and personal agents.
+            </span>
+            <span className="hidden lg:inline">
+              Click any tile to flip and inspect workflows, hackathon wins, and personal agents.
+            </span>
+          </p>
+        </div>
+
+        <div className="mt-4 grid items-start gap-3.5 sm:grid-cols-2 lg:gap-4">
+          {(isFiltering ? matchingLabItems : LAB_ITEMS).map((item) => (
+            <LabLiquidTile key={item.id} item={item} />
+          ))}
+        </div>
+      </LiquidGlassCard>
+
+      {/* BALANCED BENTO ROW // 03 CAPABILITIES & STACK (5 cols) + 04 EXPERIENCE (7 cols) — Naturally Equal Height */}
       <div
         className={cn(
           "grid grid-cols-1 gap-5 lg:grid-cols-12",
-          isMobileFiltering && !labMatches && !stackMatches && "hidden lg:grid"
+          hideSection(stackMatches || expMatches, "grid")
         )}
       >
-        {/* 02 // AI & AUTOMATION LAB */}
-        <LiquidGlassCard
-          id="lab"
-          className={cn(
-            "scroll-mt-24 p-5 sm:p-6 lg:col-span-7",
-            isMobileFiltering && !labMatches && "hidden lg:block"
-          )}
-        >
-          <div className="border-b border-[var(--border-glass)] pb-4">
-            <p className="font-mono text-[11px] font-semibold uppercase tracking-widest text-[var(--fg-primary)]/90 lg:font-normal lg:text-[var(--fg-muted)]">
-              02 // AI &amp; Automation Lab
-            </p>
-            <h2 className="mt-1 font-display text-2xl font-bold text-[var(--fg-primary)]">
-              Experiments, Hackathons &amp; Agents
-            </h2>
-            <p className="mt-1 text-xs leading-relaxed text-[var(--fg-secondary)] lg:text-[var(--fg-muted)]">
-              <span className="lg:hidden">
-                Tap any tile to flip and inspect workflows, hackathon wins, and personal agents.
-              </span>
-              <span className="hidden lg:inline">
-                Press any tile to inspect workflows, hackathon wins, and personal agents.
-              </span>
-            </p>
-          </div>
-
-          <div className="mt-4 grid items-start gap-3.5 sm:grid-cols-2">
-            {(isMobileFiltering ? matchingLabItems : LAB_ITEMS).map((item) => (
-              <LabLiquidTile key={item.id} item={item} />
-            ))}
-          </div>
-        </LiquidGlassCard>
-
-        {/* 03 // FILTERABLE STACK CONSOLE */}
+        {/* 03 // FILTERABLE STACK CONSOLE (Reusing exact mobile 4-tab frosted tile on Desktop too) */}
         <LiquidGlassCard
           id="stack"
           className={cn(
-            "flex scroll-mt-24 flex-col justify-between p-5 sm:p-6 lg:col-span-5",
-            isMobileFiltering && !stackMatches && "hidden lg:flex"
+            "flex scroll-mt-24 flex-col justify-between p-5 sm:p-6 lg:col-span-5 lg:scroll-mt-28",
+            hideSection(stackMatches, "flex")
           )}
         >
           <div>
@@ -1454,12 +1155,12 @@ export function StudioWorkspace() {
               </span>
             </div>
 
-            {/* MOBILE (< lg): Packed 4-Tab Segmented Switcher (single GPU glider, matching frosted tab tray) */}
+            {/* Unified Packed 4-Tab Segmented Switcher (exact phone-version seamless frosted tray on Mobile & PC) */}
             <div
               role="tablist"
               aria-label="Filter skills by domain"
               style={{ backgroundColor: "var(--tab-glass-tray)" }}
-              className="relative mt-4 grid grid-cols-4 items-center rounded-xl border border-[var(--border-glass-strong)] p-1 backdrop-blur-[6px] lg:hidden"
+              className="relative mt-4 grid grid-cols-4 items-center rounded-xl border border-[var(--border-glass-strong)] p-1 backdrop-blur-[6px] lg:backdrop-blur-md"
             >
               <motion.span
                 aria-hidden="true"
@@ -1481,7 +1182,7 @@ export function StudioWorkspace() {
                       "relative z-10 flex cursor-pointer items-center justify-center gap-1 rounded-lg py-1.5 font-mono text-[10.5px] transition-colors duration-300 ease-out",
                       active
                         ? "font-bold text-[var(--accent-solid-fg)]"
-                        : "text-[var(--fg-secondary)]"
+                        : "text-[var(--fg-secondary)] hover:text-[var(--fg-primary)]"
                     )}
                   >
                     <span>{label}</span>
@@ -1490,38 +1191,8 @@ export function StudioWorkspace() {
               })}
             </div>
 
-            {/* DESKTOP (lg+): Unchanged Original Filter Pills */}
-            <div className="mt-4 hidden flex-wrap gap-1.5 lg:flex">
-              {(
-                [
-                  ["all", "All"],
-                  ["ai", "AI & Agents"],
-                  ["web", "Full-Stack"],
-                  ["data", "Data & DevOps"],
-                ] as const
-              ).map(([id, label]) => (
-                <button
-                  key={id}
-                  type="button"
-                  onClick={() => setSkillFilter(id)}
-                  style={{
-                    backgroundColor:
-                      skillFilter === id ? "var(--lab-tile-bg)" : "var(--lab-tile-open-bg)",
-                  }}
-                  className={cn(
-                    "cursor-pointer rounded-full border px-2.5 py-1 font-mono text-[10.5px] transition",
-                    skillFilter === id
-                      ? "border-[var(--fg-primary)] font-semibold text-[var(--fg-primary)] shadow-sm"
-                      : "border-[var(--border-glass)] text-[var(--fg-muted)] hover:border-[var(--border-glass-strong)] hover:text-[var(--fg-primary)]"
-                  )}
-                >
-                  {label}
-                </button>
-              ))}
-            </div>
-
             <div className="mt-4 flex flex-wrap gap-1.5">
-              {(isMobileFiltering ? matchingSkills : ALL_SKILLS).map((skill) => {
+              {(isFiltering ? matchingSkills : ALL_SKILLS).map((skill) => {
                 const highlighted = skillFilter !== "all" && skill.group === skillFilter;
                 const dimmed = skillFilter !== "all" && skill.group !== skillFilter;
                 return (
@@ -1545,32 +1216,14 @@ export function StudioWorkspace() {
               })}
             </div>
           </div>
-
-          {/* Desktop-only Resume matrix footer (removed on phone per #10) */}
-          <div className="mt-5 hidden items-center justify-between border-t border-[var(--border-glass)] pt-3 font-mono text-[10.5px] text-[var(--fg-subtle)] lg:flex">
-            <span>Full logo matrix on Resume</span>
-            <Link
-              href="/resume"
-              className="text-[var(--fg-primary)] underline decoration-[var(--border-glass-strong)] underline-offset-4 transition hover:opacity-80"
-            >
-              View Resume →
-            </Link>
-          </div>
         </LiquidGlassCard>
-      </div>
 
-      {/* ROW 4 // ASYMMETRIC BENTO SPLIT: 04 EXPERIENCE (7 cols) + 05 EDUCATION (5 cols) */}
-      <div
-        className={cn(
-          "grid grid-cols-1 gap-5 lg:grid-cols-12",
-          isMobileFiltering && !expMatches && !eduMatches && "hidden lg:grid"
-        )}
-      >
+        {/* 04 // EXPERIENCE */}
         <LiquidGlassCard
           id="journey"
           className={cn(
-            "scroll-mt-24 p-5 sm:p-6 lg:col-span-7",
-            isMobileFiltering && !expMatches && "hidden lg:block"
+            "scroll-mt-24 p-5 sm:p-6 lg:col-span-7 lg:scroll-mt-28",
+            hideSection(expMatches)
           )}
         >
           <div className="border-b border-[var(--border-glass)] pb-4">
@@ -1583,11 +1236,10 @@ export function StudioWorkspace() {
           </div>
 
           <div className="mt-4 space-y-3.5">
-            {(isMobileFiltering ? matchingExperience : PROFILE.experience).map((exp) => (
+            {(isFiltering ? matchingExperience : PROFILE.experience).map((exp) => (
               <div
                 key={exp.company}
-                style={{ backgroundColor: "var(--lab-tile-bg)" }}
-                className="rounded-2xl border border-[var(--border-glass)] p-4 sm:p-5"
+                className="rounded-2xl border border-[var(--border-glass)] bg-[var(--lab-tile-bg)] p-4 sm:p-5 lg:bg-[var(--surface-inset)] lg:backdrop-blur-md"
               >
                 <div className="flex flex-wrap items-baseline justify-between gap-2">
                   <div>
@@ -1617,77 +1269,71 @@ export function StudioWorkspace() {
             ))}
           </div>
         </LiquidGlassCard>
-
-        <LiquidGlassCard
-          id="education"
-          className={cn(
-            "flex scroll-mt-24 flex-col justify-between p-5 sm:p-6 lg:col-span-5",
-            isMobileFiltering && !eduMatches && "hidden lg:flex"
-          )}
-        >
-          <div>
-            <div className="border-b border-[var(--border-glass)] pb-4">
-              <p className="font-mono text-[11px] font-semibold uppercase tracking-widest text-[var(--fg-primary)]/90 lg:hidden">
-                05 // Education
-              </p>
-              <p className="hidden font-mono text-[11px] uppercase tracking-widest text-[var(--fg-muted)] lg:block">
-                Education
-              </p>
-              <h2 className="mt-1 font-display text-2xl font-bold text-[var(--fg-primary)]">
-                Academic Track
-              </h2>
-            </div>
-
-            <div className="mt-4 space-y-3">
-              {(isMobileFiltering ? matchingEducation : PROFILE.education).map((edu, idx) => (
-                <div
-                  key={edu.degree}
-                  style={{ backgroundColor: "var(--lab-tile-bg)" }}
-                  className="rounded-2xl border border-[var(--border-glass)] p-3.5 transition hover:border-[var(--border-glass-strong)]"
-                >
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="font-mono text-[10.5px] text-[var(--fg-secondary)] lg:text-[var(--fg-muted)]">
-                      {edu.period}
-                    </span>
-                    {idx === 0 && (
-                      <span
-                        style={{
-                          backgroundColor: "var(--torch-blue)",
-                          boxShadow: "var(--torch-glow)",
-                        }}
-                        className="h-1.5 w-1.5 rounded-full"
-                        title="Current Degree"
-                      />
-                    )}
-                  </div>
-                  <p className="mt-1 text-sm font-semibold text-[var(--fg-primary)]">
-                    {edu.degree}
-                  </p>
-                  <p className="mt-0.5 text-xs text-[var(--fg-secondary)] lg:text-[var(--fg-muted)]">
-                    {edu.institution}
-                  </p>
-                </div>
-              ))}
-            </div>
-          </div>
-        </LiquidGlassCard>
       </div>
 
-      {/* 06 (Mobile) / 05 (Desktop) // DIRECT LINE FOOTER */}
+      {/* 05 // EDUCATION (Full-Width Compact 3-Column Horizontal Strip on PC) */}
+      <LiquidGlassCard
+        id="education"
+        className={cn(
+          "scroll-mt-24 p-5 sm:p-6 lg:scroll-mt-28",
+          hideSection(eduMatches)
+        )}
+      >
+        <div className="border-b border-[var(--border-glass)] pb-4">
+          <p className="font-mono text-[11px] font-semibold uppercase tracking-widest text-[var(--fg-primary)]/90 lg:font-normal lg:text-[var(--fg-muted)]">
+            05 // Education
+          </p>
+          <h2 className="mt-1 font-display text-2xl font-bold text-[var(--fg-primary)]">
+            Academic Track
+          </h2>
+        </div>
+
+        <div className="mt-4 grid grid-cols-1 gap-3 lg:grid-cols-3">
+          {(isFiltering ? matchingEducation : PROFILE.education).map((edu, idx) => (
+            <div
+              key={edu.degree}
+              className="flex flex-col justify-between rounded-2xl border border-[var(--border-glass)] bg-[var(--lab-tile-bg)] p-3.5 lg:bg-[var(--surface-inset)] lg:p-4 lg:backdrop-blur-md"
+            >
+              <div>
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-mono text-[10.5px] text-[var(--fg-secondary)] lg:text-[var(--fg-muted)]">
+                    {edu.period}
+                  </span>
+                  {idx === 0 && (
+                    <span
+                      style={{
+                        backgroundColor: "var(--torch-blue)",
+                        boxShadow: "var(--torch-glow)",
+                      }}
+                      className="h-1.5 w-1.5 rounded-full"
+                      title="Current Degree"
+                    />
+                  )}
+                </div>
+                <p className="mt-1 text-sm font-semibold text-[var(--fg-primary)]">
+                  {edu.degree}
+                </p>
+                <p className="mt-0.5 text-xs text-[var(--fg-secondary)] lg:text-[var(--fg-muted)]">
+                  {edu.institution}
+                </p>
+              </div>
+            </div>
+          ))}
+        </div>
+      </LiquidGlassCard>
+
+      {/* 06 // DIRECT LINE FOOTER */}
       <LiquidGlassCard
         id="contact"
         className={cn(
-          "scroll-mt-24 p-5 sm:p-8",
-          isMobileFiltering && !contactMatches && "hidden lg:block"
+          "scroll-mt-24 p-5 sm:p-8 lg:scroll-mt-28",
+          hideSection(contactMatches)
         )}
       >
         <div className="flex flex-wrap items-center justify-between gap-6">
           <div>
-            <p className="font-mono text-[11px] font-semibold uppercase tracking-widest text-[var(--fg-primary)]/90 lg:hidden">
+            <p className="font-mono text-[11px] font-semibold uppercase tracking-widest text-[var(--fg-primary)]/90 lg:font-normal lg:text-[var(--fg-muted)]">
               06 // Let&apos;s Build
-            </p>
-            <p className="hidden font-mono text-[11px] uppercase tracking-widest text-[var(--fg-muted)] lg:block">
-              05 // Let&apos;s Build
             </p>
             <h2 className="mt-1 font-display text-2xl font-bold text-[var(--fg-primary)]">
               Hiring for AI, Product, or Software roles?
@@ -1699,7 +1345,7 @@ export function StudioWorkspace() {
             type="button"
             onClick={copyEmail}
             aria-label="Copy email address pingakshgaur@gmail.com"
-            className="btn-3d-raised group inline-flex w-full max-w-sm cursor-pointer items-stretch overflow-hidden rounded-xl border border-[var(--border-glass-strong)] bg-[var(--surface-elevated)] text-left hover:border-[var(--fg-primary)] focus:outline-none sm:w-auto"
+            className="btn-3d-raised group inline-flex w-full max-w-sm cursor-pointer items-stretch overflow-hidden rounded-xl border border-[var(--border-glass-strong)] bg-[var(--lab-tile-bg)] text-left hover:border-[var(--fg-primary)] focus:outline-none sm:w-auto"
           >
             <div className="relative flex min-w-[240px] flex-1 items-center overflow-hidden px-4 py-3">
               <AnimatePresence mode="wait" initial={false}>
@@ -1731,7 +1377,7 @@ export function StudioWorkspace() {
               </AnimatePresence>
             </div>
 
-            <div className="flex items-center justify-center border-l border-[var(--border-glass-strong)] bg-[var(--surface-inset)] px-3.5 text-[var(--fg-muted)] transition group-hover:bg-[var(--accent-solid-bg)] group-hover:text-[var(--accent-solid-fg)]">
+            <div className="flex items-center justify-center border-l border-[var(--border-glass-strong)] bg-[var(--lab-tile-open-bg)] px-3.5 text-[var(--fg-muted)] transition group-hover:bg-[var(--accent-solid-bg)] group-hover:text-[var(--accent-solid-fg)]">
               {!copied ? <Copy className="h-4 w-4" /> : <Check className="h-4 w-4" />}
             </div>
           </button>
@@ -1739,15 +1385,7 @@ export function StudioWorkspace() {
 
         <div className="mt-7 hidden flex-wrap items-center justify-between gap-3 border-t border-[var(--border-glass)] pt-5 font-mono text-xs text-[var(--fg-subtle)] lg:flex">
           <p>© 2026 Pingaksh Gaur · Made with Love &lt;3</p>
-          <button
-            type="button"
-            onClick={() => setCommandOpen(true)}
-            style={{ backgroundColor: "var(--lab-tile-bg)" }}
-            className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-[var(--border-glass)] px-2.5 py-1 text-[11px] text-[var(--fg-muted)] transition hover:border-[var(--border-glass-strong)] hover:text-[var(--fg-primary)]"
-          >
-            <Command className="h-3 w-3" />
-            <span>K · Quick Jump</span>
-          </button>
+          <p>Bengaluru, India · Edition 2026</p>
         </div>
       </LiquidGlassCard>
     </main>
