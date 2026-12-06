@@ -305,45 +305,57 @@ const TAB_PANEL_VARIANTS = {
   }),
 };
 
-/** Chrome-style inverted concave quarter-circle fillets for the base of a gliding browser tab */
-function BrowserTabFillets({ fill = "var(--lab-tile-bg)" }: { fill?: string }) {
+/** Chrome-style inverted concave quarter-circle fillets (zero alpha-overlap seams at 400% zoom) */
+function BrowserTabFillets({
+  fill = "var(--lab-tile-bg)",
+  showLeft = true,
+  showRight = true,
+}: {
+  fill?: string;
+  showLeft?: boolean;
+  showRight?: boolean;
+}) {
   return (
     <>
-      {/* Left outward concave scoop */}
-      <svg
-        aria-hidden="true"
-        viewBox="0 0 12 12"
-        className="pointer-events-none absolute -left-[11px] bottom-0 h-[12px] w-[12px]"
-      >
-        <path
-          d="M 12 0 L 12 12 L 0 12 A 12 12 0 0 0 12 0 Z"
-          fill={fill}
-        />
-        <path
-          d="M 11.5 0 A 11.5 11.5 0 0 1 0 11.5"
-          fill="none"
-          stroke="var(--border-glass)"
-          strokeWidth="1"
-        />
-      </svg>
+      {/* Left outward concave scoop (opaque fill masks underlying 1px border-t to prevent double-alpha darkening) */}
+      {showLeft && (
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 12 12"
+          className="pointer-events-none absolute -left-[11px] bottom-0 h-[12px] w-[12px]"
+        >
+          <path
+            d="M 12 0 L 11 0 A 11 11 0 0 1 0 11 L 0 12 L 12 12 Z"
+            fill={fill}
+          />
+          <path
+            d="M 11.5 0 A 11.5 11.5 0 0 1 0 11.5"
+            fill="none"
+            stroke="var(--border-glass)"
+            strokeWidth="1"
+          />
+        </svg>
+      )}
 
-      {/* Right outward concave scoop */}
-      <svg
-        aria-hidden="true"
-        viewBox="0 0 12 12"
-        className="pointer-events-none absolute -right-[11px] bottom-0 h-[12px] w-[12px]"
-      >
-        <path
-          d="M 0 0 L 0 12 L 12 12 A 12 12 0 0 1 0 0 Z"
-          fill={fill}
-        />
-        <path
-          d="M 0.5 0 A 11.5 11.5 0 0 0 12 11.5"
-          fill="none"
-          stroke="var(--border-glass)"
-          strokeWidth="1"
-        />
-      </svg>
+      {/* Right outward concave scoop (opaque fill masks underlying 1px border-t to prevent double-alpha darkening) */}
+      {showRight && (
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 12 12"
+          className="pointer-events-none absolute -right-[11px] bottom-0 h-[12px] w-[12px]"
+        >
+          <path
+            d="M 0 0 L 1 0 A 11 11 0 0 0 12 11 L 12 12 L 0 12 Z"
+            fill={fill}
+          />
+          <path
+            d="M 0.5 0 A 11.5 11.5 0 0 0 12 11.5"
+            fill="none"
+            stroke="var(--border-glass)"
+            strokeWidth="1"
+          />
+        </svg>
+      )}
     </>
   );
 }
@@ -782,10 +794,16 @@ export function StudioWorkspace() {
                 animate={{ x: `${mobilePillarIdx * 100}%` }}
                 transition={TAB_SLIDE_SPRING}
                 style={{ backgroundColor: "var(--lab-tile-bg)" }}
-                className="pointer-events-none absolute top-0 -bottom-px left-0 z-20 w-1/3 overflow-visible rounded-t-2xl will-change-transform"
+                className="pointer-events-none absolute top-0 -bottom-px left-0 z-20 w-1/3 overflow-visible rounded-t-[15px] will-change-transform"
               >
-                {/* Top glowing blue crown + side hairlines stopping cleanly at the concave fillet */}
-                <span className="pointer-events-none absolute inset-x-0 top-0 bottom-[11px] overflow-hidden rounded-t-2xl border-x border-[var(--border-glass)]">
+                {/* Top glowing blue crown + inner side hairlines stopping cleanly at exact bottom-[12px] (0px overlap) */}
+                <span
+                  className={cn(
+                    "pointer-events-none absolute inset-x-0 top-0 bottom-[12px] overflow-hidden rounded-t-[15px] border-[var(--border-glass)]",
+                    mobilePillarIdx > 0 && "border-l",
+                    mobilePillarIdx < MOBILE_PILLARS.length - 1 && "border-r"
+                  )}
+                >
                   <span
                     style={{
                       backgroundColor: "var(--torch-blue)",
@@ -795,7 +813,10 @@ export function StudioWorkspace() {
                   />
                   <span className="pointer-events-none absolute inset-x-0 top-0 h-5 bg-gradient-to-b from-sky-400/20 via-sky-400/5 to-transparent" />
                 </span>
-                <BrowserTabFillets />
+                <BrowserTabFillets
+                  showLeft={mobilePillarIdx > 0}
+                  showRight={mobilePillarIdx < MOBILE_PILLARS.length - 1}
+                />
               </motion.span>
 
               {MOBILE_PILLARS.map(([key, label]) => {
@@ -1040,9 +1061,15 @@ export function StudioWorkspace() {
                 animate={{ x: `${activeProjectIdx * 100}%` }}
                 transition={TAB_SLIDE_SPRING}
                 style={{ backgroundColor: "var(--lab-tile-bg)" }}
-                className="pointer-events-none absolute top-0 -bottom-px left-0 z-20 w-1/2 overflow-visible rounded-t-2xl will-change-transform"
+                className="pointer-events-none absolute top-0 -bottom-px left-0 z-20 w-1/2 overflow-visible rounded-t-[15px] will-change-transform"
               >
-                <span className="pointer-events-none absolute inset-x-0 top-0 bottom-[11px] overflow-hidden rounded-t-2xl border-x border-[var(--border-glass)]">
+                <span
+                  className={cn(
+                    "pointer-events-none absolute inset-x-0 top-0 bottom-[12px] overflow-hidden rounded-t-[15px] border-[var(--border-glass)]",
+                    activeProjectIdx > 0 && "border-l",
+                    activeProjectIdx < PROJECTS.length - 1 && "border-r"
+                  )}
+                >
                   <span
                     style={{
                       backgroundColor: "var(--torch-blue)",
@@ -1052,7 +1079,10 @@ export function StudioWorkspace() {
                   />
                   <span className="pointer-events-none absolute inset-x-0 top-0 h-5 bg-gradient-to-b from-sky-400/20 via-sky-400/5 to-transparent" />
                 </span>
-                <BrowserTabFillets />
+                <BrowserTabFillets
+                  showLeft={activeProjectIdx > 0}
+                  showRight={activeProjectIdx < PROJECTS.length - 1}
+                />
               </motion.span>
 
               {PROJECTS.map((proj, idx) => {
