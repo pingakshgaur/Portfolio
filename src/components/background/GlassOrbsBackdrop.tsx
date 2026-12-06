@@ -9,7 +9,7 @@ export function GlassOrbsBackdrop() {
   return (
     <div
       aria-hidden="true"
-      className="pointer-events-none fixed inset-0 z-0 overflow-hidden [contain:strict]"
+      className="pointer-events-none fixed inset-0 z-0 overflow-hidden"
     >
       {/* Top-Right Metallic Chrome Orb */}
       <div className="glass-orb-float-1 glass-orb-1 absolute -top-20 right-[6%] h-[340px] w-[340px] rounded-full" />

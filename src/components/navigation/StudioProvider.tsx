@@ -188,14 +188,13 @@ export function StudioProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   // Runtime scroll frame-rate probe (phones only): measures real frame pacing while the user
-  // actually scrolls. If the device can't hold ~45fps, permanently switch it to GPU-light
-  // perf-lite mode (persisted per device) so every later scroll stays smooth.
+  // actually scrolls. Only activates perf-lite if the device genuinely struggles (< ~33fps sustained).
   useEffect(() => {
     const root = document.documentElement;
     if (root.classList.contains("perf-lite")) return;
     if (!window.matchMedia("(max-width: 1023px)").matches) return;
 
-    const SAMPLE_MS = 2000;
+    const SAMPLE_MS = 2800;
     let rafId = 0;
     let running = false;
     let last = 0;
@@ -209,10 +208,10 @@ export function StudioProvider({ children }: { children: React.ReactNode }) {
       done = true;
       window.removeEventListener("scroll", onScroll);
       const avgFrame = frames > 0 ? sampledMs / frames : 0;
-      if (frames > 20 && (avgFrame > 22 || slowFrames / frames > 0.2)) {
+      if (frames > 24 && (avgFrame > 30 || slowFrames / frames > 0.35)) {
         root.classList.add("perf-lite");
         try {
-          localStorage.setItem("pg-perf-tier", "lite");
+          localStorage.setItem("pg-perf-tier-v2", "lite");
         } catch {}
       }
     };

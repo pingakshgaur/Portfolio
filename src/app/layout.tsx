@@ -47,9 +47,10 @@ const personJsonLd = {
 
 const themeInitScript = `try{if(localStorage.getItem("pg-portfolio-theme")==="light"){document.documentElement.classList.add("light-theme");}}catch(e){}`;
 
-// Adaptive device-tier detection (runs before first paint): weak phones get a GPU-light rendering mode
-// (no backdrop blur stacking, no ambient orbs) so scrolling stays smooth on budget/older hardware.
-const perfTierScript = `try{var d=document.documentElement,n=navigator,m=window.matchMedia;if(m&&m("(max-width: 1023px)").matches){var mem=n.deviceMemory||8,cores=n.hardwareConcurrency||8,c=n.connection||{},rm=m("(prefers-reduced-motion: reduce)").matches,stored=localStorage.getItem("pg-perf-tier");if(stored==="lite"||mem<=4||cores<=4||c.saveData||rm){d.classList.add("perf-lite");}}}catch(e){}`;
+// Adaptive device-tier detection (runs before first paint): only genuinely low-end phones
+// (<= 2GB RAM, <= 2 cores, Save-Data, or Reduced Motion) skip real-time backdrop-filter blur.
+// Background chrome orbs & translucent glass styling stay 100% visible on ALL devices.
+const perfTierScript = `try{var d=document.documentElement,n=navigator,m=window.matchMedia;localStorage.removeItem("pg-perf-tier");if(m&&m("(max-width: 1023px)").matches){var mem=n.deviceMemory||8,cores=n.hardwareConcurrency||8,c=n.connection||{},rm=m("(prefers-reduced-motion: reduce)").matches,stored=localStorage.getItem("pg-perf-tier-v2");if(stored==="lite"||mem<=2||cores<=2||c.saveData||rm){d.classList.add("perf-lite");}}}catch(e){}`;
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (

@@ -712,12 +712,9 @@ html.theme-transitioning *::after {
 }
 
 /* ==========================================================================
-   ADAPTIVE PERF-LITE MODE (weak / budget phones only, < 1024px)
-   Enabled pre-paint by device-tier detection in layout.tsx, or at runtime by
-   the frame-rate probe in StudioProvider when sustained FPS drops.
-   Real-time backdrop blur is the #1 GPU cost on mobile: every blurred layer
-   must re-sample everything behind it on every scroll frame. Here we swap it
-   for near-opaque frosted fills that look almost identical but cost ~0 GPU.
+   ADAPTIVE PERF-LITE MODE (truly low-end / struggling phones only, < 1024px)
+   Skips expensive real-time backdrop-filter GPU blur passes while keeping
+   translucent glass cards AND all 4 chrome background orbs 100% visible!
    ========================================================================== */
 @media (max-width: 1023px) {
   html.perf-lite *,
@@ -729,35 +726,23 @@ html.theme-transitioning *::after {
 
   html.perf-lite .liquid-glass,
   html.perf-lite .liquid-glass-bright {
-    background: linear-gradient(150deg, rgba(30, 31, 37, 0.97) 0%, rgba(17, 18, 22, 0.98) 100%);
+    background: linear-gradient(150deg, rgba(28, 30, 38, 0.82) 0%, rgba(15, 16, 22, 0.86) 100%);
     box-shadow:
-      inset 0 1px 0 0 rgba(255, 255, 255, 0.22),
+      inset 0 1px 0 0 rgba(255, 255, 255, 0.24),
       0 8px 18px -10px rgba(0, 0, 0, 0.7);
   }
 
   html.perf-lite.light-theme .liquid-glass,
   html.perf-lite.light-theme .liquid-glass-bright {
-    background: linear-gradient(150deg, rgba(255, 255, 255, 0.97) 0%, rgba(240, 243, 248, 0.98) 100%);
+    background: linear-gradient(150deg, rgba(255, 255, 255, 0.78) 0%, rgba(238, 241, 247, 0.82) 100%);
     box-shadow:
-      inset 0 1px 0 0 rgba(255, 255, 255, 1),
+      inset 0 1px 0 0 rgba(255, 255, 255, 0.96),
       0 6px 16px -8px rgba(15, 23, 42, 0.18);
-  }
-
-  /* Ambient fixed orbs force extra full-screen compositing layers — drop them on weak GPUs */
-  html.perf-lite .glass-orb-float-1,
-  html.perf-lite .glass-orb-float-2,
-  html.perf-lite .glass-orb-float-3,
-  html.perf-lite .glass-orb-float-4 {
-    display: none !important;
   }
 
   /* Infinite ping/pulse loops keep the compositor awake every frame */
   html.perf-lite .animate-ping,
   html.perf-lite .animate-pulse {
     animation: none !important;
-  }
-
-  html.perf-lite body {
-    background-image: none;
   }
 }
