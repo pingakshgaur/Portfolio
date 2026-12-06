@@ -26,8 +26,8 @@ export function LiquidGlassCard({
 
   const liquidSheen = useMotionTemplate`radial-gradient(400px circle at ${mouseX}px ${mouseY}px, var(--sheen-color), transparent 70%)`;
 
-  function handleMouseMove(e: React.MouseEvent<HTMLDivElement>) {
-    if (!ref.current || !interactive) return;
+  function handlePointerMove(e: React.PointerEvent<HTMLDivElement>) {
+    if (!ref.current || !interactive || e.pointerType !== "mouse") return;
     const rect = ref.current.getBoundingClientRect();
     mouseX.set(e.clientX - rect.left);
     mouseY.set(e.clientY - rect.top);
@@ -41,33 +41,35 @@ export function LiquidGlassCard({
         : "liquid-glass";
 
   return (
-    <motion.section
+    <section
       id={id}
       ref={ref}
-      onMouseEnter={() => setHovered(true)}
-      onMouseMove={handleMouseMove}
-      onMouseLeave={() => setHovered(false)}
-      initial={{ opacity: 0, y: 16 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true, amount: 0.1 }}
-      transition={{ type: "spring", stiffness: 150, damping: 22, mass: 0.9 }}
+      onPointerEnter={(e) => {
+        if (e.pointerType === "mouse") setHovered(true);
+      }}
+      onPointerMove={handlePointerMove}
+      onPointerLeave={(e) => {
+        if (e.pointerType === "mouse") setHovered(false);
+      }}
       className={cn(
         "relative overflow-hidden rounded-[22px] transition-colors duration-300",
         variantClass,
         className
       )}
     >
-      {interactive && (
+      {interactive && hovered && (
         <motion.div
           aria-hidden="true"
-          className="pointer-events-none absolute -inset-px rounded-[22px] transition-opacity duration-500"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
+          transition={{ duration: 0.2 }}
+          className="pointer-events-none absolute -inset-px rounded-[22px]"
           style={{
             background: liquidSheen,
-            opacity: hovered ? 1 : 0,
           }}
         />
       )}
       <div className="relative z-10">{children}</div>
-    </motion.section>
+    </section>
   );
 }

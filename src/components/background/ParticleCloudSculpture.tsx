@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useRef } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { useStudioUI } from "@/components/navigation/StudioProvider";
 
 interface CloudParticle {
@@ -58,8 +58,18 @@ export function ParticleCloudSculpture() {
     themeRef.current = theme;
   }, [theme]);
 
+  const [isDesktop, setIsDesktop] = useState(false);
+
   useEffect(() => {
-    if (!particlesEnabled) return;
+    const mq = window.matchMedia("(min-width: 1024px)");
+    const update = () => setIsDesktop(mq.matches);
+    update();
+    mq.addEventListener("change", update);
+    return () => mq.removeEventListener("change", update);
+  }, []);
+
+  useEffect(() => {
+    if (!particlesEnabled || !isDesktop) return;
 
     const canvas = canvasRef.current;
     if (!canvas) return;
@@ -280,15 +290,15 @@ export function ParticleCloudSculpture() {
       document.removeEventListener("visibilitychange", onVisibilityChange);
       window.cancelAnimationFrame(animationId);
     };
-  }, [particlesEnabled]);
+  }, [particlesEnabled, isDesktop]);
 
-  if (!particlesEnabled) return null;
+  if (!particlesEnabled || !isDesktop) return null;
 
   return (
     <canvas
       ref={canvasRef}
       aria-hidden="true"
-      className="particle-cloud-mask pointer-events-none fixed inset-0 z-0 h-full w-full"
+      className="particle-cloud-mask pointer-events-none fixed inset-0 z-0 hidden h-full w-full lg:block"
     />
   );
 }

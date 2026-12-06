@@ -120,10 +120,12 @@ const SKILL_GROUPS: SkillCategoryGroup[] = [
 function SkillTile({
   item,
   isActive,
+  align = "center",
   onToggle,
 }: {
   item: SkillBadgeItem;
   isActive: boolean;
+  align?: "left" | "center" | "right";
   onToggle: () => void;
 }) {
   const { theme } = useStudioUI();
@@ -197,10 +199,15 @@ function SkillTile({
         </span>
       )}
 
-      {/* Hover & Click/Tap Pop-up Name Pill */}
+      {/* Hover & Click/Tap Pop-up Name Pill (edge-safe on narrow mobile screens) */}
       <span
         className={cn(
-          "pointer-events-none absolute -top-9 left-1/2 z-40 -translate-x-1/2 whitespace-nowrap rounded-lg border border-[var(--border-glass-strong)] bg-[var(--accent-solid-bg)] px-2.5 py-1 font-mono text-[10.5px] font-semibold text-[var(--accent-solid-fg)] shadow-lg transition-all duration-150",
+          "pointer-events-none absolute -top-9 z-40 whitespace-nowrap rounded-lg border border-[var(--border-glass-strong)] bg-[var(--accent-solid-bg)] px-2.5 py-1 font-mono text-[10.5px] font-semibold text-[var(--accent-solid-fg)] shadow-lg transition-all duration-150",
+          align === "left"
+            ? "left-0"
+            : align === "right"
+              ? "right-0"
+              : "left-1/2 -translate-x-1/2",
           isActive
             ? "translate-y-0 scale-100 opacity-100"
             : "translate-y-1 scale-95 opacity-0 group-hover:translate-y-0 group-hover:scale-100 group-hover:opacity-100"
@@ -235,11 +242,18 @@ export function SkillLogoGrid() {
             {group.label}
           </p>
           <div className="flex flex-wrap gap-2">
-            {group.items.map((item) => (
+            {group.items.map((item, idx) => (
               <SkillTile
                 key={item.name}
                 item={item}
                 isActive={activeSkill === item.name}
+                align={
+                  idx === 0
+                    ? "left"
+                    : idx === group.items.length - 1
+                      ? "right"
+                      : "center"
+                }
                 onToggle={() =>
                   setActiveSkill((prev) => (prev === item.name ? null : item.name))
                 }

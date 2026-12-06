@@ -37,6 +37,8 @@
   --surface-elevated: rgba(12, 12, 15, 0.92);
   --lab-tile-bg: #131317;
   --lab-tile-open-bg: #070709;
+  --tab-glass-tray: rgba(4, 5, 8, 0.36);
+  --tab-glass-inset: rgba(14, 15, 20, 0.46);
   --lab-tile-shadow: inset 0 -3px 0 0 rgba(255, 255, 255, 0.16);
   --lab-tile-open-shadow:
     inset 0 -3px 0 0 rgba(255, 255, 255, 0.24),
@@ -107,6 +109,8 @@ html.light-theme {
   --surface-elevated: rgba(255, 255, 255, 0.72);
   --lab-tile-bg: #ffffff;
   --lab-tile-open-bg: #eaedf3;
+  --tab-glass-tray: rgba(15, 23, 42, 0.06);
+  --tab-glass-inset: rgba(255, 255, 255, 0.44);
   --lab-tile-shadow: inset 0 -3px 0 0 rgba(15, 23, 42, 0.16);
   --lab-tile-open-shadow:
     inset 0 -3px 0 0 rgba(15, 23, 42, 0.22),
@@ -155,12 +159,18 @@ body {
   background-image:
     radial-gradient(950px circle at 15% 10%, var(--bg-grad-1), transparent 55%),
     radial-gradient(850px circle at 85% 88%, var(--bg-grad-2), transparent 55%);
-  background-attachment: fixed;
   color: var(--fg-primary);
   font-family: var(--font-sans);
   overflow-x: clip;
   -webkit-font-smoothing: antialiased;
   transition: background-color 0.35s ease, color 0.35s ease;
+}
+
+/* Fixed body gradients disable GPU-accelerated scrolling on mobile iOS/Android — restrict to desktop */
+@media (min-width: 1024px) {
+  body {
+    background-attachment: fixed;
+  }
 }
 
 /* Thick Physical Frosted Glass Slab (Double Bevel + Border Glow + Subtle Corner Glint Flare) */
@@ -190,38 +200,21 @@ body {
   }
 }
 
-/* Tiny crisp specular lens flare catching the top-left chamfered glass edge */
+/* Subtle specular sheen along the top chamfered glass rim (no distracting pinpoint glare dot) */
 .liquid-glass::before,
 .liquid-glass-bright::before {
   content: "";
   position: absolute;
-  top: -1px;
-  left: 28px;
-  width: 78px;
-  height: 2px;
+  top: 0;
+  left: 24px;
+  width: 96px;
+  height: 1px;
   background: linear-gradient(
     90deg,
     transparent 0%,
-    rgba(255, 255, 255, 0.95) 50%,
+    rgba(255, 255, 255, 0.52) 50%,
     transparent 100%
   );
-  filter: drop-shadow(0 0 6px rgba(255, 255, 255, 0.9));
-  pointer-events: none;
-  z-index: 25;
-}
-
-/* Secondary micro-flare star glint on the opposite glass rim */
-.liquid-glass::after,
-.liquid-glass-bright::after {
-  content: "";
-  position: absolute;
-  top: -3px;
-  left: 64px;
-  width: 6px;
-  height: 6px;
-  border-radius: 9999px;
-  background: radial-gradient(circle, rgba(255, 255, 255, 1) 0%, rgba(255, 255, 255, 0) 70%);
-  box-shadow: 0 0 10px 2px rgba(255, 255, 255, 0.65);
   pointer-events: none;
   z-index: 25;
 }
@@ -244,17 +237,57 @@ html.light-theme .liquid-glass-bright::before {
   background: linear-gradient(
     90deg,
     transparent 0%,
-    rgba(255, 255, 255, 1) 45%,
-    rgba(15, 23, 42, 0.35) 55%,
+    rgba(255, 255, 255, 0.9) 50%,
     transparent 100%
   );
-  filter: drop-shadow(0 0 5px rgba(255, 255, 255, 0.95));
 }
 
-html.light-theme .liquid-glass::after,
-html.light-theme .liquid-glass-bright::after {
-  background: radial-gradient(circle, rgba(255, 255, 255, 1) 0%, rgba(255, 255, 255, 0) 72%);
-  box-shadow: 0 0 8px 2px rgba(255, 255, 255, 0.9), 0 0 4px 1px rgba(15, 23, 42, 0.22);
+/* Silky GPU-Composited Water-Like Blue Glass Wash (animates pure opacity on ::after behind z-10 content) */
+@keyframes waterBlueGlassWave {
+  0% {
+    opacity: 0;
+  }
+  32% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+.liquid-glass.glass-blue-flash::after,
+.liquid-glass-bright.glass-blue-flash::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: 1;
+  background: linear-gradient(
+    140deg,
+    rgba(56, 189, 248, 0.26) 0%,
+    rgba(56, 189, 248, 0.11) 48%,
+    rgba(125, 211, 252, 0.2) 100%
+  );
+  box-shadow:
+    inset 0 0 0 1.5px rgba(56, 189, 248, 0.75),
+    inset 0 0 32px rgba(56, 189, 248, 0.22);
+  opacity: 0;
+  will-change: opacity;
+  animation: waterBlueGlassWave 1.15s cubic-bezier(0.37, 0, 0.25, 1) forwards;
+}
+
+html.light-theme .liquid-glass.glass-blue-flash::after,
+html.light-theme .liquid-glass-bright.glass-blue-flash::after {
+  background: linear-gradient(
+    140deg,
+    rgba(2, 132, 199, 0.2) 0%,
+    rgba(14, 165, 233, 0.09) 48%,
+    rgba(2, 132, 199, 0.16) 100%
+  );
+  box-shadow:
+    inset 0 0 0 1.5px rgba(2, 132, 199, 0.65),
+    inset 0 0 28px rgba(2, 132, 199, 0.16);
 }
 
 /* Slow zero-gravity orbital drift for metallic chrome orbs & rings behind glass */
@@ -338,6 +371,38 @@ html.light-theme .liquid-glass-bright::after {
   will-change: transform;
 }
 
+/* Mobile GPU Performance Mode (< 1024px):
+   - Cuts 2D Gaussian backdrop-blur shader samples by ~4.7x (26px -> 12px) while preserving frosted glass depth
+   - Simplifies 7-layer glass shadows to crisp 3-layer shadows for fast mobile tile-GPU compositing
+   - Freezes continuous backdrop-invalidating orb drift on phones so scrolling stays 60-120fps & idle GPU drops to 0% */
+@media (max-width: 1023px) {
+  .liquid-glass,
+  .liquid-glass-bright {
+    backdrop-filter: blur(12px) saturate(120%);
+    -webkit-backdrop-filter: blur(12px) saturate(120%);
+    box-shadow:
+      inset 0 1px 0 0 rgba(255, 255, 255, 0.36),
+      inset 0 -2px 0 0 rgba(255, 255, 255, 0.1),
+      0 12px 28px -12px rgba(0, 0, 0, 0.72);
+  }
+
+  html.light-theme .liquid-glass,
+  html.light-theme .liquid-glass-bright {
+    box-shadow:
+      inset 0 1px 0 0 rgba(255, 255, 255, 0.92),
+      inset 0 -2px 0 0 rgba(15, 23, 42, 0.12),
+      0 10px 24px -10px rgba(15, 23, 42, 0.2);
+  }
+
+  .glass-orb-float-1,
+  .glass-orb-float-2,
+  .glass-orb-float-3,
+  .glass-orb-float-4 {
+    animation: none;
+    will-change: auto;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .glass-orb-float-1,
   .glass-orb-float-2,
@@ -357,21 +422,25 @@ html.light-theme .liquid-glass-bright::after {
 
 /* 3D Raised Tactile Buttons — Luminous White Shadow in Dark Mode, Deep Graphite Shadow in Light Mode */
 .btn-3d-raised {
-  transition: transform 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.14s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.15s ease;
   box-shadow:
     0 4px 0 0 rgba(255, 255, 255, 0.28),
     0 10px 20px -6px rgba(255, 255, 255, 0.22);
 }
 
-.btn-3d-raised:hover {
-  transform: translateY(-2px);
-  box-shadow:
-    0 6px 0 0 rgba(255, 255, 255, 0.34),
-    0 14px 24px -6px rgba(255, 255, 255, 0.28);
+@media (hover: hover) {
+  .btn-3d-raised:hover {
+    transform: translateY(-2px);
+    box-shadow:
+      0 6px 0 0 rgba(255, 255, 255, 0.34),
+      0 14px 24px -6px rgba(255, 255, 255, 0.28);
+  }
 }
 
 .btn-3d-raised:active {
-  transform: translateY(3px);
+  transform: translateY(3px) scale(0.975);
   box-shadow:
     0 1px 0 0 rgba(255, 255, 255, 0.26),
     0 4px 10px -4px rgba(255, 255, 255, 0.18);
@@ -383,13 +452,16 @@ html.light-theme .btn-3d-raised {
     0 10px 18px -6px rgba(15, 23, 42, 0.32);
 }
 
-html.light-theme .btn-3d-raised:hover {
-  box-shadow:
-    0 6px 0 0 rgba(15, 23, 42, 0.36),
-    0 14px 22px -6px rgba(15, 23, 42, 0.36);
+@media (hover: hover) {
+  html.light-theme .btn-3d-raised:hover {
+    box-shadow:
+      0 6px 0 0 rgba(15, 23, 42, 0.36),
+      0 14px 22px -6px rgba(15, 23, 42, 0.36);
+  }
 }
 
 html.light-theme .btn-3d-raised:active {
+  transform: translateY(3px) scale(0.975);
   box-shadow:
     0 1px 0 0 rgba(15, 23, 42, 0.3),
     0 4px 10px -4px rgba(15, 23, 42, 0.24);
@@ -451,6 +523,30 @@ html.light-theme .project-switch-track:hover .project-switch-thumb {
   -webkit-mask-image: radial-gradient(ellipse 70% 70% at 50% 48%, black 38%, transparent 86%);
 }
 
+/* Hide scrollbar utility (clean mobile left drawer) */
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* 3D Card Flip Helpers (Lab tiles mobile flip transition) */
+.perspective-1200 {
+  perspective: 1200px;
+}
+
+.preserve-3d {
+  transform-style: preserve-3d;
+}
+
+.backface-hidden {
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+}
+
 /* Scrollbars */
 ::-webkit-scrollbar {
   width: 8px;
@@ -506,4 +602,37 @@ html.theme-transitioning *::after {
     color 0.38s ease,
     border-color 0.38s ease,
     box-shadow 0.38s ease !important;
+}
+
+/* Clean Ink-Friendly Print Styles (Ctrl+P on /resume) */
+@media print {
+  body {
+    background: #ffffff !important;
+    color: #09090b !important;
+    padding: 0 !important;
+  }
+
+  header[aria-label="Mobile top bar"],
+  canvas,
+  .glass-orb-float-1,
+  .glass-orb-float-2,
+  .glass-orb-float-3,
+  .glass-orb-float-4 {
+    display: none !important;
+  }
+
+  .liquid-glass,
+  .liquid-glass-bright {
+    background: #ffffff !important;
+    border-color: #d4d4d8 !important;
+    box-shadow: none !important;
+    backdrop-filter: none !important;
+  }
+
+  .liquid-glass::before,
+  .liquid-glass::after,
+  .liquid-glass-bright::before,
+  .liquid-glass-bright::after {
+    display: none !important;
+  }
 }

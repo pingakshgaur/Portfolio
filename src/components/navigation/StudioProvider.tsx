@@ -2,17 +2,19 @@
 
 import React, { createContext, useContext, useEffect, useState } from "react";
 import { flushSync } from "react-dom";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { Command } from "cmdk";
 import {
   Briefcase,
   Check,
   Copy,
+  Cpu,
   Download,
   FileText,
   FlaskConical,
   Home,
   Layers,
+  Mail,
   Moon,
   Search,
   Sparkles,
@@ -29,10 +31,17 @@ interface StudioUIContextValue {
   setCommandOpen: (open: boolean) => void;
   mobileDrawerOpen: boolean;
   setMobileDrawerOpen: (open: boolean) => void;
+  mobileSearchOpen: boolean;
+  setMobileSearchOpen: (open: boolean) => void;
+  mobileSearchQuery: string;
+  setMobileSearchQuery: (q: string) => void;
+  recentSearches: string[];
+  addRecentSearch: (term: string) => void;
+  clearRecentSearches: () => void;
   particlesEnabled: boolean;
   toggleParticles: () => void;
   theme: MonoTheme;
-  toggleTheme: () => void;
+  toggleTheme: (e?: React.MouseEvent | { clientX?: number; clientY?: number }) => void;
 }
 
 const StudioUIContext = createContext<StudioUIContextValue>({
@@ -40,6 +49,13 @@ const StudioUIContext = createContext<StudioUIContextValue>({
   setCommandOpen: () => {},
   mobileDrawerOpen: false,
   setMobileDrawerOpen: () => {},
+  mobileSearchOpen: false,
+  setMobileSearchOpen: () => {},
+  mobileSearchQuery: "",
+  setMobileSearchQuery: () => {},
+  recentSearches: [],
+  addRecentSearch: () => {},
+  clearRecentSearches: () => {},
   particlesEnabled: true,
   toggleParticles: () => {},
   theme: "dark",
@@ -52,13 +68,51 @@ export function useStudioUI() {
 
 export function StudioProvider({ children }: { children: React.ReactNode }) {
   const router = useRouter();
+  const pathname = usePathname();
   const [commandOpen, setCommandOpen] = useState(false);
   const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
+  const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
+  const [mobileSearchQuery, setMobileSearchQuery] = useState("");
+  const [recentSearches, setRecentSearches] = useState<string[]>([]);
   const [particlesEnabled, setParticlesEnabled] = useState(true);
   const [theme, setTheme] = useState<MonoTheme>("dark");
   const [copied, setCopied] = useState(false);
 
-  const toggleTheme = () => {
+  useEffect(() => {
+    try {
+      const savedHistory = localStorage.getItem("pg-portfolio-recent-searches");
+      if (savedHistory) {
+        const parsed = JSON.parse(savedHistory);
+        if (Array.isArray(parsed)) {
+          setRecentSearches(parsed.filter((s): s is string => typeof s === "string").slice(0, 8));
+        }
+      }
+    } catch {}
+  }, []);
+
+  const addRecentSearch = (rawTerm: string) => {
+    const clean = rawTerm.trim();
+    if (clean.length < 2) return;
+    setRecentSearches((prev) => {
+      const next = [clean, ...prev.filter((t) => t.toLowerCase() !== clean.toLowerCase())].slice(
+        0,
+        8
+      );
+      try {
+        localStorage.setItem("pg-portfolio-recent-searches", JSON.stringify(next));
+      } catch {}
+      return next;
+    });
+  };
+
+  const clearRecentSearches = () => {
+    setRecentSearches([]);
+    try {
+      localStorage.removeItem("pg-portfolio-recent-searches");
+    } catch {}
+  };
+
+  const toggleTheme = (e?: React.MouseEvent | { clientX?: number; clientY?: number }) => {
     const next: MonoTheme = theme === "dark" ? "light" : "dark";
     const applyTheme = () => {
       try {
@@ -79,9 +133,10 @@ export function StudioProvider({ children }: { children: React.ReactNode }) {
     };
 
     if (typeof docWithVT.startViewTransition === "function" && !prefersReducedMotion) {
-      // Expand radial theme wave smoothly from the top-right theme button
-      const x = window.innerWidth - 36;
-      const y = 36;
+      // Expand radial theme wave from exact click coordinates (or top-right fallback)
+      const x =
+        typeof e?.clientX === "number" && e.clientX > 0 ? e.clientX : window.innerWidth - 36;
+      const y = typeof e?.clientY === "number" && e.clientY > 0 ? e.clientY : 36;
       const maxRadius = Math.hypot(
         Math.max(x, window.innerWidth - x),
         Math.max(y, window.innerHeight - y)
@@ -149,8 +204,30 @@ export function StudioProvider({ children }: { children: React.ReactNode }) {
     };
   }, []);
 
+  // Lock background page scroll while Search / Command Palette is open (fixes mobile scroll leak)
+  useEffect(() => {
+    if (!commandOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [commandOpen]);
+
   function navigate(path: string) {
     setCommandOpen(false);
+    if (path === "/" && pathname === "/") {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+      return;
+    }
+    if (path.startsWith("/#") && pathname === "/") {
+      const targetId = path.slice(2);
+      const el = document.getElementById(targetId);
+      if (el) {
+        el.scrollIntoView({ behavior: "smooth", block: "start" });
+        return;
+      }
+    }
     router.push(path);
   }
 
@@ -171,6 +248,13 @@ export function StudioProvider({ children }: { children: React.ReactNode }) {
         setCommandOpen,
         mobileDrawerOpen,
         setMobileDrawerOpen,
+        mobileSearchOpen,
+        setMobileSearchOpen,
+        mobileSearchQuery,
+        setMobileSearchQuery,
+        recentSearches,
+        addRecentSearch,
+        clearRecentSearches,
         particlesEnabled,
         toggleParticles,
         theme,
@@ -190,7 +274,7 @@ export function StudioProvider({ children }: { children: React.ReactNode }) {
         >
           <div
             onClick={(e) => e.stopPropagation()}
-            className="liquid-glass-bright flex h-full w-full flex-col overflow-hidden rounded-2xl sm:h-auto sm:max-h-[78vh] sm:max-w-xl"
+            className="liquid-glass-bright flex h-[calc(100dvh-1.5rem)] w-full flex-col overflow-hidden rounded-2xl sm:h-auto sm:max-h-[78vh] sm:max-w-xl"
           >
             <Command label="Portfolio Command Palette" className="flex h-full flex-col">
               <div className="flex shrink-0 items-center gap-2.5 border-b border-[var(--border-glass)] px-4 py-3.5">
@@ -204,9 +288,9 @@ export function StudioProvider({ children }: { children: React.ReactNode }) {
                   type="button"
                   onClick={() => setCommandOpen(false)}
                   aria-label="Close search"
-                  className="flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center rounded-lg border border-[var(--border-glass)] bg-[var(--surface-inset)] text-[var(--fg-muted)] transition hover:text-[var(--fg-primary)]"
+                  className="flex h-7 w-7 shrink-0 cursor-pointer items-center justify-center bg-transparent text-[var(--fg-muted)] transition hover:text-[var(--fg-primary)] active:scale-90"
                 >
-                  <X className="h-3.5 w-3.5" />
+                  <X className="h-4.5 w-4.5" />
                 </button>
               </div>
 
@@ -220,23 +304,31 @@ export function StudioProvider({ children }: { children: React.ReactNode }) {
                   className="px-2 py-1.5 font-mono text-[10px] uppercase tracking-wider text-[var(--fg-subtle)]"
                 >
                   <CommandItem onSelect={() => navigate("/")}>
-                    <Home className="h-4 w-4 text-[var(--fg-muted)]" />
+                    <Home className="h-4 w-4 shrink-0 text-[var(--fg-muted)]" />
                     Overview &amp; Manifesto
                   </CommandItem>
                   <CommandItem onSelect={() => navigate("/#projects")}>
-                    <Layers className="h-4 w-4 text-[var(--fg-muted)]" />
+                    <Layers className="h-4 w-4 shrink-0 text-[var(--fg-muted)]" />
                     Projects Deck
                   </CommandItem>
                   <CommandItem onSelect={() => navigate("/#lab")}>
-                    <FlaskConical className="h-4 w-4 text-[var(--fg-muted)]" />
+                    <FlaskConical className="h-4 w-4 shrink-0 text-[var(--fg-muted)]" />
                     AI &amp; Automation Lab
                   </CommandItem>
+                  <CommandItem onSelect={() => navigate("/#stack")}>
+                    <Cpu className="h-4 w-4 shrink-0 text-[var(--fg-muted)]" />
+                    Capabilities &amp; Stack
+                  </CommandItem>
                   <CommandItem onSelect={() => navigate("/#journey")}>
-                    <Briefcase className="h-4 w-4 text-[var(--fg-muted)]" />
+                    <Briefcase className="h-4 w-4 shrink-0 text-[var(--fg-muted)]" />
                     Experience &amp; Education
                   </CommandItem>
+                  <CommandItem onSelect={() => navigate("/#contact")}>
+                    <Mail className="h-4 w-4 shrink-0 text-[var(--fg-muted)]" />
+                    Contact &amp; Email
+                  </CommandItem>
                   <CommandItem onSelect={() => navigate("/resume")}>
-                    <FileText className="h-4 w-4 text-[var(--fg-muted)]" />
+                    <FileText className="h-4 w-4 shrink-0 text-[var(--fg-muted)]" />
                     View Resume
                   </CommandItem>
                 </Command.Group>
@@ -250,11 +342,13 @@ export function StudioProvider({ children }: { children: React.ReactNode }) {
                       key={project.slug}
                       onSelect={() => navigate(`/work/${project.slug}`)}
                     >
-                      <Layers className="h-4 w-4 text-[var(--fg-muted)]" />
-                      <span>{project.title}</span>
-                      <span className="ml-auto font-mono text-[11px] text-[var(--fg-subtle)]">
-                        {project.category}
-                      </span>
+                      <Layers className="h-4 w-4 shrink-0 text-[var(--fg-muted)]" />
+                      <div className="flex min-w-0 flex-1 flex-col gap-0.5 sm:flex-row sm:items-center sm:justify-between">
+                        <span className="truncate">{project.title}</span>
+                        <span className="truncate font-mono text-[10.5px] text-[var(--fg-subtle)]">
+                          {project.category}
+                        </span>
+                      </div>
                     </CommandItem>
                   ))}
                 </Command.Group>

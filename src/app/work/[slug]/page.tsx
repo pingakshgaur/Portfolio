@@ -56,8 +56,7 @@ export default async function ProjectDetailPage({
       <div className="mb-4 flex items-center justify-between gap-2">
         <Link
           href="/#projects"
-          style={{ boxShadow: "var(--shadow-elevated)" }}
-          className="inline-flex shrink-0 items-center gap-1.5 rounded-xl border border-[var(--border-glass-strong)] bg-[var(--surface-elevated)] px-3 py-2 font-mono text-xs text-[var(--fg-primary)] backdrop-blur-md transition hover:-translate-y-0.5"
+          className="btn-3d-raised inline-flex shrink-0 items-center gap-1.5 rounded-xl border border-[var(--border-glass-strong)] bg-[var(--surface-elevated)] px-3 py-2 font-mono text-xs text-[var(--fg-primary)] backdrop-blur-md"
         >
           <ArrowLeft className="h-3.5 w-3.5 shrink-0" />
           <span>Back</span>
@@ -68,8 +67,7 @@ export default async function ProjectDetailPage({
           {otherProject && (
             <Link
               href={`/work/${otherProject.slug}`}
-              style={{ boxShadow: "var(--shadow-elevated)" }}
-              className="inline-flex min-w-0 items-center gap-1.5 rounded-xl border border-[var(--border-glass-strong)] bg-[var(--surface-elevated)] px-3 py-2 font-mono text-xs text-[var(--fg-secondary)] backdrop-blur-md transition hover:-translate-y-0.5 hover:text-[var(--fg-primary)]"
+              className="btn-3d-raised inline-flex min-w-0 items-center gap-1.5 rounded-xl border border-[var(--border-glass-strong)] bg-[var(--surface-elevated)] px-3 py-2 font-mono text-xs text-[var(--fg-secondary)] backdrop-blur-md hover:text-[var(--fg-primary)]"
             >
               <span className="truncate">{otherProject.title}</span>
               <ArrowRight className="h-3.5 w-3.5 shrink-0" />
@@ -79,7 +77,7 @@ export default async function ProjectDetailPage({
       </div>
 
       {/* Wide Landscape Visual Architecture Sheet */}
-      <LiquidGlassCard variant="bright" className="p-5 sm:p-7">
+      <LiquidGlassCard variant="bright" className="overflow-visible p-5 sm:p-7 lg:overflow-hidden">
         {/* Landscape Header: Title & Stack Left | Visual Metrics + Top-Right Icon-Only GitHub */}
         <header className="relative flex flex-col justify-between gap-5 border-b border-[var(--border-glass)] pb-5 lg:flex-row lg:items-end">
           <div className="min-w-0 flex-1">
@@ -104,8 +102,7 @@ export default async function ProjectDetailPage({
                   rel="noopener noreferrer"
                   title="Open GitHub Repository"
                   aria-label="Open GitHub Repository"
-                  style={{ boxShadow: "var(--shadow-elevated)" }}
-                  className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-white/25 bg-[#0d1117] text-white transition hover:-translate-y-0.5 hover:border-white/50 hover:bg-[#161b22] lg:hidden"
+                  className="btn-3d-raised inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-white/25 bg-[#0d1117] text-white hover:border-white/50 hover:bg-[#161b22] lg:hidden"
                 >
                   <GitHubMark className="h-4.5 w-4.5" />
                 </a>
@@ -132,17 +129,17 @@ export default async function ProjectDetailPage({
 
           {/* Right: 3-Column Single-Row Visual Metric Tiles + Desktop GitHub */}
           <div className="flex items-center gap-2.5 lg:shrink-0">
-            <div className="grid w-full grid-cols-3 gap-2 lg:w-auto">
+            <div className="grid w-full grid-cols-3 gap-1.5 sm:gap-2 lg:w-auto">
               {project.metrics.map((m) => (
                 <div
                   key={m.label}
                   style={{ backgroundColor: "var(--lab-tile-bg)" }}
-                  className="rounded-xl border border-[var(--border-glass)] px-2.5 py-2 text-left sm:px-3.5 sm:py-2.5"
+                  className="flex flex-col justify-between rounded-xl border border-[var(--border-glass)] px-2 py-2 text-left sm:px-3.5 sm:py-2.5"
                 >
-                  <p className="truncate font-mono text-[9px] uppercase tracking-wider text-[var(--fg-subtle)] sm:text-[10px]">
+                  <p className="font-mono text-[8.5px] leading-tight uppercase tracking-wide text-[var(--fg-secondary)] sm:text-[10px] sm:tracking-wider lg:text-[var(--fg-subtle)]">
                     {m.label}
                   </p>
-                  <p className="mt-0.5 truncate font-display text-sm font-bold text-[var(--fg-primary)] sm:text-base">
+                  <p className="mt-1 font-display text-[12px] leading-tight font-bold text-[var(--fg-primary)] sm:mt-0.5 sm:text-base">
                     {m.value}
                   </p>
                 </div>
@@ -156,14 +153,22 @@ export default async function ProjectDetailPage({
                 rel="noopener noreferrer"
                 title="Open GitHub Repository"
                 aria-label="Open GitHub Repository"
-                style={{ boxShadow: "var(--shadow-elevated)" }}
-                className="hidden h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-white/25 bg-[#0d1117] text-white transition hover:-translate-y-0.5 hover:border-white/50 hover:bg-[#161b22] lg:inline-flex"
+                className="btn-3d-raised hidden h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-white/25 bg-[#0d1117] text-white hover:border-white/50 hover:bg-[#161b22] lg:inline-flex"
               >
                 <GitHubMark className="h-5 w-5" />
               </a>
             )}
           </div>
         </header>
+
+        {/* MOBILE (< lg): Fan-Stacked Interactive System Pipeline right above 01 · The Challenge */}
+        <div className="mt-5 lg:hidden">
+          <InteractiveArchitecture
+            nodes={project.architecture}
+            title="Interactive System Pipeline"
+            embedded
+          />
+        </div>
 
         {/* Visual 3-Step Story Strip (Problem → Build → Impact) */}
         <section className="mt-5 grid gap-3.5 md:grid-cols-3">
@@ -207,10 +212,10 @@ export default async function ProjectDetailPage({
           </div>
         </section>
 
-        {/* Landscape 2-Column Main Body: Interactive Visual Architecture Left | Trade-offs & Outcomes Right */}
+        {/* Landscape 2-Column Main Body: Interactive Visual Architecture Left (lg+) | Trade-offs & Outcomes Right */}
         <div className="mt-5 grid gap-5 lg:grid-cols-12">
-          {/* Left (7 cols): Interactive Visual System Pipeline */}
-          <div className="lg:col-span-7">
+          {/* Left (7 cols, Desktop lg+): Interactive Visual System Pipeline */}
+          <div className="hidden lg:col-span-7 lg:block">
             <InteractiveArchitecture
               nodes={project.architecture}
               title="Interactive System Pipeline"

@@ -63,7 +63,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           dangerouslySetInnerHTML={{ __html: JSON.stringify(personJsonLd) }}
         />
       </head>
-      <body className="min-h-screen pt-14 pb-6 antialiased lg:pt-0 lg:pb-0">
+      <body className="min-h-screen pt-14 pb-24 antialiased lg:pt-0 lg:pb-0">
         <StudioProvider>
           <GlassOrbsBackdrop />
           <ParticleCloudSculpture />

@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import { AnimatePresence, motion } from "framer-motion";
 import { Command, Moon, Sparkles, Sun } from "lucide-react";
 import { useStudioUI } from "@/components/navigation/StudioProvider";
 import { cn } from "@/lib/utils";
@@ -11,7 +12,7 @@ export function SubpageControls() {
   return (
     <div
       style={{ boxShadow: "var(--shadow-elevated)" }}
-      className="hidden items-center overflow-hidden rounded-xl border border-[var(--border-glass-strong)] bg-[var(--surface-elevated)] backdrop-blur-md lg:inline-flex"
+      className="hidden items-center divide-x divide-[var(--border-glass-strong)] overflow-hidden rounded-xl border border-[var(--border-glass-strong)] bg-[var(--surface-elevated)] backdrop-blur-md lg:inline-flex"
     >
       <button
         type="button"
@@ -24,35 +25,70 @@ export function SubpageControls() {
         <span>K</span>
       </button>
 
-      <div className="h-5 w-px bg-[var(--border-glass)]" />
-
       <button
         type="button"
         onClick={toggleParticles}
-        title={particlesEnabled ? "Particles ON — Click to turn OFF" : "Particles OFF — Click to turn ON"}
+        title={
+          particlesEnabled
+            ? "Particles ON — Click to turn OFF"
+            : "Particles OFF — Click to turn ON"
+        }
         aria-label={particlesEnabled ? "Turn particles off" : "Turn particles on"}
         aria-pressed={particlesEnabled}
         className="relative flex h-9 w-9 cursor-pointer items-center justify-center text-[var(--fg-primary)] transition hover:bg-[var(--surface-inset-strong)]"
       >
-        <Sparkles className={cn("h-3.5 w-3.5 transition-opacity", !particlesEnabled && "opacity-40")} />
-        {!particlesEnabled && (
-          <span
-            aria-hidden="true"
-            className="pointer-events-none absolute h-[1.5px] w-4 -rotate-45 rounded-full bg-current"
+        <Sparkles
+          className={cn(
+            "h-3.5 w-3.5 transition-opacity duration-200",
+            !particlesEnabled && "opacity-40"
+          )}
+        />
+        <svg
+          viewBox="0 0 24 24"
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 m-auto h-5 w-5"
+        >
+          <motion.line
+            x1="19"
+            y1="5"
+            x2="5"
+            y2="19"
+            stroke="currentColor"
+            strokeWidth="2.1"
+            strokeLinecap="round"
+            initial={false}
+            animate={{
+              pathLength: particlesEnabled ? 0 : 1,
+              opacity: particlesEnabled ? 0 : 1,
+            }}
+            transition={{ duration: 0.24, ease: [0.22, 1, 0.36, 1] }}
           />
-        )}
+        </svg>
       </button>
-
-      <div className="h-5 w-px bg-[var(--border-glass)]" />
 
       <button
         type="button"
-        onClick={toggleTheme}
+        onClick={(e) => toggleTheme(e)}
         title={`Switch to ${theme === "dark" ? "Light" : "Dark"} Mode`}
         aria-label="Toggle Dark and Light theme"
         className="flex h-9 w-9 cursor-pointer items-center justify-center text-[var(--fg-primary)] transition hover:bg-[var(--surface-inset-strong)]"
       >
-        {theme === "dark" ? <Sun className="h-3.5 w-3.5" /> : <Moon className="h-3.5 w-3.5" />}
+        <AnimatePresence mode="wait" initial={false}>
+          <motion.span
+            key={theme}
+            initial={{ opacity: 0, rotate: -45, scale: 0.7 }}
+            animate={{ opacity: 1, rotate: 0, scale: 1 }}
+            exit={{ opacity: 0, rotate: 45, scale: 0.7 }}
+            transition={{ duration: 0.18, ease: "easeOut" }}
+            className="flex items-center justify-center"
+          >
+            {theme === "dark" ? (
+              <Sun className="h-3.5 w-3.5" />
+            ) : (
+              <Moon className="h-3.5 w-3.5" />
+            )}
+          </motion.span>
+        </AnimatePresence>
       </button>
     </div>
   );

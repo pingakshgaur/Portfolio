@@ -2,11 +2,11 @@
   <img src="./src/app/icon.svg" width="56" height="56" alt="Portfolio Monogram" />
   <h1>Portfolio — Interactive Frosted-Glass Web Application</h1>
   <p>
-    A statically generated <strong>Next.js 15 + React 19 + Tailwind CSS v4</strong> web application built around a thick frosted-glass asymmetric bento design system, GPU-accelerated ambient motion layers, View Transitions radial theme switching, and responsive mobile-first navigation.
+    A statically generated <strong>Next.js 15 + React 19 + Tailwind CSS v4</strong> web application built around a thick frosted-glass asymmetric bento design system, GPU-accelerated ambient motion layers, click-origin View Transitions radial theme switching, and a phone-native interactive mobile experience.
   </p>
 
   <p>
-    <img src="https://img.shields.io/badge/Next.js-15.5-000000?style=flat-square&logo=next.js&logoColor=white" alt="Next.js 15" />
+    <img src="https://img.shields.io/badge/Next.js-15-000000?style=flat-square&logo=next.js&logoColor=white" alt="Next.js 15" />
     <img src="https://img.shields.io/badge/React-19.1-149ECA?style=flat-square&logo=react&logoColor=white" alt="React 19" />
     <img src="https://img.shields.io/badge/TypeScript-5.8-3178C6?style=flat-square&logo=typescript&logoColor=white" alt="TypeScript 5.8" />
     <img src="https://img.shields.io/badge/Tailwind_CSS-v4.1-06B6D4?style=flat-square&logo=tailwindcss&logoColor=white" alt="Tailwind CSS v4" />
@@ -20,20 +20,22 @@
 
 ## Architecture Overview
 
-The application is structured as a zero-backend, statically prerendered Next.js App Router site. A global client context (`StudioProvider`) coordinates View Transitions theme switching, particle rendering, mobile drawer state, and the full-height search/command palette (`Ctrl/Cmd + K`), while two fixed ambient visual layers sit behind thick frosted-glass UI surfaces.
+The application is structured as a zero-backend, statically prerendered Next.js App Router site. A global client context (`StudioProvider`) coordinates click-origin View Transitions theme switching, desktop particle rendering, mobile drawer & inline search state (backed by `searchIndex.ts`), and the desktop command palette (`Ctrl/Cmd + K`), while ambient depth layers sit behind thick frosted-glass UI slabs.
 
 ```mermaid
 flowchart TD
-    Root["src/app/layout.tsx<br/>(Google Fonts: Syne · DM Sans · IBM Plex Mono)"] --> Provider["StudioProvider<br/>(Radial Theme · Particles · Drawer · Search Palette)"]
+    Root["src/app/layout.tsx<br/>(Google Fonts: Syne · DM Sans · IBM Plex Mono)"] --> Provider["StudioProvider<br/>(Click-Origin Radial Theme · Particles · Drawer · Search State · Cmd+K)"]
 
     Provider --> BG1["GlassOrbsBackdrop<br/>(CSS 3D Chrome Orbs & Rotating Torus Rings)"]
-    Provider --> BG2["ParticleCloudSculpture<br/>(HTML5 Canvas 3D Particle Field)"]
-    Provider --> Mobile["MobileQuickBar (&lt; lg)<br/>(Top Bar + 3-Btn Capsule + Left Frosted Drawer)"]
+    Provider --> BG2["ParticleCloudSculpture (lg+ only)<br/>(HTML5 Canvas 3D Particle Field — Disabled on Mobile)"]
+    Provider --> Mobile["MobileQuickBar (&lt; lg)<br/>(Top Bar · Inline Morphing Search · Swipe Drawer · 7-Slot Floating Dock)"]
     Provider --> Routes["App Router Pages (z-10)"]
 
-    Routes --> Home["/ (Asymmetric Bento-Deck)<br/>Desktop Sticky Rail + 12 / 7+5 / 7+5 / 12 Grid"]
-    Routes --> Resume["/resume<br/>Widescreen Layout + Tap-to-Reveal SkillLogoGrid"]
-    Routes --> CaseStudy["/work/[slug] (SSG)<br/>InteractiveArchitecture Pipeline Slider"]
+    Mobile --> SearchIdx["src/data/searchIndex.ts<br/>(Full-Site Keyword Index + Live Foreground Filter)"]
+
+    Routes --> Home["/ (Asymmetric Bento-Deck)<br/>Desktop Sticky Rail + 12 / 7+5 / 7+5 / 12 Grid<br/>Mobile Curved Browser-Tab Windows + 3D Flip Lab Cards"]
+    Routes --> Resume["/resume<br/>Widescreen Layout + Tap-to-Reveal SkillLogoGrid + Print Styles"]
+    Routes --> CaseStudy["/work/[slug] (SSG)<br/>Mobile Swipeable Card Deck + Desktop Pipeline Slider"]
     Routes --> Meta["Metadata Routes<br/>opengraph-image (Edge) · sitemap.xml · robots.txt · 404"]
 
     Resume --> SubCtrl["SubpageControls (lg+)<br/>(Cmd+K · Particles · Theme)"]
@@ -46,12 +48,12 @@ flowchart TD
 
 | Layer | Technology | Role |
 | :--- | :--- | :--- |
-| **Framework** | Next.js `15.5` (App Router + Turbopack) | Static site generation (`SSG`), metadata API, routing |
-| **UI Runtime** | React `19.1` + TypeScript `5.8` | Strictly typed client/server component architecture |
-| **Styling** | Tailwind CSS `v4.1` (`@tailwindcss/postcss`) | Utility styling, `@layer components` glass primitives, CSS tokens |
-| **Animation** | Framer Motion `12.6` + CSS Keyframes | Spring transitions, AnimatePresence swaps, GPU orbital drift |
-| **Command Palette** | `cmdk` `1.1` | Keyboard-accessible quick navigation (`Cmd/Ctrl + K`) |
-| **Icons** | `lucide-react` + Custom Inline SVGs | Crisp monochrome UI iconography & brand marks |
+| **Framework** | Next.js `15` (App Router + Turbopack) | Static site generation (`SSG`), metadata API, routing |
+| **UI Runtime** | React `19.1` + TypeScript `5.8` | Strictly typed server/client component architecture |
+| **Styling** | Tailwind CSS `v4.1` (`@tailwindcss/postcss`) | Utility styling, `@layer components` glass slabs, theme tokens, `@media print` |
+| **Animation** | Framer Motion `12.6` + CSS Keyframes | Imperative `MotionValue` physics, spring gliders, 3D flips, GPU orbital drift |
+| **Search & Palette** | `cmdk` `1.1` + Custom `searchIndex.ts` | Desktop command palette (`Cmd/Ctrl + K`) & mobile live universal search |
+| **Icons** | `lucide-react` `0.51` + Custom Inline SVGs | Crisp monochrome UI iconography, concave tab fillets & brand marks |
 | **Typography** | Google Fonts Stylesheet (`Syne`, `DM Sans`, `IBM Plex Mono`) | Zero build-time font-loader lock-in; mapped to CSS variables in `@theme inline` |
 | **Utilities** | `clsx` + `tailwind-merge` | Conditional class merging (`src/lib/utils.ts`) |
 
@@ -63,29 +65,46 @@ All routes are prerendered at build time (`next build`) with zero server-side ru
 
 | Route | Mode | Description |
 | :--- | :---: | :--- |
-| `/` | `○ Static` | Asymmetric bento-deck (`330px` sticky rail + `12` → `12` → `7+5` → `7+5` → `12` glass grid on desktop; phone-native hero + left drawer on mobile) |
-| `/resume` | `○ Static` | Widescreen structured resume view with tap-to-reveal SVG skill logo grid & PDF download |
-| `/work/[slug]` | `● SSG` | Statically generated project case studies (`generateStaticParams`) with interactive pipeline simulator & single-row 3-column metrics |
-| `/opengraph-image` | `ƒ Edge` | Dynamic OpenGraph social preview card generated on-demand via Next.js Edge ImageResponse |
+| `/` | `○ Static` | Asymmetric bento-deck (`330px` sticky rail + `12` → `12` → `7+5` → `7+5` → `12` glass grid on desktop; phone-native hero, curved browser-tab windows, 3D-flip Lab cards & 7-slot floating dock on mobile) |
+| `/resume` | `○ Static` | Widescreen structured resume view with clickable project titles, tap-to-reveal SVG skill logo grid, PDF download & `@media print` support |
+| `/work/[slug]` | `● SSG` | Statically generated project case studies (`generateStaticParams`) with a mobile fan-stacked swipeable card deck above `01 · The Challenge`, desktop interactive pipeline scrubber, and 3-column metric tiles |
+| `/opengraph-image` | `ƒ Edge` | Dynamic OpenGraph social preview card generated on-demand via Next.js Edge `ImageResponse` |
 | `/robots.txt` | `○ Static` | Search engine crawl rules (indexes site, disallows direct PDF indexing) |
 | `/sitemap.xml` | `○ Static` | Auto-generated XML sitemap for all static and SSG routes |
-| `/_not-found` | `○ Static` | Custom themed 404 fallback page |
+| `/_not-found` | `○ Static` | Custom themed 404 fallback page with responsive desktop (`⌘K`) / mobile (`Search`) guidance |
 
 ---
 
 ## Core UI & Engineering Features
 
+### Shared Design System & Visual Architecture
+
 | Feature | Implementation Details |
 | :--- | :--- |
-| **Thick Frosted Glass System** | `.liquid-glass` & `.liquid-glass-bright` in `@layer components` using `backdrop-filter: blur(26px–38px) saturate(135%–145%)`, multi-edge inset thickness bevels, subtle border glow, and `::before`/`::after` specular rim glints. |
-| **Radial Theme Transition** | Dual Dark & Light mode via CSS custom properties (`:root` / `html.light-theme`, persisted in `localStorage`) with a `520ms` View Transitions API circular wave expanding from the top-right Theme button, plus a `380ms` CSS crossfade fallback. |
-| **Ambient Depth Layers** | `GlassOrbsBackdrop` renders 4 GPU-composited (`will-change: transform`) drifting metallic spheres & 360° rotating torus rings. `ParticleCloudSculpture` runs a soft-masked 3D canvas particle cloud that automatically pauses when toggled off or when the browser tab is hidden. |
-| **Asymmetric Bento-Deck & Sticky Rail** | Desktop (`lg+`) pairs a viewport-locked `IdentityRail` (`overflow-x: clip`, `10%` `16px × 16px` etched dot-grid) with a sticky scroll-spy micro-index bar (`top-8`) and `7+5` asymmetric bento splits (`Lab + Stack`, `Experience + Education`). |
-| **Mobile-First Navigation UI** | Below `lg`, `MobileQuickBar` renders a fixed frosted top bar with a borderless left menu button, live scroll-progress torch hairline, a symmetrical 3-button `[Search \| Particles \| Theme]` right-edge capsule, and a left slide-out frosted profile & section drawer. |
-| **Liquid-Overshoot Switchers** | Pure-CSS `translateX` thumb glide (`0.48s cubic-bezier(0.34, 1.35, 0.64, 1)`) over a frosted recessed groove (`.project-switch-track`) with animated sheen sweep — shared by both the Project Deck and the Mobile Hero pillar switcher (`Who / Build / Aim`). |
-| **2s Hold-to-Select Protection** | The `01 // Interactive Project Deck` stays `select-none` against accidental taps/scrolls while keeping controls clickable; holding non-interactive text for `2000ms` unlocks `select-text` with a one-tap re-lock badge. |
-| **Signal-Flow Pipeline Simulator** | Interactive `<input type="range">` scrubber + auto-play (`Live Flow` / `Paused`) and hover-to-inspect stage visualization inside `InteractiveArchitecture.tsx`. |
-| **Tactile Cards & Tap-to-Reveal Icons** | High-contrast 100% opaque inner tiles (`--lab-tile-bg`) with dynamic height, `.btn-3d-raised` press physics, full-height `cmdk` search modal, and click/tap pop-up tooltips on `SkillLogoGrid.tsx`. |
+| **Thick Frosted Glass System** | `.liquid-glass` & `.liquid-glass-bright` in `@layer components` using `backdrop-filter: blur(26px–38px) saturate(135%–145%)`, multi-edge inset thickness bevels, subtle `1px` top specular rim sheen, and mouse-only cursor glare on `LiquidGlassCard`. |
+| **Click-Origin Radial Theme Wave** | Dual Dark & Light mode via CSS custom properties (`:root` / `html.light-theme`, persisted in `localStorage`) with a `520ms` View Transitions API circular reveal expanding from exact pointer coordinates `(e.clientX, e.clientY)` plus a CSS crossfade fallback. |
+| **Ambient Depth Layers** | `GlassOrbsBackdrop` renders 4 GPU-composited (`will-change: transform`) drifting monochrome spheres & 360° rotating torus rings. `ParticleCloudSculpture` renders a 3D HTML5 Canvas particle cloud on desktop (`lg+`) only, automatically disabled via `matchMedia("(min-width: 1024px)")` on mobile for zero canvas overhead. |
+| **Uniform 3D Tactile Buttons** | `.btn-3d-raised` provides touch-safe `@media (hover: hover)` lift, `touch-action: manipulation`, and crisp `translateY(3px) scale(0.975)` press physics uniformly across Homepage, Case Study, Resume, Drawer, and 404 actions. |
+| **2s Hold-to-Select Protection** | `01 // Interactive Project Deck` stays `select-none` against accidental taps/scrolls while keeping interactive controls clickable; holding text for `2000ms` unlocks `select-text` with a `"Hold to unlock text..."` micro-cue and one-tap re-lock badge. |
+
+### Mobile-First Experience (`< lg`)
+
+| Feature | Implementation Details |
+| :--- | :--- |
+| **Top Panel & Inline Morphing Search** | Fixed frosted top bar (`env(safe-area-inset-top)`) with borderless `[Menu ☰]`, live scroll-progress torch hairline, and symmetrical 2-button `[Search \| Theme]` capsule. Tapping Search morphs the bar inline (`layoutId` icon glide to left edge) with an attached ribbon showing `localStorage`-persisted Recent Searches (`Clear all`), Quick Keywords, live cross-site matches (`searchIndex.ts`), and real-time foreground section filtering on `/`. |
+| **Swipeable Frosted Left Drawer** | Full-height `.no-scrollbar` drawer supporting swipe-left-to-close (`drag="x"`), centered `4/4.2` portrait, tap-to-reveal availability tile, 3D GitHub/LinkedIn/Resume buttons (with active torch indicator on `/resume`), `00`–`06` section jumps, and `Projects` quick links. |
+| **7-Section Floating Bottom Dock** | Thick frosted-glass dock (`Home`, `Projects`, `Lab`, `Stack`, `Work`, `Education`, `Email`) floating over a feathered `112px` blur/gradient vignette. Uses a single GPU-translated liquid droplet (`translateX`), static icon/label layout, click-locked scroll-spy (unlocked on manual `wheel`/`touchmove`), and a GPU-composited water-blue glass wash (`.glass-blue-flash`) that fires once scrolling stops — both on `/` and after cross-page jumps from `/work/*` or `/resume`. |
+| **Curved Chrome-Style Browser Tabs** | Flush browser-tab windows on the Mobile Hero (`WHO AM I \| WHAT I BUILD \| WHERE I AIM`) and Project Deck (`01 · TatvaX \| 02 · SCAI`) featuring single persistent GPU-gliding active tabs, `12×12` outward concave SVG fillets (`BrowserTabFillets`), dynamically curved inactive outer body corners, directional cross-slide content, opaque overview bodies, and slightly translucent blurred lower proof & metrics/CTA cards. |
+| **3D Card-Flip AI Lab & Domain Switcher** | Fixed-height `h-[282px]` 3D card-flip tiles (`rotateY(180deg)`, `.perspective-1200`, `.preserve-3d`, `.backface-hidden`) in `02 // AI Lab` and a packed 4-slot GPU-gliding segmented filter (`All \| AI \| Stack \| Data`) in `03 // Stack Console`. |
+| **Physical Fan-Stacked Card Deck** | Placed directly above `01 · The Challenge` on `/work/[slug]` (`InteractiveArchitecture.tsx`). Built on imperative Framer Motion `MotionValue`s with `h-[282px]` opaque paper-stock cards, `50% 85%` bottom-pivot wrist tilt while dragging, live breathing parallax on underlying cards, free any-angle diagonal swiping, continuous elliptical top→bottom (`send-to-back`) and bottom→top (`pull-to-front`) loops, zero-re-render DOM-ref `scaleX` Instagram-story progress bars, and press-and-hold timer pause/resume. |
+| **Mobile GPU & Scroll Optimization** | Hardware-accelerated scrolling (`background-attachment: fixed` desktop-only), mobile-tuned `12px` glass blur & 3-layer shadows (`~4.7×` fewer GPU blur samples), paused continuous orb drift on `< 1024px` (`0%` idle GPU), zero-re-render `rAF` DOM-ref scroll & story progress bars, lazy mouse-only cursor sheen, and viewport-gated observers/timers so hidden desktop logic never ticks on phones. |
+
+### Desktop Bento-Deck (`lg+`)
+
+| Feature | Implementation Details |
+| :--- | :--- |
+| **Asymmetric Split-Rail Workspace** | Viewport-locked `330px` `IdentityRail` (`overflow-x: clip`, `16px × 16px` etched dot-grid) paired with a sticky scroll-spy micro-index bar (`top-8`, `Cmd+K` palette, animated slash Particles toggle & rotating Theme switch) and `7+5` asymmetric bento rows (`Lab + Stack`, `Experience + Education`). |
+| **Signal-Flow Pipeline Simulator** | Interactive `<input type="range">` scrubber, `Live Flow` / `Paused` auto-play, 2×2 architecture stage matrix, and mouse-only hover pause inside `InteractiveArchitecture.tsx`. |
 
 ---
 
@@ -93,48 +112,49 @@ All routes are prerendered at build time (`next build`) with zero server-side ru
 
 ```text
 Portfolio/
-├── next.config.ts                      # Static config + hardened HTTP security headers
-├── package.json                        # Scripts & dependencies
-├── postcss.config.mjs                  # Tailwind CSS v4 PostCSS plugin
-├── tsconfig.json                       # Strict TypeScript compiler config
-├── public/                             # Static binary assets (portrait & downloadable PDF)
+├── next.config.ts                            # Static config + hardened HTTP security headers
+├── package.json                              # Scripts & dependencies
+├── postcss.config.mjs                        # Tailwind CSS v4 PostCSS plugin
+├── tsconfig.json                             # Strict TypeScript compiler config
+├── public/                                   # Static binary assets (portrait & downloadable PDF)
 └── src/
     ├── app/
-    │   ├── globals.css                 # Theme tokens, glass slabs, 3D buttons, orb keyframes
-    │   ├── icon.svg                    # Custom vector favicon monogram
-    │   ├── layout.tsx                  # Font loaders, StudioProvider & ambient backdrops
-    │   ├── not-found.tsx               # Custom 404 page
-    │   ├── opengraph-image.tsx         # Generated OpenGraph preview card
-    │   ├── page.tsx                    # Main split-rail entry page
-    │   ├── robots.ts                   # Crawler directives
-    │   ├── sitemap.ts                  # XML sitemap generator
+    │   ├── globals.css                       # Theme tokens, glass slabs, water-blue flash, 3D buttons, 3D flip & print styles
+    │   ├── icon.svg                          # Custom vector favicon monogram
+    │   ├── layout.tsx                        # Google Fonts stylesheets, StudioProvider, ambient layers & mobile dock spacing
+    │   ├── not-found.tsx                     # Custom themed 404 page
+    │   ├── opengraph-image.tsx               # Dynamic Edge OpenGraph preview card
+    │   ├── page.tsx                          # Main split-rail entry page
+    │   ├── robots.ts                         # Crawler directives
+    │   ├── sitemap.ts                        # XML sitemap generator
     │   ├── resume/
-    │   │   ├── layout.tsx              # Resume route metadata
-    │   │   └── page.tsx                # Widescreen resume view
+    │   │   ├── layout.tsx                    # Resume route metadata
+    │   │   └── page.tsx                      # Widescreen resume view
     │   └── work/[slug]/
-    │       └── page.tsx                # SSG case-study pages
+    │       └── page.tsx                      # SSG case-study pages (mobile deck top + desktop 12-col body)
     ├── components/
     │   ├── background/
-    │   │   ├── GlassOrbsBackdrop.tsx   # Drifting metallic spheres & rotating torus rings
-    │   │   └── ParticleCloudSculpture.tsx # Toggleable 3D HTML5 Canvas particle field
+    │   │   ├── GlassOrbsBackdrop.tsx         # Drifting metallic spheres & rotating torus rings
+    │   │   └── ParticleCloudSculpture.tsx    # Desktop-only (lg+) toggleable 3D HTML5 Canvas particle field
     │   ├── case-study/
-    │   │   └── InteractiveArchitecture.tsx # Live Signal-Flow pipeline slider
+    │   │   └── InteractiveArchitecture.tsx   # Mobile physical card deck + desktop Live Signal-Flow pipeline slider
     │   ├── navigation/
-    │   │   ├── MobileQuickBar.tsx      # Mobile top bar, 3-button capsule & left frosted drawer
-    │   │   ├── StudioProvider.tsx      # Radial theme transition, particles, drawer & search modal
-    │   │   └── SubpageControls.tsx     # Desktop top-right controls for subpages
+    │   │   ├── MobileQuickBar.tsx            # Mobile top bar, inline morphing search, swipe drawer & 7-slot floating dock
+    │   │   ├── StudioProvider.tsx            # Click-origin radial theme, particles, drawer, search state & Cmd+K modal
+    │   │   └── SubpageControls.tsx           # Desktop (lg+) top-right controls for subpages
     │   ├── resume/
-    │   │   └── SkillLogoGrid.tsx       # Categorized SVG/icon logo grid with tap & hover pop-ups
+    │   │   └── SkillLogoGrid.tsx             # Categorized SVG/icon logo grid with edge-safe tap & hover tooltips
     │   ├── studio/
-    │   │   ├── IdentityRail.tsx        # Desktop sticky left frosted-glass identity panel
-    │   │   └── StudioWorkspace.tsx     # Asymmetric bento-deck, desktop scroll-spy & 2s-hold deck
+    │   │   ├── IdentityRail.tsx              # Desktop sticky left frosted-glass identity panel
+    │   │   └── StudioWorkspace.tsx           # Bento-deck, curved mobile browser tabs, 3D-flip Lab tiles & foreground search filter
     │   └── ui/
-    │       ├── BrandIcons.tsx          # Inline brand mark SVGs
-    │       └── LiquidGlassCard.tsx     # Reusable frosted glass slab wrapper
+    │       ├── BrandIcons.tsx                # Inline brand mark SVGs
+    │       └── LiquidGlassCard.tsx           # Frosted glass slab wrapper with mouse-only cursor sheen
     ├── data/
-    │   └── profile.ts                  # Centralized typed content & project schema
+    │   ├── profile.ts                        # Centralized typed profile, projects, architecture & lab schema
+    │   └── searchIndex.ts                    # Full-site universal keyword search index & matcher
     └── lib/
-        └── utils.ts                    # Tailwind class merge helper (cn)
+        └── utils.ts                          # Tailwind class merge helper (cn)
 ```
 
 ---
