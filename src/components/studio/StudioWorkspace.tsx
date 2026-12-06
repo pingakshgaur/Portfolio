@@ -54,7 +54,7 @@ const ALL_SKILLS: { name: string; group: Exclude<SkillCategory, "all"> }[] = [
 
 const LIQUID_SPRING = { type: "spring" as const, stiffness: 210, damping: 20, mass: 0.85 };
 
-function LabLiquidTile({ item }: { item: LabItem }) {
+const LabLiquidTile = React.memo(function LabLiquidTile({ item }: { item: LabItem }) {
   const [open, setOpen] = useState(false);
 
   const handleKeyDown = (e: React.KeyboardEvent<HTMLDivElement>) => {
@@ -259,7 +259,7 @@ function LabLiquidTile({ item }: { item: LabItem }) {
       </motion.div>
     </>
   );
-}
+});
 
 const DESKTOP_SECTIONS = [
   { id: "manifesto", code: "00", label: "Overview" },
@@ -768,7 +768,7 @@ export function StudioWorkspace() {
           {/* Seamless Curved Browser-Tab Window (WHO AM I | WHAT I BUILD | WHERE I AIM) */}
           <div
             style={{ backgroundColor: "var(--tab-glass-tray)" }}
-            className="mt-5 overflow-hidden rounded-2xl border border-[var(--border-glass-strong)] backdrop-blur-md"
+            className="mt-5 overflow-hidden rounded-2xl border border-[var(--border-glass-strong)] backdrop-blur-[6px]"
           >
             <div
               role="tablist"
@@ -1025,7 +1025,7 @@ export function StudioWorkspace() {
         <div className="lg:hidden">
           <div
             style={{ backgroundColor: "var(--tab-glass-tray)" }}
-            className="overflow-hidden rounded-2xl border border-[var(--border-glass-strong)] backdrop-blur-md"
+            className="overflow-hidden rounded-2xl border border-[var(--border-glass-strong)] backdrop-blur-[6px]"
           >
             {/* Flush Curved Browser-Tab Strip with outward concave base fillets */}
             <div
@@ -1136,7 +1136,7 @@ export function StudioWorkspace() {
               {/* Box 1: Compact Visual Proof Strip (Slightly Transparent & Blurred) */}
               <div
                 style={{ backgroundColor: "var(--tab-glass-inset)" }}
-                className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[var(--border-glass-strong)]/60 px-3.5 py-2.5 font-mono text-[11px] backdrop-blur-md"
+                className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[var(--border-glass-strong)]/60 px-3.5 py-2.5 font-mono text-[11px] backdrop-blur-[6px]"
               >
                 {activeProject.slug === "tatvax" ? (
                   <>
@@ -1164,7 +1164,7 @@ export function StudioWorkspace() {
               {/* Box 2: Metrics, Solid Stack Pills & Action Buttons (Slightly Transparent & Blurred) */}
               <div
                 style={{ backgroundColor: "var(--tab-glass-inset)" }}
-                className="flex flex-col justify-between gap-4 rounded-2xl border border-[var(--border-glass-strong)]/60 p-4 backdrop-blur-md"
+                className="flex flex-col justify-between gap-4 rounded-2xl border border-[var(--border-glass-strong)]/60 p-4 backdrop-blur-[6px]"
               >
                 <div className="space-y-2.5">
                   {activeProject.metrics.map((m) => (
@@ -1427,7 +1427,7 @@ export function StudioWorkspace() {
               role="tablist"
               aria-label="Filter skills by domain"
               style={{ backgroundColor: "var(--tab-glass-tray)" }}
-              className="relative mt-4 grid grid-cols-4 items-center rounded-xl border border-[var(--border-glass-strong)] p-1 backdrop-blur-md lg:hidden"
+              className="relative mt-4 grid grid-cols-4 items-center rounded-xl border border-[var(--border-glass-strong)] p-1 backdrop-blur-[6px] lg:hidden"
             >
               <motion.span
                 aria-hidden="true"

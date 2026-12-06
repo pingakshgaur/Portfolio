@@ -371,6 +371,80 @@ html.light-theme .liquid-glass-bright.glass-blue-flash::after {
   will-change: transform;
 }
 
+/* Pure-CSS Chrome Orbs & Rotating Torus Rings (Zero-JS Server Component styling) */
+.glass-orb-1 {
+  opacity: 0.75;
+  background: radial-gradient(circle at 30% 28%, #f8fafc 0%, #94a3b8 28%, #334155 62%, #09090b 100%);
+}
+.glass-orb-2 {
+  opacity: 0.65;
+  border: 26px solid rgba(226, 232, 240, 0.28);
+}
+.glass-orb-3 {
+  opacity: 0.7;
+  border: 34px solid rgba(203, 213, 225, 0.26);
+}
+.glass-orb-4 {
+  opacity: 0.85;
+  background: radial-gradient(circle at 32% 28%, #ffffff 0%, #cbd5e1 32%, #475569 70%, #09090b 100%);
+}
+
+html.light-theme .glass-orb-1 {
+  opacity: 0.8;
+  background: radial-gradient(circle at 30% 28%, #e2e8f0 0%, #64748b 34%, #1e293b 70%, #09090b 100%);
+}
+html.light-theme .glass-orb-2 {
+  opacity: 0.75;
+  border-color: rgba(30, 41, 59, 0.62);
+}
+html.light-theme .glass-orb-3 {
+  opacity: 0.8;
+  border-color: rgba(15, 23, 42, 0.58);
+}
+html.light-theme .glass-orb-4 {
+  opacity: 0.9;
+  background: radial-gradient(circle at 32% 28%, #f1f5f9 0%, #475569 45%, #0f172a 100%);
+}
+
+@media (min-width: 1024px) {
+  .glass-orb-1 {
+    box-shadow: 0 0 90px rgba(255, 255, 255, 0.14);
+  }
+  .glass-orb-2 {
+    box-shadow:
+      inset 6px 6px 22px rgba(255, 255, 255, 0.45),
+      0 0 70px rgba(255, 255, 255, 0.12);
+  }
+  .glass-orb-3 {
+    box-shadow:
+      inset -8px -8px 24px rgba(0, 0, 0, 0.8),
+      inset 8px 8px 26px rgba(255, 255, 255, 0.5),
+      0 0 90px rgba(148, 163, 184, 0.16);
+  }
+  .glass-orb-4 {
+    box-shadow: 0 0 36px rgba(255, 255, 255, 0.22);
+  }
+
+  html.light-theme .glass-orb-1 {
+    box-shadow: 0 30px 90px rgba(15, 23, 42, 0.36);
+  }
+  html.light-theme .glass-orb-2 {
+    box-shadow:
+      inset 6px 6px 20px rgba(255, 255, 255, 0.8),
+      inset -6px -6px 20px rgba(9, 9, 11, 0.45),
+      0 0 60px rgba(15, 23, 42, 0.28);
+  }
+  html.light-theme .glass-orb-3 {
+    box-shadow:
+      inset -8px -8px 24px rgba(0, 0, 0, 0.5),
+      inset 8px 8px 24px rgba(226, 232, 240, 0.85),
+      0 20px 80px rgba(15, 23, 42, 0.32);
+  }
+  html.light-theme .glass-orb-4 {
+    box-shadow: 0 14px 32px rgba(15, 23, 42, 0.35);
+  }
+}
+
 /* Mobile GPU Performance Mode (< 1024px):
    - Cuts 2D Gaussian backdrop-blur shader samples by ~4.7x (26px -> 12px) while preserving frosted glass depth
    - Simplifies 7-layer glass shadows to crisp 3-layer shadows for fast mobile tile-GPU compositing
@@ -634,5 +708,56 @@ html.theme-transitioning *::after {
   .liquid-glass-bright::before,
   .liquid-glass-bright::after {
     display: none !important;
+  }
+}
+
+/* ==========================================================================
+   ADAPTIVE PERF-LITE MODE (weak / budget phones only, < 1024px)
+   Enabled pre-paint by device-tier detection in layout.tsx, or at runtime by
+   the frame-rate probe in StudioProvider when sustained FPS drops.
+   Real-time backdrop blur is the #1 GPU cost on mobile: every blurred layer
+   must re-sample everything behind it on every scroll frame. Here we swap it
+   for near-opaque frosted fills that look almost identical but cost ~0 GPU.
+   ========================================================================== */
+@media (max-width: 1023px) {
+  html.perf-lite *,
+  html.perf-lite *::before,
+  html.perf-lite *::after {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+
+  html.perf-lite .liquid-glass,
+  html.perf-lite .liquid-glass-bright {
+    background: linear-gradient(150deg, rgba(30, 31, 37, 0.97) 0%, rgba(17, 18, 22, 0.98) 100%);
+    box-shadow:
+      inset 0 1px 0 0 rgba(255, 255, 255, 0.22),
+      0 8px 18px -10px rgba(0, 0, 0, 0.7);
+  }
+
+  html.perf-lite.light-theme .liquid-glass,
+  html.perf-lite.light-theme .liquid-glass-bright {
+    background: linear-gradient(150deg, rgba(255, 255, 255, 0.97) 0%, rgba(240, 243, 248, 0.98) 100%);
+    box-shadow:
+      inset 0 1px 0 0 rgba(255, 255, 255, 1),
+      0 6px 16px -8px rgba(15, 23, 42, 0.18);
+  }
+
+  /* Ambient fixed orbs force extra full-screen compositing layers — drop them on weak GPUs */
+  html.perf-lite .glass-orb-float-1,
+  html.perf-lite .glass-orb-float-2,
+  html.perf-lite .glass-orb-float-3,
+  html.perf-lite .glass-orb-float-4 {
+    display: none !important;
+  }
+
+  /* Infinite ping/pulse loops keep the compositor awake every frame */
+  html.perf-lite .animate-ping,
+  html.perf-lite .animate-pulse {
+    animation: none !important;
+  }
+
+  html.perf-lite body {
+    background-image: none;
   }
 }

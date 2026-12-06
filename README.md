@@ -97,7 +97,7 @@ All routes are prerendered at build time (`next build`) with zero server-side ru
 | **Curved Chrome-Style Browser Tabs** | Flush browser-tab windows on the Mobile Hero (`WHO AM I \| WHAT I BUILD \| WHERE I AIM`) and Project Deck (`01 · TatvaX \| 02 · SCAI`) featuring single persistent GPU-gliding active tabs, `12×12` outward concave SVG fillets (`BrowserTabFillets`), dynamically curved inactive outer body corners, directional cross-slide content, opaque overview bodies, and slightly translucent blurred lower proof & metrics/CTA cards. |
 | **3D Card-Flip AI Lab & Domain Switcher** | Fixed-height `h-[282px]` 3D card-flip tiles (`rotateY(180deg)`, `.perspective-1200`, `.preserve-3d`, `.backface-hidden`) in `02 // AI Lab` and a packed 4-slot GPU-gliding segmented filter (`All \| AI \| Stack \| Data`) in `03 // Stack Console`. |
 | **Physical Fan-Stacked Card Deck** | Placed directly above `01 · The Challenge` on `/work/[slug]` (`InteractiveArchitecture.tsx`). Built on imperative Framer Motion `MotionValue`s with `h-[282px]` opaque paper-stock cards, `50% 85%` bottom-pivot wrist tilt while dragging, live breathing parallax on underlying cards, free any-angle diagonal swiping, continuous elliptical top→bottom (`send-to-back`) and bottom→top (`pull-to-front`) loops, zero-re-render DOM-ref `scaleX` Instagram-story progress bars, and press-and-hold timer pause/resume. |
-| **Mobile GPU & Scroll Optimization** | Hardware-accelerated scrolling (`background-attachment: fixed` desktop-only), mobile-tuned `12px` glass blur & 3-layer shadows (`~4.7×` fewer GPU blur samples), paused continuous orb drift on `< 1024px` (`0%` idle GPU), zero-re-render `rAF` DOM-ref scroll & story progress bars, lazy mouse-only cursor sheen, and viewport-gated observers/timers so hidden desktop logic never ticks on phones. |
+| **Mobile GPU & Adaptive Performance** | Pre-paint device-tier detection (`layout.tsx`) + live scroll-FPS probe (`StudioProvider.tsx`) automatically enable `perf-lite` mode on budget/struggling phones (swapping real-time `backdrop-filter` for GPU-free frosted gradients while keeping flagship phones in full glass mode). Sitewide wins include code-split lazy `cmdk` (`CommandPaletteModal.tsx`), zero-JS `GlassOrbsBackdrop` Server Component, memoized context, `contain: layout style` card isolation, `blur(6px)` nested trays, zero-re-render `rAF` DOM-ref scroll & story bars, and viewport-gated observers/timers. |
 
 ### Desktop Bento-Deck (`lg+`)
 
@@ -134,13 +134,14 @@ Portfolio/
     │       └── page.tsx                      # SSG case-study pages (mobile deck top + desktop 12-col body)
     ├── components/
     │   ├── background/
-    │   │   ├── GlassOrbsBackdrop.tsx         # Drifting metallic spheres & rotating torus rings
+    │   │   ├── GlassOrbsBackdrop.tsx         # Zero-JS Server Component chrome orbs & rotating torus rings
     │   │   └── ParticleCloudSculpture.tsx    # Desktop-only (lg+) toggleable 3D HTML5 Canvas particle field
     │   ├── case-study/
     │   │   └── InteractiveArchitecture.tsx   # Mobile physical card deck + desktop Live Signal-Flow pipeline slider
     │   ├── navigation/
+    │   │   ├── CommandPaletteModal.tsx       # Lazy-loaded desktop Cmd+K palette (excluded from mobile bundle)
     │   │   ├── MobileQuickBar.tsx            # Mobile top bar, inline morphing search, swipe drawer & 7-slot floating dock
-    │   │   ├── StudioProvider.tsx            # Click-origin radial theme, particles, drawer, search state & Cmd+K modal
+    │   │   ├── StudioProvider.tsx            # Memoized context, radial theme, scroll-FPS probe & lazy Cmd+K trigger
     │   │   └── SubpageControls.tsx           # Desktop (lg+) top-right controls for subpages
     │   ├── resume/
     │   │   └── SkillLogoGrid.tsx             # Categorized SVG/icon logo grid with edge-safe tap & hover tooltips

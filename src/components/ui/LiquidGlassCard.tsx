@@ -52,7 +52,7 @@ export function LiquidGlassCard({
         if (e.pointerType === "mouse") setHovered(false);
       }}
       className={cn(
-        "relative overflow-hidden rounded-[22px] transition-colors duration-300",
+        "relative overflow-hidden rounded-[22px] transition-colors duration-300 [contain:layout_style]",
         variantClass,
         className
       )}

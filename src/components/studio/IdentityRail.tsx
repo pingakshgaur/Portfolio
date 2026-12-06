@@ -14,20 +14,40 @@ export function IdentityRail() {
   const [istTime, setIstTime] = useState("--:--:-- IST");
   const [imgError, setImgError] = useState(false);
 
+  // Desktop-only Bengaluru IST clock — never runs 1s interval on phones (< 1024px)
   useEffect(() => {
+    const mq = window.matchMedia("(min-width: 1024px)");
+    const formatter = new Intl.DateTimeFormat("en-IN", {
+      timeZone: "Asia/Kolkata",
+      hour: "2-digit",
+      minute: "2-digit",
+      second: "2-digit",
+      hour12: false,
+    });
+    let timer: ReturnType<typeof setInterval> | null = null;
+
     const updateClock = () => {
-      const formatted = new Intl.DateTimeFormat("en-IN", {
-        timeZone: "Asia/Kolkata",
-        hour: "2-digit",
-        minute: "2-digit",
-        second: "2-digit",
-        hour12: false,
-      }).format(new Date());
-      setIstTime(`${formatted} IST`);
+      if (!document.hidden) {
+        setIstTime(`${formatter.format(new Date())} IST`);
+      }
     };
-    updateClock();
-    const timer = setInterval(updateClock, 1000);
-    return () => clearInterval(timer);
+
+    const sync = () => {
+      if (mq.matches && !timer) {
+        updateClock();
+        timer = setInterval(updateClock, 1000);
+      } else if (!mq.matches && timer) {
+        clearInterval(timer);
+        timer = null;
+      }
+    };
+
+    sync();
+    mq.addEventListener("change", sync);
+    return () => {
+      mq.removeEventListener("change", sync);
+      if (timer) clearInterval(timer);
+    };
   }, []);
 
   return (
@@ -89,7 +109,8 @@ export function IdentityRail() {
           <img
             src={PROFILE.photo.src}
             alt={PROFILE.photo.alt}
-            fetchPriority="high"
+            loading="lazy"
+            decoding="async"
             draggable={false}
             onContextMenu={(e) => e.preventDefault()}
             onError={() => setImgError(true)}

@@ -270,9 +270,11 @@ export function MobileQuickBar() {
     return () => clearInterval(timer);
   }, [mobileDrawerOpen]);
 
-  // Zero-re-render GPU scroll progress hairline (direct DOM transform via rAF — 0 React renders on scroll!)
+  // Zero-re-render GPU scroll progress hairline (mobile < 1024px only; direct DOM transform via rAF)
   useEffect(() => {
+    const mq = window.matchMedia("(max-width: 1023px)");
     let rafId = 0;
+    let listening = false;
 
     const writeProgress = () => {
       rafId = 0;
@@ -289,52 +291,97 @@ export function MobileQuickBar() {
       }
     };
 
-    writeProgress();
-    window.addEventListener("scroll", onScrollOrResize, { passive: true });
-    window.addEventListener("resize", onScrollOrResize, { passive: true });
-    return () => {
-      if (rafId) window.cancelAnimationFrame(rafId);
+    const start = () => {
+      if (listening) return;
+      writeProgress();
+      window.addEventListener("scroll", onScrollOrResize, { passive: true });
+      window.addEventListener("resize", onScrollOrResize, { passive: true });
+      listening = true;
+    };
+
+    const stop = () => {
+      if (!listening) return;
+      if (rafId) {
+        window.cancelAnimationFrame(rafId);
+        rafId = 0;
+      }
       window.removeEventListener("scroll", onScrollOrResize);
       window.removeEventListener("resize", onScrollOrResize);
+      listening = false;
+    };
+
+    const sync = () => {
+      if (mq.matches) start();
+      else stop();
+    };
+
+    sync();
+    mq.addEventListener("change", sync);
+    return () => {
+      mq.removeEventListener("change", sync);
+      stop();
     };
   }, [pathname]);
 
-  // Scroll-spy for home page sections
+  // Mobile-only scroll-spy for home page sections (< 1024px only)
   useEffect(() => {
     if (pathname !== "/") return;
-
-    const elements = HOME_SECTIONS.map((s) => document.getElementById(s.id)).filter(
-      (el): el is HTMLElement => Boolean(el)
-    );
-    if (elements.length === 0) return;
-
-    const observer = new IntersectionObserver(
-      (entries) => {
-        if (lockedByClickRef.current) return;
-        const visible = entries
-          .filter((entry) => entry.isIntersecting)
-          .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
-        if (visible[0]?.target?.id) {
-          setActiveSection(visible[0].target.id as SectionId);
-        }
-      },
-      {
-        rootMargin: "-20% 0px -55% 0px",
-        threshold: [0.1, 0.35, 0.65],
-      }
-    );
+    const mq = window.matchMedia("(max-width: 1023px)");
+    let observer: IntersectionObserver | null = null;
+    let listening = false;
 
     const releaseClickLock = () => {
       lockedByClickRef.current = false;
     };
 
-    elements.forEach((el) => observer.observe(el));
-    window.addEventListener("wheel", releaseClickLock, { passive: true });
-    window.addEventListener("touchmove", releaseClickLock, { passive: true });
-    return () => {
-      observer.disconnect();
+    const start = () => {
+      if (listening) return;
+      const elements = HOME_SECTIONS.map((s) => document.getElementById(s.id)).filter(
+        (el): el is HTMLElement => Boolean(el)
+      );
+      if (elements.length === 0) return;
+
+      observer = new IntersectionObserver(
+        (entries) => {
+          if (lockedByClickRef.current) return;
+          const visible = entries
+            .filter((entry) => entry.isIntersecting)
+            .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
+          if (visible[0]?.target?.id) {
+            setActiveSection(visible[0].target.id as SectionId);
+          }
+        },
+        {
+          rootMargin: "-20% 0px -55% 0px",
+          threshold: [0.1, 0.35, 0.65],
+        }
+      );
+
+      elements.forEach((el) => observer!.observe(el));
+      window.addEventListener("wheel", releaseClickLock, { passive: true });
+      window.addEventListener("touchmove", releaseClickLock, { passive: true });
+      listening = true;
+    };
+
+    const stop = () => {
+      if (!listening) return;
+      observer?.disconnect();
+      observer = null;
       window.removeEventListener("wheel", releaseClickLock);
       window.removeEventListener("touchmove", releaseClickLock);
+      listening = false;
+    };
+
+    const sync = () => {
+      if (mq.matches) start();
+      else stop();
+    };
+
+    sync();
+    mq.addEventListener("change", sync);
+    return () => {
+      mq.removeEventListener("change", sync);
+      stop();
     };
   }, [pathname]);
 
@@ -431,12 +478,12 @@ export function MobileQuickBar() {
           paddingTop: "env(safe-area-inset-top)",
           background:
             theme === "light"
-              ? "linear-gradient(180deg, rgba(255,255,255,0.88) 0%, rgba(240,243,248,0.82) 100%)"
-              : "linear-gradient(180deg, rgba(16,17,22,0.9) 0%, rgba(10,11,15,0.84) 100%)",
-          backdropFilter: "blur(26px) saturate(145%)",
-          WebkitBackdropFilter: "blur(26px) saturate(145%)",
+              ? "linear-gradient(180deg, rgba(255,255,255,0.9) 0%, rgba(240,243,248,0.84) 100%)"
+              : "linear-gradient(180deg, rgba(16,17,22,0.92) 0%, rgba(10,11,15,0.86) 100%)",
+          backdropFilter: "blur(14px) saturate(125%)",
+          WebkitBackdropFilter: "blur(14px) saturate(125%)",
         }}
-        className="fixed inset-x-0 top-0 z-40 border-b border-[var(--border-glass-strong)] lg:hidden"
+        className="fixed inset-x-0 top-0 z-40 border-b border-[var(--border-glass-strong)] [contain:layout_style] lg:hidden"
       >
         <div className="mx-auto flex h-14 max-w-[720px] items-center justify-between gap-2 px-3.5">
           {!mobileSearchOpen ? (
@@ -821,6 +868,7 @@ export function MobileQuickBar() {
                     <img
                       src={PROFILE.photo.src}
                       alt={PROFILE.photo.alt}
+                      decoding="async"
                       draggable={false}
                       onError={() => setImgError(true)}
                       className="pointer-events-none h-full w-full object-cover object-center"
@@ -1158,14 +1206,14 @@ export function MobileQuickBar() {
             >
               <div
                 style={{
-                  backdropFilter: "blur(18px) saturate(135%)",
-                  WebkitBackdropFilter: "blur(18px) saturate(135%)",
+                  backdropFilter: "blur(14px) saturate(125%)",
+                  WebkitBackdropFilter: "blur(14px) saturate(125%)",
                   boxShadow:
                     theme === "light"
                       ? "inset 0 1.5px 0 0 rgba(255,255,255,0.95), inset 0 -2px 0 0 rgba(15,23,42,0.12), 0 14px 34px -6px rgba(15,23,42,0.28), 0 4px 12px -2px rgba(15,23,42,0.16)"
                       : "inset 0 1.5px 0 0 rgba(255,255,255,0.42), inset 0 -2px 0 0 rgba(255,255,255,0.12), 0 18px 40px -6px rgba(0,0,0,0.85), 0 4px 14px -2px rgba(0,0,0,0.65)",
                 }}
-                className="liquid-glass pointer-events-auto relative grid w-full max-w-[440px] grid-cols-7 items-center overflow-hidden rounded-[22px] px-1.5 py-2"
+                className="liquid-glass pointer-events-auto relative grid w-full max-w-[440px] grid-cols-7 items-center overflow-hidden rounded-[22px] px-1.5 py-2 [contain:layout_style]"
               >
                 {/* Continuous Liquid-Glass Droplet Lens (blooms cleanly to dock rims; sits above icons like a translucent water lens) */}
                 {activeDockIndex >= 0 && (
