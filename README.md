@@ -14,6 +14,10 @@
     <img src="https://img.shields.io/badge/Rendering-100%25_Static_SSG-10B981?style=flat-square" alt="Static SSG" />
     <img src="https://img.shields.io/badge/Deploy-Vercel-000000?style=flat-square&logo=vercel&logoColor=white" alt="Vercel" />
   </p>
+
+  <p>
+    <strong>Live Preview:</strong> <a href="https://pingakshgaur.vercel.app">https://pingakshgaur.vercel.app</a>
+  </p>
 </div>
 
 ---
@@ -177,41 +181,6 @@ Configured in `next.config.ts` and `src/app/robots.ts` for production deployment
 
 ---
 
-## Local Development
+## Live Preview
 
-### Prerequisites
-- **Node.js** `>= 20.x`
-- **npm** `>= 10.x`
-
-### Setup & Commands
-
-```bash
-# 1. Clone the repository
-git clone https://github.com/pingakshgaur/Portfolio.git
-cd Portfolio
-
-# 2. Install dependencies
-npm install
-
-# 3. Start the Turbopack development server (http://localhost:3000)
-npm run dev
-```
-
-### Available Scripts
-
-| Command | Action |
-| :--- | :--- |
-| `npm run dev` | Starts Next.js development server with Turbopack |
-| `npm run typecheck` | Runs TypeScript strict check (`tsc --noEmit`) |
-| `npm run lint` | Runs Next.js ESLint checks |
-| `npm run build` | Compiles optimized production bundle & static SSG routes |
-| `npm run start` | Serves the production build locally |
-
----
-
-## Deployment
-
-Designed for zero-config deployment on **Vercel**:
-1. Import the GitHub repository into Vercel.
-2. Framework preset is auto-detected as **Next.js** (`npm run build`).
-3. No environment variables are required.
+- **Website:** [https://pingakshgaur.vercel.app](https://pingakshgaur.vercel.app)
