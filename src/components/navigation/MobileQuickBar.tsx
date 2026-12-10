@@ -1165,7 +1165,7 @@ export function MobileQuickBar() {
               </div>
 
               <p className="relative z-10 mt-4 border-t border-[var(--border-glass)] pt-2.5 font-mono text-[10px] leading-relaxed text-[var(--fg-secondary)]">
-                © 2026 Pingaksh Gaur · Made with Love &lt;3
+                © 2026 Pingaksh Gaur
               </p>
             </motion.aside>
           </div>

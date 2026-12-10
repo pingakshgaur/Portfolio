@@ -1384,8 +1384,7 @@ export function StudioWorkspace() {
         </div>
 
         <div className="mt-7 hidden flex-wrap items-center justify-between gap-3 border-t border-[var(--border-glass)] pt-5 font-mono text-xs text-[var(--fg-subtle)] lg:flex">
-          <p>© 2026 Pingaksh Gaur · Made with Love &lt;3</p>
-          <p>Bengaluru, India · Edition 2026</p>
+          <p>© 2026 Pingaksh Gaur</p>
         </div>
       </LiquidGlassCard>
     </main>
