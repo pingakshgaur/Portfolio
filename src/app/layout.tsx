@@ -1,49 +1,90 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { StudioProvider } from "@/components/navigation/StudioProvider";
 import { MobileQuickBar } from "@/components/navigation/MobileQuickBar";
 import { GlassOrbsBackdrop } from "@/components/background/GlassOrbsBackdrop";
 import { ParticleCloudSculpture } from "@/components/background/ParticleCloudSculpture";
 import { PROFILE } from "@/data/profile";
+import {
+  SITE_DESCRIPTION,
+  SITE_KEYWORDS,
+  SITE_TITLE,
+  SITE_URL,
+  buildRootJsonLd,
+} from "@/lib/seo";
 
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://pingakshgaur.vercel.app";
+const googleVerification = process.env.NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION;
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  themeColor: [
+    { media: "(prefers-color-scheme: dark)", color: "#070708" },
+    { media: "(prefers-color-scheme: light)", color: "#dce0e7" },
+  ],
+};
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
-  title: `${PROFILE.name} — AI Systems, Software Dev & Product`,
-  description: PROFILE.headline,
+  title: {
+    default: SITE_TITLE,
+    template: `%s | ${PROFILE.name}`,
+  },
+  description: SITE_DESCRIPTION,
+  keywords: SITE_KEYWORDS,
+  authors: [{ name: PROFILE.name, url: SITE_URL }],
+  creator: PROFILE.name,
+  publisher: PROFILE.name,
+  category: "technology",
+  alternates: {
+    canonical: "/",
+  },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-video-preview": -1,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+    },
+  },
   openGraph: {
-    title: `${PROFILE.name} — AI Systems, Software Dev & Product`,
-    description: PROFILE.headline,
+    title: SITE_TITLE,
+    description: SITE_DESCRIPTION,
     url: SITE_URL,
     siteName: PROFILE.name,
-    type: "website",
+    locale: "en_IN",
+    type: "profile",
+    firstName: "Pingaksh",
+    lastName: "Gaur",
+    username: "PingakshGaur",
+    images: [
+      {
+        url: "/opengraph-image",
+        width: 1200,
+        height: 630,
+        alt: SITE_TITLE,
+      },
+    ],
   },
   twitter: {
     card: "summary_large_image",
-    title: `${PROFILE.name} — AI Systems, Software Dev & Product`,
-    description: PROFILE.headline,
+    title: SITE_TITLE,
+    description: SITE_DESCRIPTION,
+    images: ["/opengraph-image"],
   },
+  ...(googleVerification
+    ? {
+        verification: {
+          google: googleVerification,
+        },
+      }
+    : {}),
 };
 
-const personJsonLd = {
-  "@context": "https://schema.org",
-  "@type": "Person",
-  name: PROFILE.name,
-  url: SITE_URL,
-  email: `mailto:${PROFILE.links.email}`,
-  jobTitle: "AI Systems & Software Developer",
-  address: {
-    "@type": "PostalAddress",
-    addressLocality: "Bengaluru",
-    addressCountry: "IN",
-  },
-  alumniOf: {
-    "@type": "CollegeOrUniversity",
-    name: "Presidency University, Bengaluru",
-  },
-  sameAs: [PROFILE.links.github, PROFILE.links.linkedin],
-};
+const rootJsonLd = buildRootJsonLd();
 
 const themeInitScript = `try{if(localStorage.getItem("pg-portfolio-theme")==="light"){document.documentElement.classList.add("light-theme");}}catch(e){}`;
 
@@ -66,7 +107,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <script dangerouslySetInnerHTML={{ __html: perfTierScript }} />
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{ __html: JSON.stringify(personJsonLd) }}
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(rootJsonLd) }}
         />
       </head>
       <body className="min-h-screen pt-14 pb-24 antialiased lg:pt-0 lg:pb-0">

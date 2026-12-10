@@ -13,6 +13,7 @@ import {
   Zap,
 } from "lucide-react";
 import { PROFILE, PROJECTS } from "@/data/profile";
+import { SITE_URL, buildProjectJsonLd } from "@/lib/seo";
 import { InteractiveArchitecture } from "@/components/case-study/InteractiveArchitecture";
 import { GitHubMark } from "@/components/ui/BrandIcons";
 import { LiquidGlassCard } from "@/components/ui/LiquidGlassCard";
@@ -28,10 +29,41 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { slug } = await params;
   const project = PROJECTS.find((p) => p.slug === slug);
-  if (!project) return { title: `Project Not Found — ${PROFILE.name}` };
+  if (!project) return { title: "Project Not Found" };
+
+  const pageUrl = `${SITE_URL}/work/${project.slug}`;
+  const pageTitle = `${project.title} — ${PROFILE.name}`;
+  const description = project.resumeSummary ?? project.summary;
+
   return {
-    title: `${project.title} — ${PROFILE.name}`,
-    description: project.summary,
+    title: project.title,
+    description,
+    keywords: [project.title, project.category, ...project.stack, PROFILE.name],
+    alternates: {
+      canonical: `/work/${project.slug}`,
+    },
+    openGraph: {
+      title: pageTitle,
+      description,
+      url: pageUrl,
+      siteName: PROFILE.name,
+      locale: "en_IN",
+      type: "article",
+      images: [
+        {
+          url: "/opengraph-image",
+          width: 1200,
+          height: 630,
+          alt: pageTitle,
+        },
+      ],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: pageTitle,
+      description,
+      images: ["/opengraph-image"],
+    },
   };
 }
 
@@ -48,9 +80,14 @@ export default async function ProjectDetailPage({
   }
 
   const otherProject = PROJECTS.find((p) => p.slug !== project.slug);
+  const projectJsonLd = buildProjectJsonLd(project);
 
   return (
     <article className="mx-auto max-w-[1440px] px-4 py-6 sm:px-6 lg:py-8">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(projectJsonLd) }}
+      />
       {/* Top Action Bar */}
       <div className="mb-4 flex items-center justify-between gap-2">
         <Link

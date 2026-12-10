@@ -1,27 +1,28 @@
 import type { MetadataRoute } from "next";
 import { PROJECTS } from "@/data/profile";
+import { SITE_URL } from "@/lib/seo";
 
-const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL || "https://pingakshgaur.vercel.app";
+const LAST_MODIFIED = new Date("2026-12-10T00:00:00.000Z");
 
 export default function sitemap(): MetadataRoute.Sitemap {
-  const now = new Date();
   const projectRoutes: MetadataRoute.Sitemap = PROJECTS.map((project) => ({
     url: `${SITE_URL}/work/${project.slug}`,
-    lastModified: now,
+    lastModified: LAST_MODIFIED,
     changeFrequency: "monthly",
-    priority: 0.8,
+    priority: 0.85,
   }));
 
   return [
     {
       url: SITE_URL,
-      lastModified: now,
+      lastModified: LAST_MODIFIED,
       changeFrequency: "weekly",
       priority: 1,
+      images: [`${SITE_URL}/profile.jpg`, `${SITE_URL}/opengraph-image`],
     },
     {
       url: `${SITE_URL}/resume`,
-      lastModified: now,
+      lastModified: LAST_MODIFIED,
       changeFrequency: "monthly",
       priority: 0.9,
     },

@@ -123,19 +123,21 @@ Portfolio/
 ├── public/                                   # Static binary assets (portrait & downloadable PDF)
 └── src/
     ├── app/
+    │   ├── apple-icon.tsx                    # Static 180×180 PNG monogram icon for iOS & Google SERP
     │   ├── globals.css                       # Theme tokens, glass slabs, water-blue flash, 3D buttons, 3D flip & print styles
     │   ├── icon.svg                          # Custom vector favicon monogram
-    │   ├── layout.tsx                        # Google Fonts stylesheets, StudioProvider, ambient layers & mobile dock spacing
+    │   ├── layout.tsx                        # Google Fonts, SEO metadata, viewport, StudioProvider & root JSON-LD
+    │   ├── manifest.ts                       # Web App Manifest (/manifest.webmanifest)
     │   ├── not-found.tsx                     # Custom themed 404 page
     │   ├── opengraph-image.tsx               # Dynamic Edge OpenGraph preview card
-    │   ├── page.tsx                          # Main split-rail entry page
-    │   ├── robots.ts                         # Crawler directives
-    │   ├── sitemap.ts                        # XML sitemap generator
+    │   ├── page.tsx                          # Main split-rail entry page + mobile-first H1 & ProfilePage/ItemList JSON-LD
+    │   ├── robots.ts                         # Crawler directives (disallows raw PDF, declares sitemap & host)
+    │   ├── sitemap.ts                        # XML sitemap generator with image entries
     │   ├── resume/
-    │   │   ├── layout.tsx                    # Resume route metadata
+    │   │   ├── layout.tsx                    # Resume route metadata, canonical & BreadcrumbList JSON-LD
     │   │   └── page.tsx                      # Widescreen resume view
     │   └── work/[slug]/
-    │       └── page.tsx                      # SSG case-study pages (mobile deck top + desktop 12-col body)
+    │       └── page.tsx                      # SSG case-study pages + SoftwareApplication & BreadcrumbList JSON-LD
     ├── components/
     │   ├── background/
     │   │   ├── GlassOrbsBackdrop.tsx         # Zero-JS Server Component chrome orbs & rotating torus rings
@@ -159,6 +161,7 @@ Portfolio/
     │   └── searchIndex.ts                    # Full-site universal keyword search index & matcher
     └── lib/
         ├── glassFlash.ts                     # Shared scroll-end water-blue glass wash scheduler (.glass-blue-flash)
+        ├── seo.ts                            # Centralized site URL, SEO copy, keywords & Schema.org JSON-LD builders
         └── utils.ts                          # Tailwind class merge helper (cn)
 ```
 
