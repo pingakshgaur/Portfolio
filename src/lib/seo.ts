@@ -4,7 +4,7 @@ export const SITE_URL = (
   process.env.NEXT_PUBLIC_SITE_URL || "https://pingakshgaur.vercel.app"
 ).replace(/\/+$/, "");
 
-export const SITE_TITLE = `${PROFILE.name} — Portfolio | AI Systems & Software Engineer`;
+export const SITE_TITLE = `${PROFILE.name} | Portfolio`;
 
 export const SITE_DESCRIPTION =
   "Portfolio of Pingaksh Gaur — Data Science undergrad in Bengaluru building production AI & software.";
