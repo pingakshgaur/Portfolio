@@ -63,7 +63,7 @@ export const metadata: Metadata = {
     username: "PingakshGaur",
     images: [
       {
-        url: "/opengraph-image",
+        url: "/opengraph-image?v=2",
         width: 1200,
         height: 630,
         alt: SITE_TITLE,
@@ -74,7 +74,7 @@ export const metadata: Metadata = {
     card: "summary_large_image",
     title: SITE_TITLE,
     description: SITE_DESCRIPTION,
-    images: ["/opengraph-image"],
+    images: ["/opengraph-image?v=2"],
   },
   ...(googleVerification
     ? {
