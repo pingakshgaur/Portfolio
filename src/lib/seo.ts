@@ -4,10 +4,10 @@ export const SITE_URL = (
   process.env.NEXT_PUBLIC_SITE_URL || "https://pingakshgaur.vercel.app"
 ).replace(/\/+$/, "");
 
-export const SITE_TITLE = `${PROFILE.name} — AI Systems, Software Dev & Product`;
+export const SITE_TITLE = `${PROFILE.name} — AI Systems, Data Science & Software Engineer`;
 
 export const SITE_DESCRIPTION =
-  "Portfolio of Pingaksh Gaur, a Data Science undergraduate at Presidency University, Bengaluru building AI systems, TatvaX, SCAI, and full-stack Python & React software.";
+  "Pingaksh Gaur — Data Science undergrad in Bengaluru building production AI & full-stack software.";
 
 export const SITE_KEYWORDS = [
   "Pingaksh Gaur",
