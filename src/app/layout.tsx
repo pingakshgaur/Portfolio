@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
+import { Analytics } from "@vercel/analytics/next";
 import { StudioProvider } from "@/components/navigation/StudioProvider";
 import { MobileQuickBar } from "@/components/navigation/MobileQuickBar";
 import { GlassOrbsBackdrop } from "@/components/background/GlassOrbsBackdrop";
@@ -118,6 +119,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <div className="relative z-10">{children}</div>
           <MobileQuickBar />
         </StudioProvider>
+        <Analytics />
       </body>
     </html>
   );
