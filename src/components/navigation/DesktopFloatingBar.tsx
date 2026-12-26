@@ -38,11 +38,11 @@ type DesktopSectionId = (typeof DESKTOP_DOCK_SECTIONS)[number]["id"];
 
 const SUGGESTED_KEYWORDS = [
   "TatvaX",
+  "Virpn",
   "SCAI",
   "Python",
   "FastAPI",
   "Hackathon",
-  "Elecbits",
   "Resume",
 ];
 
@@ -177,12 +177,79 @@ export function DesktopFloatingBar() {
     return () => mq.removeEventListener("change", onChange);
   }, [setDesktopSearchOpen, setDesktopSearchQuery]);
 
+  const [selectedResultIdx, setSelectedResultIdx] = useState<number>(-1);
+  const resultButtonRefs = useRef<(HTMLButtonElement | null)[]>([]);
+
   const liveResults = useMemo(
     () => (desktopSearchOpen ? searchSiteEntries(desktopSearchQuery) : []),
     [desktopSearchOpen, desktopSearchQuery]
   );
 
+  const visibleResults = useMemo(() => liveResults.slice(0, 8), [liveResults]);
+
   const hasQuery = desktopSearchQuery.trim().length > 0;
+
+  // Reset tile selection whenever search opens/closes or query changes so typing & Left/Right stay in the text box
+  useEffect(() => {
+    setSelectedResultIdx(-1);
+  }, [desktopSearchQuery, desktopSearchOpen]);
+
+  // Keep the highlighted suggestion tile scrolled into view
+  useEffect(() => {
+    if (selectedResultIdx >= 0) {
+      resultButtonRefs.current[selectedResultIdx]?.scrollIntoView({ block: "nearest" });
+    }
+  }, [selectedResultIdx]);
+
+  function handleSearchInputKeyDown(e: React.KeyboardEvent<HTMLInputElement>) {
+    if (!hasQuery || visibleResults.length === 0) return;
+    const count = visibleResults.length;
+
+    // Column-first order for vertical traversal: finish left column (0, 2, 4...), then right column (1, 3, 5...)
+    const leftCol: number[] = [];
+    const rightCol: number[] = [];
+    for (let i = 0; i < count; i++) {
+      if (i % 2 === 0) leftCol.push(i);
+      else rightCol.push(i);
+    }
+    const columnOrder = [...leftCol, ...rightCol];
+
+    if (e.key === "ArrowDown") {
+      e.preventDefault();
+      setSelectedResultIdx((prev) => {
+        const pos = columnOrder.indexOf(prev);
+        if (pos === -1) return columnOrder[0];
+        if (pos + 1 < columnOrder.length) return columnOrder[pos + 1];
+        return -1;
+      });
+      return;
+    }
+
+    if (e.key === "ArrowUp") {
+      e.preventDefault();
+      setSelectedResultIdx((prev) => {
+        const pos = columnOrder.indexOf(prev);
+        if (pos === -1) return columnOrder[columnOrder.length - 1];
+        if (pos - 1 >= 0) return columnOrder[pos - 1];
+        return -1;
+      });
+      return;
+    }
+
+    // Left / Right move the text cursor normally while typing (selectedResultIdx === -1),
+    // and switch across tiles once a suggestion is highlighted (selectedResultIdx >= 0)
+    if (e.key === "ArrowRight" && selectedResultIdx >= 0) {
+      e.preventDefault();
+      setSelectedResultIdx((prev) => (prev + 1) % count);
+      return;
+    }
+
+    if (e.key === "ArrowLeft" && selectedResultIdx >= 0) {
+      e.preventDefault();
+      setSelectedResultIdx((prev) => (prev - 1 + count) % count);
+      return;
+    }
+  }
 
   function jumpToSection(sectionId: DesktopSectionId) {
     triggerButtonBlueFlash(sectionId);
@@ -442,8 +509,12 @@ export function DesktopFloatingBar() {
                 if (desktopSearchQuery.trim()) {
                   addRecentSearch(desktopSearchQuery.trim());
                 }
-                if (liveResults[0]) {
-                  handleSelectResult(liveResults[0]);
+                const target =
+                  selectedResultIdx >= 0
+                    ? visibleResults[selectedResultIdx]
+                    : visibleResults[0];
+                if (target) {
+                  handleSelectResult(target);
                 }
               }}
               className="flex h-[46px] w-full items-center gap-3 px-2"
@@ -464,6 +535,8 @@ export function DesktopFloatingBar() {
                 type="search"
                 value={desktopSearchQuery}
                 onChange={(e) => setDesktopSearchQuery(e.target.value)}
+                onKeyDown={handleSearchInputKeyDown}
+                onMouseDown={() => setSelectedResultIdx(-1)}
                 placeholder="Search skills, projects, tools, experience, anything..."
                 aria-label="Search every keyword in portfolio"
                 className="w-full select-text bg-transparent font-sans text-sm text-[var(--fg-primary)] placeholder:text-[var(--fg-muted)] focus:outline-none [&::-webkit-search-cancel-button]:hidden"
@@ -562,42 +635,77 @@ export function DesktopFloatingBar() {
                       </div>
                     </div>
                   </div>
-                ) : liveResults.length > 0 ? (
+                ) : visibleResults.length > 0 ? (
                   <div>
-                    <p className="mb-2 font-mono text-[10px] font-semibold uppercase tracking-wider text-[var(--fg-secondary)]">
-                      {liveResults.length} match{liveResults.length === 1 ? "" : "es"} across site
-                    </p>
-                    <div className="grid gap-1.5 sm:grid-cols-2">
-                      {liveResults.slice(0, 8).map((entry) => (
-                        <button
-                          key={entry.id}
-                          type="button"
-                          onClick={() => handleSelectResult(entry)}
-                          style={{ backgroundColor: "var(--lab-tile-bg)" }}
-                          className="flex w-full cursor-pointer items-center justify-between gap-2.5 rounded-xl border border-[var(--border-glass)] px-3 py-2 text-left transition hover:border-[var(--border-glass-strong)] active:scale-[0.99]"
-                        >
-                          <div className="min-w-0 flex-1">
-                            <div className="flex items-center gap-1.5">
-                              <span className="truncate font-sans text-xs font-semibold text-[var(--fg-primary)]">
-                                {entry.title}
-                              </span>
-                              <span className="shrink-0 rounded bg-[var(--surface-inset-strong)] px-1.5 py-0.5 font-mono text-[9px] uppercase text-[var(--fg-secondary)]">
-                                {entry.category}
-                              </span>
+                    <div className="mb-2 flex items-center justify-between gap-2">
+                      <p className="font-mono text-[10px] font-semibold uppercase tracking-wider text-[var(--fg-secondary)]">
+                        {liveResults.length} match{liveResults.length === 1 ? "" : "es"} across site
+                      </p>
+                      <span className="font-mono text-[10px] text-[var(--fg-muted)]">
+                        ↑↓ navigate · Enter open
+                      </span>
+                    </div>
+                    <div role="listbox" aria-label="Search suggestions" className="grid gap-1.5 sm:grid-cols-2">
+                      {visibleResults.map((entry, idx) => {
+                        const isSelected = idx === selectedResultIdx;
+                        return (
+                          <button
+                            key={entry.id}
+                            ref={(el) => {
+                              resultButtonRefs.current[idx] = el;
+                            }}
+                            type="button"
+                            role="option"
+                            aria-selected={isSelected}
+                            onClick={() => handleSelectResult(entry)}
+                            style={
+                              isSelected
+                                ? {
+                                    backgroundColor:
+                                      theme === "light" ? "#eef7fd" : "#11202b",
+                                    borderColor: "var(--torch-blue)",
+                                  }
+                                : { backgroundColor: "var(--lab-tile-bg)" }
+                            }
+                            className={cn(
+                              "flex w-full cursor-pointer items-center justify-between gap-2.5 rounded-xl border px-3 py-2 text-left transition-colors duration-150 active:scale-[0.99]",
+                              !isSelected &&
+                                "border-[var(--border-glass)] hover:border-[var(--torch-blue)]"
+                            )}
+                          >
+                            <div className="min-w-0 flex-1">
+                              <div className="flex items-center gap-1.5">
+                                <span
+                                  style={
+                                    isSelected
+                                      ? { color: theme === "light" ? "#0369a1" : "#38bdf8" }
+                                      : undefined
+                                  }
+                                  className={cn(
+                                    "truncate font-sans text-xs font-semibold transition-colors",
+                                    !isSelected && "text-[var(--fg-primary)]"
+                                  )}
+                                >
+                                  {entry.title}
+                                </span>
+                                <span className="shrink-0 rounded bg-[var(--surface-inset-strong)] px-1.5 py-0.5 font-mono text-[9px] uppercase text-[var(--fg-secondary)]">
+                                  {entry.category}
+                                </span>
+                              </div>
+                              <p className="mt-0.5 truncate font-mono text-[10.5px] text-[var(--fg-secondary)]">
+                                {entry.subtitle}
+                              </p>
                             </div>
-                            <p className="mt-0.5 truncate font-mono text-[10.5px] text-[var(--fg-secondary)]">
-                              {entry.subtitle}
-                            </p>
-                          </div>
-                          <ArrowUpRight className="h-3.5 w-3.5 shrink-0 text-[var(--torch-blue)]" />
-                        </button>
-                      ))}
+                            <ArrowUpRight className="h-3.5 w-3.5 shrink-0 text-[var(--torch-blue)]" />
+                          </button>
+                        );
+                      })}
                     </div>
                   </div>
                 ) : (
                   <p className="py-2 text-center font-mono text-xs text-[var(--fg-secondary)]">
                     No exact match for &ldquo;{desktopSearchQuery.trim()}&rdquo; — try TatvaX,
-                    Python, FastAPI, AI Lab, or Resume.
+                    Virpn, Python, FastAPI, AI Lab, or Resume.
                   </p>
                 )}
               </div>

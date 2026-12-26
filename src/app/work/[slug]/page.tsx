@@ -79,7 +79,8 @@ export default async function ProjectDetailPage({
     notFound();
   }
 
-  const otherProject = PROJECTS.find((p) => p.slug !== project.slug);
+  const currentIdx = PROJECTS.findIndex((p) => p.slug === project.slug);
+  const otherProject = PROJECTS[(currentIdx + 1) % PROJECTS.length];
   const projectJsonLd = buildProjectJsonLd(project);
 
   return (

@@ -17,6 +17,9 @@ export const SITE_KEYWORDS = [
   "Software Developer Bengaluru",
   "Data Science Presidency University Bengaluru",
   "TatvaX Platform",
+  "Virpn",
+  "Virpn Onion VPN",
+  "Tor VPN",
   "SCAI Desktop Assistant",
   "Agentic AI",
   "Python Developer",
@@ -161,9 +164,15 @@ export function buildProjectJsonLd(project: ProjectItem) {
         applicationCategory:
           project.slug === "tatvax"
             ? "EducationalApplication"
-            : "UtilitiesApplication",
+            : project.slug === "virpn"
+              ? "SecurityApplication"
+              : "UtilitiesApplication",
         operatingSystem:
-          project.slug === "tatvax" ? "Web, Android, iOS, Desktop" : "Windows",
+          project.slug === "tatvax"
+            ? "Web, Android, iOS, Desktop"
+            : project.slug === "virpn"
+              ? "Windows, Android"
+              : "Windows",
         programmingLanguage: project.stack,
         codeRepository: project.githubUrl,
         author: { "@id": PERSON_ID },

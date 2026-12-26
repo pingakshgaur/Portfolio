@@ -141,20 +141,16 @@ export default function ResumePage() {
               ))}
             </section>
 
-            {/* Projects (Clean Split Columns with Hairline Divider — No Nested Boxes) */}
+            {/* Projects (Clean Stacked List with Hairline Dividers) */}
             <section className="rounded-xl border border-[var(--border-glass)] bg-[var(--lab-tile-bg)] p-4 sm:p-5 lg:rounded-2xl lg:bg-[var(--surface-inset)] lg:backdrop-blur-md">
               <h2 className="font-mono text-[11px] uppercase tracking-widest text-[var(--fg-muted)]">
                 Projects
               </h2>
-              <div className="mt-3.5 grid divide-y divide-[var(--border-glass)] md:grid-cols-2 md:divide-x md:divide-y-0">
+              <div className="mt-3.5 divide-y divide-[var(--border-glass)]">
                 {PROJECTS.map((proj, idx) => (
                   <div
                     key={proj.slug}
-                    className={
-                      idx === 0
-                        ? "pb-4 md:pr-5 md:pb-0"
-                        : "pt-4 md:pt-0 md:pl-5"
-                    }
+                    className="py-4 first:pt-0 last:pb-0"
                   >
                     <div className="flex items-start justify-between gap-2">
                       <div>

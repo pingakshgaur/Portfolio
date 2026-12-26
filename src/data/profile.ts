@@ -9,6 +9,7 @@ export interface ArchitectureNode {
 export interface ProjectItem {
   slug: string;
   title: string;
+  shortTitle: string;
   subtitle: string;
   category: string;
   timeframe: string;
@@ -162,6 +163,7 @@ export const PROJECTS: ProjectItem[] = [
   {
     slug: "tatvax",
     title: "TatvaX Platform",
+    shortTitle: "TatvaX",
     subtitle: "Multilingual AI Learning Platform & School Companion (v2.8)",
     category: "AI Architecture · EdTech",
     timeframe: "2025 – 2026",
@@ -248,8 +250,97 @@ export const PROJECTS: ProjectItem[] = [
     ],
   },
   {
+    slug: "virpn",
+    title: "Virpn",
+    shortTitle: "Virpn",
+    subtitle: "Zero-Budget Personal Onion VPN for Windows & Android (v0.4)",
+    category: "Networking · Privacy · Cross-Platform",
+    timeframe: "2026",
+    role: "Creator & Systems Engineer",
+    accent: "blue",
+    summary:
+      "A zero-budget personal Onion VPN that wraps Windows PC and Android traffic in a real 3-hop Tor circuit (Guard → Middle → Exit) with one switch—zero servers, zero subscriptions, and zero extra hardware.",
+    resumeSummary:
+      "Zero-budget cross-platform Onion VPN for Windows and Android (API 29–35) routing traffic through real 3-hop Tor circuits via sing-box/Wintun, native Android VpnService (hev-socks5-tunnel + libtor.so), and a Python FastAPI + React/WebView2 desktop control plane with Split Mode and PC-to-Phone Wi-Fi Hub sharing.",
+    highlights: [
+      "Full Onion Mode routes all Windows and Android traffic & DNS through 3 encrypted Tor relays while automatically blocking IPv6 and raw UDP leaks.",
+      "Split Mode keeps browsers private behind Tor while letting trusted apps and sites (UPI, Banking, Calls, Games) use fast direct internet.",
+      "Wi-Fi Hub (Virpn Link Protocol v1) shares a laptop's live Tor tunnel with an Android phone over home Wi-Fi (:10808) with fail-closed PAC and real-time WebSocket telemetry.",
+      "Honest 15-second health watchdog verifies real Tor exit IPs over zero-leak SOCKS5h, supports instant circuit rotation (SIGNAL NEWNYM), and ships Windows installers & Android APKs.",
+    ],
+    metrics: [
+      { label: "Platforms", value: "Windows + Android" },
+      { label: "Routing", value: "3-Hop Tor Onion" },
+      { label: "Infra Cost", value: "$0 Local Engine" },
+    ],
+    stack: ["Python", "FastAPI", "React", "TypeScript", "Kotlin", "Tor", "sing-box", "Wintun"],
+    githubUrl: "https://github.com/pingakshgaur/Virpn",
+    tldr: {
+      problem:
+        "Commercial VPNs require paid subscriptions and force you to trust a central server with your browsing logs, while browser-only Tor leaves desktop apps and phone traffic completely unprotected.",
+      solution:
+        "Engineered Virpn v0.4.0—a unified Windows desktop app (Python FastAPI + React/WebView2 + sing-box/Wintun) and native Kotlin Android app (VpnService + libtor.so + hev-socks5-tunnel) featuring Full Onion, Split Mode, and PC-to-Phone Wi-Fi Hub sharing.",
+      impact:
+        "Delivers real 3-hop Tor onion privacy across laptop and phone at $0 infrastructure cost, prevents DNS/IPv6/UDP leaks with live exit-IP verification, and packages standalone Windows installers and universal Android APKs.",
+    },
+    productContext:
+      "Virpn started from a simple goal: get real multi-hop onion IP privacy across both laptop and phone with a single toggle switch and $0 budget—orchestrating official Tor, sing-box, and Android VpnService behind a clean Nothing-OS glass-box interface.",
+    tradeoffs: [
+      {
+        title: "Local 3-Hop Tor Orchestration vs. Central VPS",
+        detail:
+          "Orchestrating official tor.exe on Windows and bundled libtor.so on Android eliminates monthly cloud VPS costs and single-server trust while still supporting instant circuit rotation and country pinning.",
+      },
+      {
+        title: "Dual-Mode Packet Tunneling & Honest Watchdog",
+        detail:
+          "Pairs sing-box (Wintun TUN or zero-UAC System Proxy) on Windows with native VpnService + hev-socks5-tunnel on Android, backed by a 15-second SOCKS5h exit-IP watchdog that never fakes a protected state.",
+      },
+    ],
+    outcomes: [
+      "Shipped cross-platform v0.4.0 releases including an Inno Setup Windows installer, portable ZIP, and universal Android 10–15 APKs (arm64, armv7, x86, x64).",
+      "Built Virpn Link Protocol v1 (/api/virpn/link & :10808 mixed SOCKS5/HTTP hub) enabling 1-tap PC-to-Phone tunnel sharing across home Wi-Fi.",
+      "Eliminated DNS, IPv6, and raw UDP leaks via tor-dns/mapdns while keeping LAN subnets and 1-tap Split Mode exceptions (UPI, Banking, Calls) seamlessly reachable.",
+    ],
+    architecture: [
+      {
+        id: "virpn-ui",
+        label: "Glass-Box PC & Android UI",
+        layer: "input",
+        tech: "React · WebView2 · Kotlin · Android 10–15",
+        description:
+          "One-switch monochrome client on Windows (System Tray + Edge WebView2) and Android with Full Onion, Split Mode exceptions, and 1-tap Wi-Fi Hub pairing.",
+      },
+      {
+        id: "virpn-control",
+        label: "FastAPI Control & Link v1",
+        layer: "core",
+        tech: "Python · FastAPI · WebSocket · PAC",
+        description:
+          "Streams live circuit telemetry over /ws/live, coordinates cross-version PC-to-Phone linking via /api/virpn/link, and runs a 15-second SOCKS5h exit-IP health watchdog.",
+      },
+      {
+        id: "virpn-tunnel",
+        label: "Packet & DNS Tunnel Engine",
+        layer: "core",
+        tech: "sing-box · Wintun · VpnService · hev-socks5",
+        description:
+          "Captures device IP traffic via Wintun TUN / System Proxy on Windows and native Android VpnService, forcing DNS through tor-dns/mapdns while blocking IPv6 & raw UDP leaks.",
+      },
+      {
+        id: "virpn-tor",
+        label: "3-Hop Tor Onion Network",
+        layer: "output",
+        tech: "tor.exe · libtor.so · ControlPort · GeoIP",
+        description:
+          "Builds 3-hop Guard → Middle → Exit circuits locally with offline GeoIP country resolution, instant SIGNAL NEWNYM identity rotation, and automatic stale-cache healing.",
+      },
+    ],
+  },
+  {
     slug: "scai-assistant",
     title: "SCAI Desktop Assistant",
+    shortTitle: "SCAI",
     subtitle: "Hands-Free Voice OS Automation Engine",
     category: "Desktop Automation · Voice AI",
     timeframe: "2025",

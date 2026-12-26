@@ -39,7 +39,7 @@ const HOME_SECTIONS = [
 
 type SectionId = (typeof HOME_SECTIONS)[number]["id"];
 
-const SUGGESTED_KEYWORDS = ["TatvaX", "SCAI", "Python", "FastAPI", "Hackathon", "Elecbits", "Resume"];
+const SUGGESTED_KEYWORDS = ["TatvaX", "Virpn", "SCAI", "Python", "FastAPI", "Hackathon", "Resume"];
 
 export function MobileQuickBar() {
   const pathname = usePathname();
@@ -59,6 +59,9 @@ export function MobileQuickBar() {
   } = useStudioUI();
 
   const [activeSection, setActiveSection] = useState<SectionId>("manifesto");
+  const [dockPressedFlash, setDockPressedFlash] = useState<{ id: SectionId; seq: number } | null>(
+    null
+  );
   const [istTime, setIstTime] = useState("--:-- IST");
   const [statusFlipped, setStatusFlipped] = useState(false);
   const [langFlipped, setLangFlipped] = useState(false);
@@ -67,13 +70,28 @@ export function MobileQuickBar() {
   const scrollBarRef = useRef<HTMLDivElement | null>(null);
   const statusFlipTimerRef = useRef<number | null>(null);
   const langFlipTimerRef = useRef<number | null>(null);
+  const dockFlashSeqRef = useRef(0);
+  const dockFlashTimerRef = useRef<number | null>(null);
 
   useEffect(() => {
     return () => {
       if (statusFlipTimerRef.current) window.clearTimeout(statusFlipTimerRef.current);
       if (langFlipTimerRef.current) window.clearTimeout(langFlipTimerRef.current);
+      if (dockFlashTimerRef.current !== null) window.clearTimeout(dockFlashTimerRef.current);
     };
   }, []);
+
+  function triggerDockButtonFlash(sectionId: SectionId) {
+    if (dockFlashTimerRef.current !== null) {
+      window.clearTimeout(dockFlashTimerRef.current);
+    }
+    dockFlashSeqRef.current += 1;
+    setDockPressedFlash({ id: sectionId, seq: dockFlashSeqRef.current });
+    dockFlashTimerRef.current = window.setTimeout(() => {
+      setDockPressedFlash(null);
+      dockFlashTimerRef.current = null;
+    }, 620);
+  }
 
   function toggleStatusCard() {
     if (statusFlipTimerRef.current) {
@@ -402,6 +420,7 @@ export function MobileQuickBar() {
 
   function jumpToSection(sectionId: SectionId) {
     setMobileDrawerOpen(false);
+    triggerDockButtonFlash(sectionId);
     lockedByClickRef.current = true;
     setActiveSection(sectionId);
     if (pathname === "/") {
@@ -461,11 +480,6 @@ export function MobileQuickBar() {
   }
 
   const hasQuery = mobileSearchQuery.trim().length > 0;
-  const activeDockIndex = HOME_SECTIONS.findIndex(
-    (sec) =>
-      (pathname === "/" && activeSection === sec.id) ||
-      (pathname.startsWith("/work") && sec.id === "projects")
-  );
 
   return (
     <>
@@ -1126,7 +1140,7 @@ export function MobileQuickBar() {
                   <p className="mb-2 font-mono text-[10px] font-semibold uppercase tracking-widest text-[var(--fg-secondary)]">
                     Projects
                   </p>
-                  <div className="grid grid-cols-2 gap-1.5">
+                  <div className="grid grid-cols-3 gap-1.5">
                     {PROJECTS.map((proj) => {
                       const isCurrentCase = pathname === `/work/${proj.slug}`;
                       return (
@@ -1136,13 +1150,13 @@ export function MobileQuickBar() {
                           onClick={() => setMobileDrawerOpen(false)}
                           style={{ backgroundColor: "var(--lab-tile-bg)" }}
                           className={cn(
-                            "flex items-center justify-between gap-1 rounded-xl border px-2.5 py-2 font-mono text-[11px] transition hover:text-[var(--fg-primary)]",
+                            "flex items-center justify-between gap-1 rounded-xl border px-2 py-2 font-mono text-[10.5px] transition hover:text-[var(--fg-primary)]",
                             isCurrentCase
                               ? "border-[var(--border-glass-strong)] font-semibold text-[var(--fg-primary)]"
                               : "border-[var(--border-glass)] text-[var(--fg-secondary)]"
                           )}
                         >
-                          <span className="inline-flex min-w-0 items-center gap-1.5 truncate">
+                          <span className="inline-flex min-w-0 items-center gap-1 truncate">
                             {isCurrentCase && (
                               <span
                                 style={{
@@ -1152,11 +1166,9 @@ export function MobileQuickBar() {
                                 className="h-1.5 w-1.5 shrink-0 rounded-full"
                               />
                             )}
-                            <span className="truncate">
-                              {proj.slug === "scai-assistant" ? "SCAI" : "TatvaX"}
-                            </span>
+                            <span className="truncate">{proj.shortTitle}</span>
                           </span>
-                          <ArrowUpRight className="h-3.5 w-3.5 shrink-0 opacity-70" />
+                          <ArrowUpRight className="h-3 w-3 shrink-0 opacity-70" />
                         </Link>
                       );
                     })}
@@ -1215,89 +1227,80 @@ export function MobileQuickBar() {
                 }}
                 className="liquid-glass pointer-events-auto relative grid w-full max-w-[440px] grid-cols-7 items-center overflow-hidden rounded-[22px] px-1.5 py-2 [contain:layout_style]"
               >
-                {/* Continuous Liquid-Glass Droplet Lens (blooms cleanly to dock rims; sits above icons like a translucent water lens) */}
-                {activeDockIndex >= 0 && (
-                  <div
-                    aria-hidden="true"
-                    className="pointer-events-none absolute inset-y-1.5 right-1.5 left-1.5 z-20"
-                  >
-                    <motion.div
-                      initial={false}
-                      animate={{ x: `${activeDockIndex * 100}%` }}
-                      transition={{
-                        type: "spring",
-                        stiffness: 380,
-                        damping: 24,
-                        mass: 0.65,
-                      }}
-                      className="relative h-full w-[calc(100%/7)]"
-                    >
-                      {/* Subtle low-viscosity liquid droplet deformation strictly inside dock */}
-                      <motion.div
-                        key={activeDockIndex}
-                        initial={{ scaleX: 1, scaleY: 1 }}
-                        animate={{
-                          scaleX: [1, 1.18, 0.94, 1.04, 1],
-                          scaleY: [1, 0.9, 1.06, 0.98, 1],
-                        }}
-                        transition={{
-                          duration: 0.42,
-                          times: [0, 0.28, 0.58, 0.82, 1],
-                          ease: "easeOut",
-                        }}
-                        style={{
-                          background:
-                            theme === "light"
-                              ? "radial-gradient(ellipse at 50% 45%, rgba(2,132,199,0.20) 0%, rgba(2,132,199,0.08) 65%, rgba(2,132,199,0.02) 100%)"
-                              : "radial-gradient(ellipse at 50% 45%, rgba(56,189,248,0.24) 0%, rgba(56,189,248,0.09) 65%, rgba(56,189,248,0.03) 100%)",
-                          border:
-                            theme === "light"
-                              ? "1.5px solid rgba(2,132,199,0.72)"
-                              : "1.5px solid rgba(56,189,248,0.78)",
-                          boxShadow:
-                            theme === "light"
-                              ? "inset 0 1px 0 rgba(255,255,255,0.85), 0 0 16px 0 rgba(2,132,199,0.34)"
-                              : "inset 0 1px 0 rgba(186,230,253,0.45), 0 0 20px 0 rgba(56,189,248,0.52)",
-                        }}
-                        className="h-full w-full rounded-2xl"
-                      />
-                    </motion.div>
-                  </div>
-                )}
-
-                {HOME_SECTIONS.map((sec, idx) => {
+                {HOME_SECTIONS.map((sec) => {
                   const Icon = sec.icon;
-                  const isActive = idx === activeDockIndex;
+                  const isFlashing = dockPressedFlash?.id === sec.id;
 
                   return (
                     <button
                       key={sec.id}
                       type="button"
                       onClick={() => jumpToSection(sec.id)}
-                      aria-current={isActive ? "location" : undefined}
-                      className="group relative z-10 flex cursor-pointer flex-col items-center justify-center gap-1 rounded-xl py-1 focus:outline-none"
+                      className="group relative z-10 flex cursor-pointer flex-col items-center justify-center gap-1 rounded-2xl py-1 select-none focus:outline-none"
                     >
-                      {/* Static Icon — zero jiggle/scale, crisp blue color without heavy per-frame SVG filter */}
+                      {/* Transient Press-Flash Blue Glass Glowbox (springs in on tap, then fades cleanly away) */}
+                      <AnimatePresence>
+                        {isFlashing && (
+                          <motion.span
+                            key={dockPressedFlash.seq}
+                            aria-hidden="true"
+                            initial={{ opacity: 0, scale: 0.88 }}
+                            animate={{
+                              opacity: 1,
+                              scale: 1,
+                              transition: {
+                                opacity: { duration: 0.16, ease: "easeOut" },
+                                scale: { type: "spring", stiffness: 420, damping: 24, mass: 0.7 },
+                              },
+                            }}
+                            exit={{
+                              opacity: 0,
+                              scale: 0.96,
+                              transition: {
+                                duration: 0.5,
+                                ease: [0.22, 1, 0.36, 1],
+                              },
+                            }}
+                            style={{
+                              background:
+                                theme === "light"
+                                  ? "radial-gradient(ellipse at 50% 45%, rgba(2,132,199,0.20) 0%, rgba(2,132,199,0.08) 65%, rgba(2,132,199,0.02) 100%)"
+                                  : "radial-gradient(ellipse at 50% 45%, rgba(56,189,248,0.24) 0%, rgba(56,189,248,0.09) 65%, rgba(56,189,248,0.03) 100%)",
+                              border:
+                                theme === "light"
+                                  ? "1.5px solid rgba(2,132,199,0.72)"
+                                  : "1.5px solid rgba(56,189,248,0.78)",
+                              boxShadow:
+                                theme === "light"
+                                  ? "inset 0 1px 0 rgba(255,255,255,0.85), 0 0 16px 0 rgba(2,132,199,0.34)"
+                                  : "inset 0 1px 0 rgba(186,230,253,0.45), 0 0 20px 0 rgba(56,189,248,0.52)",
+                            }}
+                            className="pointer-events-none absolute -inset-y-0.5 inset-x-0 z-20 rounded-2xl"
+                          />
+                        )}
+                      </AnimatePresence>
+
+                      {/* Static Icon — crisp blue tint during flash, smoothly fades back to monochrome */}
                       <span
                         style={
-                          isActive
+                          isFlashing
                             ? {
                                 color: theme === "light" ? "#0369a1" : "#38bdf8",
                               }
                             : undefined
                         }
                         className={cn(
-                          "relative z-10 flex items-center justify-center transition-colors duration-200",
-                          !isActive && "text-[var(--fg-secondary)] opacity-80 group-hover:opacity-100"
+                          "relative z-10 flex items-center justify-center transition-colors duration-500",
+                          !isFlashing && "text-[var(--fg-secondary)] opacity-80 group-hover:opacity-100"
                         )}
                       >
-                        <Icon className="h-[19px] w-[19px]" strokeWidth={isActive ? 2.1 : 1.85} />
+                        <Icon className="h-[19px] w-[19px]" strokeWidth={isFlashing ? 2.1 : 1.85} />
                       </span>
 
                       {/* Small Crisp Label */}
                       <span
                         style={
-                          isActive
+                          isFlashing
                             ? {
                                 color: theme === "light" ? "#0369a1" : "#7dd3fc",
                                 textShadow:
@@ -1308,8 +1311,8 @@ export function MobileQuickBar() {
                             : undefined
                         }
                         className={cn(
-                          "relative z-10 pb-0.5 font-sans text-[8.5px] leading-none tracking-tight transition-colors duration-250",
-                          isActive ? "font-bold" : "font-medium text-[var(--fg-secondary)]"
+                          "relative z-10 pb-0.5 font-sans text-[8.5px] leading-none tracking-tight transition-colors duration-500",
+                          isFlashing ? "font-bold" : "font-medium text-[var(--fg-secondary)]"
                         )}
                       >
                         {sec.dockLabel}

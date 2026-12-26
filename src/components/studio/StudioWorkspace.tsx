@@ -13,6 +13,7 @@ import {
   MousePointerClick,
   Pointer,
   RotateCcw,
+  Shield,
 } from "lucide-react";
 import { LAB_ITEMS, PROFILE, PROJECTS, type LabItem } from "@/data/profile";
 import { LiquidGlassCard } from "@/components/ui/LiquidGlassCard";
@@ -298,6 +299,52 @@ export function StudioWorkspace() {
   const holdTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const holdHintTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const holdOriginRef = useRef<{ x: number; y: number } | null>(null);
+  const pillarSwipeRef = useRef<{ x: number; y: number; time: number } | null>(null);
+  const projectSwipeRef = useRef<{ x: number; y: number; time: number } | null>(null);
+
+  const handlePillarTouchStart = (e: React.TouchEvent<HTMLDivElement>) => {
+    if (e.touches.length !== 1) return;
+    const t = e.touches[0];
+    pillarSwipeRef.current = { x: t.clientX, y: t.clientY, time: Date.now() };
+  };
+
+  const handlePillarTouchEnd = (e: React.TouchEvent<HTMLDivElement>) => {
+    const start = pillarSwipeRef.current;
+    pillarSwipeRef.current = null;
+    if (!start || e.changedTouches.length === 0) return;
+    const t = e.changedTouches[0];
+    const dx = t.clientX - start.x;
+    const dy = t.clientY - start.y;
+    const dt = Date.now() - start.time;
+    if (dt > 650 || Math.abs(dx) < 40 || Math.abs(dx) <= Math.abs(dy) * 1.3) return;
+    if (dx < 0 && mobilePillarIdx < MOBILE_PILLARS.length - 1) {
+      selectMobilePillar(MOBILE_PILLARS[mobilePillarIdx + 1][0]);
+    } else if (dx > 0 && mobilePillarIdx > 0) {
+      selectMobilePillar(MOBILE_PILLARS[mobilePillarIdx - 1][0]);
+    }
+  };
+
+  const handleProjectTouchStart = (e: React.TouchEvent<HTMLDivElement>) => {
+    if (projectSelectUnlocked || e.touches.length !== 1) return;
+    const t = e.touches[0];
+    projectSwipeRef.current = { x: t.clientX, y: t.clientY, time: Date.now() };
+  };
+
+  const handleProjectTouchEnd = (e: React.TouchEvent<HTMLDivElement>) => {
+    const start = projectSwipeRef.current;
+    projectSwipeRef.current = null;
+    if (projectSelectUnlocked || !start || e.changedTouches.length === 0) return;
+    const t = e.changedTouches[0];
+    const dx = t.clientX - start.x;
+    const dy = t.clientY - start.y;
+    const dt = Date.now() - start.time;
+    if (dt > 650 || Math.abs(dx) < 40 || Math.abs(dx) <= Math.abs(dy) * 1.3) return;
+    if (dx < 0 && activeProjectIdx < PROJECTS.length - 1) {
+      selectProjectSlug(PROJECTS[activeProjectIdx + 1].slug);
+    } else if (dx > 0 && activeProjectIdx > 0) {
+      selectProjectSlug(PROJECTS[activeProjectIdx - 1].slug);
+    }
+  };
 
   // Live foreground search filtering (unified across Mobile < lg and Desktop lg+)
   const activeQuery = mobileSearchOpen
@@ -497,10 +544,15 @@ export function StudioWorkspace() {
             PRESIDENCY UNIVERSITY · BCA DATA SCIENCE · 2028
           </p>
 
-          {/* Seamless Curved Browser-Tab Window (WHO AM I | WHAT I BUILD | WHERE I AIM) */}
+          {/* Seamless Curved Browser-Tab Window (WHO AM I | WHAT I BUILD | WHERE I AIM — Tap or Swipe) */}
           <div
+            onTouchStart={handlePillarTouchStart}
+            onTouchEnd={handlePillarTouchEnd}
+            onTouchCancel={() => {
+              pillarSwipeRef.current = null;
+            }}
             style={{ backgroundColor: "var(--tab-glass-tray)" }}
-            className="mt-5 overflow-hidden rounded-2xl border border-[var(--border-glass-strong)] backdrop-blur-[6px]"
+            className="mt-5 touch-pan-y overflow-hidden rounded-2xl border border-[var(--border-glass-strong)] backdrop-blur-[6px]"
           >
             <div
               role="tablist"
@@ -709,19 +761,19 @@ export function StudioWorkspace() {
             </h2>
           </div>
 
-          {/* DESKTOP (lg+): Tactile Sculpted Pill Switcher (untouched) */}
+          {/* DESKTOP (lg+): Tactile Sculpted Pill Switcher (3 projects) */}
           <div
             role="tablist"
             aria-label="Switch project"
-            className="project-switch-track relative hidden grid-cols-2 items-center rounded-full p-1 lg:inline-grid"
+            className="project-switch-track relative hidden grid-cols-3 items-center rounded-full p-1 lg:inline-grid"
           >
             {/* Pure CSS GPU-accelerated sliding thumb with liquid overshoot + sheen */}
             <span
               aria-hidden="true"
               style={{
-                transform: activeSlug === PROJECTS[1].slug ? "translateX(100%)" : "translateX(0%)",
+                transform: `translateX(${activeProjectIdx * 100}%)`,
               }}
-              className="project-switch-thumb pointer-events-none absolute top-1 bottom-1 left-1 w-[calc(50%-4px)] overflow-hidden rounded-full"
+              className="project-switch-thumb pointer-events-none absolute top-1 bottom-1 left-1 w-[calc((100%-8px)/3)] overflow-hidden rounded-full"
             >
               <motion.span
                 key={activeSlug}
@@ -763,7 +815,7 @@ export function StudioWorkspace() {
                     )}
                   />
                   <span className="whitespace-nowrap">
-                    0{idx + 1} · {proj.slug === "scai-assistant" ? "SCAI Assistant" : proj.title}
+                    0{idx + 1} · {proj.shortTitle}
                   </span>
                 </button>
               );
@@ -771,8 +823,15 @@ export function StudioWorkspace() {
           </div>
         </div>
 
-        {/* MOBILE (< lg): 100% Opaque Curved Browser-Tab Window for Project Overview + 2 Slightly Transparent & Blurred Boxes Below */}
-        <div className="lg:hidden">
+        {/* MOBILE (< lg): 100% Opaque Curved Browser-Tab Window for Project Overview + 2 Slightly Transparent & Blurred Boxes Below (Tap or Swipe) */}
+        <div
+          onTouchStart={handleProjectTouchStart}
+          onTouchEnd={handleProjectTouchEnd}
+          onTouchCancel={() => {
+            projectSwipeRef.current = null;
+          }}
+          className="touch-pan-y lg:hidden"
+        >
           <div
             style={{ backgroundColor: "var(--tab-glass-tray)" }}
             className="overflow-hidden rounded-2xl border border-[var(--border-glass-strong)] backdrop-blur-[6px]"
@@ -781,7 +840,7 @@ export function StudioWorkspace() {
             <div
               role="tablist"
               aria-label="Switch project"
-              className="relative grid h-10 grid-cols-2"
+              className="relative grid h-10 grid-cols-3"
             >
               {/* Single persistent GPU-gliding opaque flush tab */}
               <motion.span
@@ -790,7 +849,7 @@ export function StudioWorkspace() {
                 animate={{ x: `${activeProjectIdx * 100}%` }}
                 transition={TAB_SLIDE_SPRING}
                 style={{ backgroundColor: "var(--lab-tile-bg)" }}
-                className="pointer-events-none absolute top-0 -bottom-px left-0 z-20 w-1/2 overflow-visible rounded-t-[15px] will-change-transform"
+                className="pointer-events-none absolute top-0 -bottom-px left-0 z-20 w-1/3 overflow-visible rounded-t-[15px] will-change-transform"
               >
                 <span
                   className={cn(
@@ -824,14 +883,14 @@ export function StudioWorkspace() {
                     aria-selected={active}
                     onClick={() => selectProjectSlug(proj.slug)}
                     className={cn(
-                      "relative z-30 flex h-10 cursor-pointer items-center justify-center gap-1.5 font-mono text-[11px] leading-none tracking-wide transition-colors duration-300 ease-out focus:outline-none",
+                      "relative z-30 flex h-10 cursor-pointer items-center justify-center gap-1.5 font-mono text-[10.5px] leading-none tracking-wide transition-colors duration-300 ease-out focus:outline-none",
                       active
                         ? "font-bold text-[var(--fg-primary)]"
                         : "font-medium text-[var(--fg-secondary)] opacity-75 hover:opacity-100"
                     )}
                   >
                     <span className="relative z-10 whitespace-nowrap">
-                      0{idx + 1} · {proj.slug === "scai-assistant" ? "SCAI" : "TatvaX"}
+                      0{idx + 1} · {proj.shortTitle}
                     </span>
                   </button>
                 );
@@ -880,129 +939,153 @@ export function StudioWorkspace() {
             </div>
           </div>
 
-          {/* Slightly Transparent & Blurred Lower Boxes (Proof Strip + Metrics / Stack / CTAs) */}
-          <AnimatePresence mode="wait" initial={false} custom={projectDir}>
-            <motion.div
-              key={`${activeProject.slug}-meta`}
-              custom={projectDir}
-              variants={TAB_PANEL_VARIANTS}
-              initial="enter"
-              animate="center"
-              exit="exit"
-              transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
-              className="mt-3.5 space-y-3.5"
+          {/* Slightly Transparent & Blurred Lower Boxes (Persistent frosted shells so backdrop-blur never flickers during transitions) */}
+          <div className="mt-3.5 space-y-3.5">
+            {/* Box 1: Compact Visual Proof Strip (Slightly Transparent & Blurred) */}
+            <div
+              style={{ backgroundColor: "var(--tab-glass-inset)" }}
+              className="overflow-hidden rounded-2xl border border-[var(--border-glass-strong)]/60 px-3.5 py-2.5 font-mono text-[11px] backdrop-blur-[6px]"
             >
-              {/* Box 1: Compact Visual Proof Strip (Slightly Transparent & Blurred) */}
-              <div
-                style={{ backgroundColor: "var(--tab-glass-inset)" }}
-                className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[var(--border-glass-strong)]/60 px-3.5 py-2.5 font-mono text-[11px] backdrop-blur-[6px]"
-              >
-                {activeProject.slug === "tatvax" ? (
-                  <>
-                    <span className="inline-flex items-center gap-2 text-[var(--fg-primary)]">
-                      <Globe className="h-3.5 w-3.5 text-[var(--torch-blue)]" />
-                      <span>हिन्दी · ಕನ್ನಡ · தமிழ் · اردو + 12 more</span>
-                    </span>
-                    <span className="text-[var(--fg-secondary)]">
-                      703 KB → 268 KB PWA · Offline BM25 Ready
-                    </span>
-                  </>
-                ) : (
-                  <>
-                    <span className="inline-flex items-center gap-2 text-[var(--fg-primary)]">
-                      <Mic className="h-3.5 w-3.5 text-[var(--torch-blue)]" />
-                      <span>&gt; &quot;Open VS Code and play focus playlist&quot;</span>
-                    </span>
-                    <span className="text-[var(--fg-secondary)]">
-                      Offline pyttsx3 · Deterministic OS Guardrails
-                    </span>
-                  </>
-                )}
-              </div>
-
-              {/* Box 2: Metrics, Solid Stack Pills & Action Buttons (Slightly Transparent & Blurred) */}
-              <div
-                style={{ backgroundColor: "var(--tab-glass-inset)" }}
-                className="flex flex-col justify-between gap-4 rounded-2xl border border-[var(--border-glass-strong)]/60 p-4 backdrop-blur-[6px]"
-              >
-                <div className="space-y-2.5">
-                  {activeProject.metrics.map((m) => (
-                    <div
-                      key={m.label}
-                      className="flex items-baseline justify-between border-b border-[var(--border-glass)] pb-2 font-mono text-xs"
-                    >
-                      <span className="text-[var(--fg-secondary)]">{m.label}</span>
-                      <strong className="text-[var(--fg-primary)]">{m.value}</strong>
-                    </div>
-                  ))}
-                </div>
-
-                <div className="flex flex-wrap gap-1.5">
-                  {activeProject.stack.map((tech) => (
-                    <span
-                      key={tech}
-                      style={{ backgroundColor: "var(--lab-tile-bg)" }}
-                      className="rounded-lg border border-[var(--border-glass)] px-2 py-0.5 font-mono text-[10.5px] text-[var(--fg-secondary)]"
-                    >
-                      {tech}
-                    </span>
-                  ))}
-                </div>
-
-                <div className="flex flex-col gap-3">
-                  {activeProject.liveUrl ? (
-                    <a
-                      href={activeProject.liveUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      style={{
-                        backgroundColor: "var(--preview-btn-bg)",
-                        color: "var(--preview-btn-fg)",
-                      }}
-                      className="btn-3d-raised flex items-center justify-start gap-2.5 rounded-xl border border-black/15 px-4 py-2.5 text-left font-mono text-xs font-semibold hover:brightness-105"
-                    >
-                      <ExternalLink className="h-3.5 w-3.5 shrink-0" />
-                      <span>Live Preview</span>
-                    </a>
+              <AnimatePresence mode="wait" initial={false} custom={projectDir}>
+                <motion.div
+                  key={`${activeProject.slug}-proof`}
+                  custom={projectDir}
+                  variants={TAB_PANEL_VARIANTS}
+                  initial="enter"
+                  animate="center"
+                  exit="exit"
+                  transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
+                  className="flex flex-wrap items-center justify-between gap-2"
+                >
+                  {activeProject.slug === "tatvax" ? (
+                    <>
+                      <span className="inline-flex items-center gap-2 text-[var(--fg-primary)]">
+                        <Globe className="h-3.5 w-3.5 text-[var(--torch-blue)]" />
+                        <span>हिन्दी · ಕನ್ನಡ · தமிழ் · اردو + 12 more</span>
+                      </span>
+                      <span className="text-[var(--fg-secondary)]">
+                        703 KB → 268 KB PWA · Offline BM25 Ready
+                      </span>
+                    </>
+                  ) : activeProject.slug === "virpn" ? (
+                    <>
+                      <span className="inline-flex items-center gap-2 text-[var(--fg-primary)]">
+                        <Shield className="h-3.5 w-3.5 text-[var(--torch-blue)]" />
+                        <span>3-Hop Tor Onion · Guard → Middle → Exit</span>
+                      </span>
+                      <span className="text-[var(--fg-secondary)]">
+                        Windows EXE + Android APK · $0 Local Engine
+                      </span>
+                    </>
                   ) : (
-                    <a
-                      href={activeProject.githubUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="btn-3d-raised flex items-center justify-start gap-2.5 rounded-xl border border-white/25 bg-[#0d1117] px-4 py-2.5 text-left font-mono text-xs font-semibold text-white hover:border-white/50 hover:bg-[#161b22]"
-                    >
-                      <GitHubMark className="h-3.5 w-3.5 shrink-0" />
-                      <span>GitHub Repository</span>
-                    </a>
+                    <>
+                      <span className="inline-flex items-center gap-2 text-[var(--fg-primary)]">
+                        <Mic className="h-3.5 w-3.5 text-[var(--torch-blue)]" />
+                        <span>&gt; &quot;Open VS Code and play focus playlist&quot;</span>
+                      </span>
+                      <span className="text-[var(--fg-secondary)]">
+                        Offline pyttsx3 · Deterministic OS Guardrails
+                      </span>
+                    </>
                   )}
+                </motion.div>
+              </AnimatePresence>
+            </div>
 
-                  <Link
-                    href={`/work/${activeProject.slug}`}
-                    className="btn-3d-raised relative z-20 flex items-center justify-start gap-2.5 rounded-xl border border-[var(--border-glass-strong)] bg-[var(--accent-solid-bg)] px-4 py-2.5 text-left font-mono text-xs font-semibold text-[var(--accent-solid-fg)]"
-                  >
-                    <Layers className="h-3.5 w-3.5 shrink-0" />
-                    <span>Architecture &amp; Details</span>
-                  </Link>
-                </div>
-              </div>
-            </motion.div>
-          </AnimatePresence>
+            {/* Box 2: Metrics, Solid Stack Pills & Action Buttons (Slightly Transparent & Blurred) */}
+            <div
+              style={{ backgroundColor: "var(--tab-glass-inset)" }}
+              className="overflow-hidden rounded-2xl border border-[var(--border-glass-strong)]/60 p-4 backdrop-blur-[6px]"
+            >
+              <AnimatePresence mode="wait" initial={false} custom={projectDir}>
+                <motion.div
+                  key={`${activeProject.slug}-meta`}
+                  custom={projectDir}
+                  variants={TAB_PANEL_VARIANTS}
+                  initial="enter"
+                  animate="center"
+                  exit="exit"
+                  transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
+                  className="flex flex-col justify-between gap-4"
+                >
+                  <div className="space-y-2.5">
+                    {activeProject.metrics.map((m) => (
+                      <div
+                        key={m.label}
+                        className="flex items-baseline justify-between border-b border-[var(--border-glass)] pb-2 font-mono text-xs"
+                      >
+                        <span className="text-[var(--fg-secondary)]">{m.label}</span>
+                        <strong className="text-[var(--fg-primary)]">{m.value}</strong>
+                      </div>
+                    ))}
+                  </div>
+
+                  <div className="flex flex-wrap gap-1.5">
+                    {activeProject.stack.map((tech) => (
+                      <span
+                        key={tech}
+                        style={{ backgroundColor: "var(--lab-tile-bg)" }}
+                        className="rounded-lg border border-[var(--border-glass)] px-2 py-0.5 font-mono text-[10.5px] text-[var(--fg-secondary)]"
+                      >
+                        {tech}
+                      </span>
+                    ))}
+                  </div>
+
+                  <div className="flex flex-col gap-3">
+                    {activeProject.liveUrl ? (
+                      <a
+                        href={activeProject.liveUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        style={{
+                          backgroundColor: "var(--preview-btn-bg)",
+                          color: "var(--preview-btn-fg)",
+                        }}
+                        className="btn-3d-raised flex items-center justify-start gap-2.5 rounded-xl border border-black/15 px-4 py-2.5 text-left font-mono text-xs font-semibold hover:brightness-105"
+                      >
+                        <ExternalLink className="h-3.5 w-3.5 shrink-0" />
+                        <span>Live Preview</span>
+                      </a>
+                    ) : (
+                      <a
+                        href={activeProject.githubUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="btn-3d-raised flex items-center justify-start gap-2.5 rounded-xl border border-white/25 bg-[#0d1117] px-4 py-2.5 text-left font-mono text-xs font-semibold text-white hover:border-white/50 hover:bg-[#161b22]"
+                      >
+                        <GitHubMark className="h-3.5 w-3.5 shrink-0" />
+                        <span>GitHub Repository</span>
+                      </a>
+                    )}
+
+                    <Link
+                      href={`/work/${activeProject.slug}`}
+                      className="btn-3d-raised relative z-20 flex items-center justify-start gap-2.5 rounded-xl border border-[var(--border-glass-strong)] bg-[var(--accent-solid-bg)] px-4 py-2.5 text-left font-mono text-xs font-semibold text-[var(--accent-solid-fg)]"
+                    >
+                      <Layers className="h-3.5 w-3.5 shrink-0" />
+                      <span>Architecture &amp; Details</span>
+                    </Link>
+                  </div>
+                </motion.div>
+              </AnimatePresence>
+            </div>
+          </div>
         </div>
 
-        {/* DESKTOP (lg+): Balanced 12-Col Project Layout (Directional transition, clean without bottom proof strip) */}
-        <div className="mt-5 hidden lg:block">
-          <AnimatePresence mode="wait" initial={false} custom={projectDir}>
-            <motion.div
-              key={activeProject.slug}
-              custom={projectDir}
-              variants={TAB_PANEL_VARIANTS}
-              initial="enter"
-              animate="center"
-              exit="exit"
-              transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
-              className="grid gap-5 lg:grid-cols-12"
-            >
-              <div className="flex flex-col justify-center lg:col-span-8">
+        {/* DESKTOP (lg+): Balanced 12-Col Project Layout (Persistent frosted metrics shell prevents backdrop-blur flicker) */}
+        <div className="mt-5 hidden gap-5 lg:grid lg:grid-cols-12">
+          <div className="flex flex-col justify-center overflow-hidden lg:col-span-8">
+            <AnimatePresence mode="wait" initial={false} custom={projectDir}>
+              <motion.div
+                key={`${activeProject.slug}-info`}
+                custom={projectDir}
+                variants={TAB_PANEL_VARIANTS}
+                initial="enter"
+                animate="center"
+                exit="exit"
+                transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+              >
                 <h3 className="font-display text-2xl font-extrabold text-[var(--fg-primary)] sm:text-3xl">
                   {activeProject.title}
                 </h3>
@@ -1021,9 +1104,22 @@ export function StudioWorkspace() {
                     </li>
                   ))}
                 </ul>
-              </div>
+              </motion.div>
+            </AnimatePresence>
+          </div>
 
-              <div className="flex flex-col justify-between gap-4 rounded-2xl border border-[var(--border-glass)] bg-[var(--surface-inset)] p-4 backdrop-blur-md lg:col-span-4">
+          <div className="overflow-hidden rounded-2xl border border-[var(--border-glass)] bg-[var(--surface-inset)] p-4 backdrop-blur-md lg:col-span-4">
+            <AnimatePresence mode="wait" initial={false} custom={projectDir}>
+              <motion.div
+                key={`${activeProject.slug}-panel`}
+                custom={projectDir}
+                variants={TAB_PANEL_VARIANTS}
+                initial="enter"
+                animate="center"
+                exit="exit"
+                transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+                className="flex h-full flex-col justify-between gap-4"
+              >
                 <div className="space-y-2.5">
                   {activeProject.metrics.map((m) => (
                     <div
@@ -1083,9 +1179,9 @@ export function StudioWorkspace() {
                     <span>Architecture &amp; Details</span>
                   </Link>
                 </div>
-              </div>
-            </motion.div>
-          </AnimatePresence>
+              </motion.div>
+            </AnimatePresence>
+          </div>
         </div>
         </div>
       </LiquidGlassCard>
